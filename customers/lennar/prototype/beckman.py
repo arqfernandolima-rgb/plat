@@ -412,7 +412,7 @@ def draw_plan(msp, st):
         pl.set_xdata("PLANLIB", [(1000, zid), (1000, ztype), (1040, float(area))])
         if ztype in HEATED:
             heated += area
-        rooms.append({"id": zid, "name": label.title(), "type": ztype, "w_ft": w, "d_ft": d, "area_sf": area})
+        rooms.append({"id": zid, "name": " ".join(w.capitalize() for w in label.split()), "type": ztype, "w_ft": w, "d_ft": d, "area_sf": area})
         at = TAG_AT.get(zid, ((x0 + x1) / 2, (y0 + y1) / 2))
         if at is None:
             continue

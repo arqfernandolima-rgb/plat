@@ -1,0 +1,46 @@
+{
+  "1318": {
+    "elevations": {
+      "P": {
+        "src": "/library/1318/elev-P.png",
+        "w": 1260,
+        "h": 645
+      },
+      "Q": {
+        "src": "/library/1318/elev-Q.png",
+        "w": 1260,
+        "h": 645
+      },
+      "S": {
+        "src": "/library/1318/elev-S.png",
+        "w": 1260,
+        "h": 645
+      }
+    },
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/1318/1318_Beckman_L_sheets.pdf",
+        "bytes": 545510
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1318/1318_Beckman_L.dxf",
+        "bytes": 262105
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/1318/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ],
+    "plan": {
+      "src": "/library/1318/plan.png",
+      "w": 1260,
+      "h": 1966
+    }
+  }
+}

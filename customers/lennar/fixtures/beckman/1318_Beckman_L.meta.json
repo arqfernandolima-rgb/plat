@@ -162,7 +162,7 @@
     },
     {
       "id": "ownbath",
-      "name": "Owner'S Bath",
+      "name": "Owner's Bath",
       "type": "wet",
       "w_ft": 6,
       "d_ft": 8,
@@ -178,7 +178,7 @@
     },
     {
       "id": "ownbed",
-      "name": "Owner'S Bedroom",
+      "name": "Owner's Bedroom",
       "type": "owner",
       "w_ft": 12,
       "d_ft": 14,

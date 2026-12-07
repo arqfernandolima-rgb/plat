@@ -19,6 +19,7 @@ from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
 src = pathlib.Path(__file__).resolve().parent.parent / "fixtures/beckman/1318_Beckman_L.dxf"
 doc = ezdxf.readfile(src)
 doc.layers.get("A-AREA").off()
+doc.header["$LTSCALE"] = 48  # model-space preview at 1/4" = 1'-0" (dashes are sized for paper)
 hide = set(sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3] else set()
 for n in hide:
     doc.layers.get(n).off()

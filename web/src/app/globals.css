@@ -1,20 +1,44 @@
 @import "tailwindcss";
 
+/* Drafting palette: ink on white paper, gray poche, trace fills and non-photo blue for selection. */
 :root {
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #ffffff;
+  --ink: #000000;
+  --graphite: #5a5a5a;
+  --poche: #b6b6b6;
+  --trace: #f1f1f1;
+  --npblue: #a4dded;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-poche: var(--poche);
+  --color-trace: var(--trace);
+  --color-npblue: var(--npblue);
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-stretch: 100%;
+}
+
+/* Condensed Archivo for names, numbers and schedules, like the lettering on the sheets. */
+.condensed {
+  font-stretch: 72%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--npblue);
+}
+
+::selection {
+  background: var(--npblue);
 }

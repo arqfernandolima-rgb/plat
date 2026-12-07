@@ -1,0 +1,377 @@
+[
+    {
+        "id": "328cf2da-1685-439f-a36b-8f5c62016fd2",
+        "beds": 3,
+        "rooms": [
+            {
+                "id": "garage",
+                "d_ft": 22.00,
+                "name": "Garage",
+                "type": "uncond",
+                "w_ft": 20.00,
+                "level": 1,
+                "area_sf": 440.0
+            },
+            {
+                "id": "kitchen",
+                "d_ft": 9.00,
+                "name": "Kitchen",
+                "type": "living",
+                "w_ft": 23.00,
+                "level": 1,
+                "area_sf": 207.0
+            },
+            {
+                "id": "ownbed",
+                "d_ft": 14.00,
+                "name": "Owner's Bedroom",
+                "type": "owner",
+                "w_ft": 12.00,
+                "level": 1,
+                "area_sf": 168.0
+            },
+            {
+                "id": "family",
+                "d_ft": 7.00,
+                "name": "Family",
+                "type": "living",
+                "w_ft": 23.00,
+                "level": 1,
+                "area_sf": 161.0
+            },
+            {
+                "id": "patio",
+                "d_ft": 10.00,
+                "name": "Covered Patio",
+                "type": "uncond",
+                "w_ft": 16.00,
+                "level": 1,
+                "area_sf": 160.0
+            },
+            {
+                "id": "dining",
+                "d_ft": 6.00,
+                "name": "Dining",
+                "type": "living",
+                "w_ft": 23.00,
+                "level": 1,
+                "area_sf": 138.0
+            },
+            {
+                "id": "bed3",
+                "d_ft": 12.00,
+                "name": "Bed 3",
+                "type": "secondary",
+                "w_ft": 11.00,
+                "level": 1,
+                "area_sf": 132.0
+            },
+            {
+                "id": "bed2",
+                "d_ft": 12.00,
+                "name": "Bed 2",
+                "type": "secondary",
+                "w_ft": 11.00,
+                "level": 1,
+                "area_sf": 132.0
+            },
+            {
+                "id": "hall",
+                "d_ft": 22.00,
+                "name": "Entry",
+                "type": "service",
+                "w_ft": 4.00,
+                "level": 1,
+                "area_sf": 88.0
+            },
+            {
+                "id": "drop",
+                "d_ft": 7.00,
+                "name": "Drop Zone",
+                "type": "service",
+                "w_ft": 8.00,
+                "level": 1,
+                "area_sf": 56.0
+            },
+            {
+                "id": "wic",
+                "d_ft": 8.00,
+                "name": "Wic",
+                "type": "owner",
+                "w_ft": 6.00,
+                "level": 1,
+                "area_sf": 48.0
+            },
+            {
+                "id": "ownbath",
+                "d_ft": 8.00,
+                "name": "Owner's Bath",
+                "type": "wet",
+                "w_ft": 6.00,
+                "level": 1,
+                "area_sf": 48.0
+            },
+            {
+                "id": "pantry",
+                "d_ft": 7.00,
+                "name": "Pantry",
+                "type": "service",
+                "w_ft": 6.00,
+                "level": 1,
+                "area_sf": 42.0
+            },
+            {
+                "id": "laundry",
+                "d_ft": 7.00,
+                "name": "Laundry",
+                "type": "wet",
+                "w_ft": 6.00,
+                "level": 1,
+                "area_sf": 42.0
+            },
+            {
+                "id": "bath2",
+                "d_ft": 5.00,
+                "name": "Bath 2",
+                "type": "wet",
+                "w_ft": 8.00,
+                "level": 1,
+                "area_sf": 40.0
+            },
+            {
+                "id": "porch",
+                "d_ft": 7.00,
+                "name": "Porch",
+                "type": "uncond",
+                "w_ft": 4.00,
+                "level": 1,
+                "area_sf": 28.0
+            },
+            {
+                "id": "linen",
+                "d_ft": 5.00,
+                "name": "Lin",
+                "type": "service",
+                "w_ft": 3.00,
+                "level": 1,
+                "area_sf": 15.0
+            }
+        ],
+        "status": "released",
+        "swings": [
+            "L",
+            "R"
+        ],
+        "facades": [
+            {
+                "label": "P",
+                "style": "Traditional",
+                "materials": [
+                    {
+                        "code": "BRK-01",
+                        "category": "wall",
+                        "description": "Brick veneer"
+                    },
+                    {
+                        "code": "DOR-01",
+                        "category": "opening",
+                        "description": "Insulated fiberglass front door"
+                    },
+                    {
+                        "code": "GAR-01",
+                        "category": "opening",
+                        "description": "Sectional garage door with opener"
+                    },
+                    {
+                        "code": "POR-01",
+                        "category": "porch",
+                        "description": "Covered front porch"
+                    },
+                    {
+                        "code": "ROF-01",
+                        "category": "roof",
+                        "description": "Dimensional asphalt shingle roof"
+                    },
+                    {
+                        "code": "SHT-01",
+                        "category": "trim",
+                        "description": "Louvered vinyl shutters"
+                    },
+                    {
+                        "code": "SID-01",
+                        "category": "wall",
+                        "description": "Fiber cement horizontal lap siding"
+                    },
+                    {
+                        "code": "TRM-01",
+                        "category": "trim",
+                        "description": "6\" fascia, typical"
+                    },
+                    {
+                        "code": "WIN-01",
+                        "category": "opening",
+                        "description": "Low-E insulated vinyl windows"
+                    }
+                ],
+                "description": "Brick front, louvered shutters, recessed covered porch, front gable over garage"
+            },
+            {
+                "label": "Q",
+                "style": "Dutch gable",
+                "materials": [
+                    {
+                        "code": "BRK-01",
+                        "category": "wall",
+                        "description": "Brick veneer"
+                    },
+                    {
+                        "code": "DOR-01",
+                        "category": "opening",
+                        "description": "Insulated fiberglass front door"
+                    },
+                    {
+                        "code": "GAR-01",
+                        "category": "opening",
+                        "description": "Sectional garage door with opener"
+                    },
+                    {
+                        "code": "POR-01",
+                        "category": "porch",
+                        "description": "Covered front porch"
+                    },
+                    {
+                        "code": "ROF-01",
+                        "category": "roof",
+                        "description": "Dimensional asphalt shingle roof"
+                    },
+                    {
+                        "code": "SHT-01",
+                        "category": "trim",
+                        "description": "Louvered vinyl shutters"
+                    },
+                    {
+                        "code": "SID-01",
+                        "category": "wall",
+                        "description": "Fiber cement horizontal lap siding"
+                    },
+                    {
+                        "code": "TRM-01",
+                        "category": "trim",
+                        "description": "6\" fascia, typical"
+                    },
+                    {
+                        "code": "WIN-01",
+                        "category": "opening",
+                        "description": "Low-E insulated vinyl windows"
+                    }
+                ],
+                "description": "Brick wainscot, lap siding above, shutters, Dutch-gable roof peak"
+            },
+            {
+                "label": "S",
+                "style": "Brick and stone",
+                "materials": [
+                    {
+                        "code": "BRK-01",
+                        "category": "wall",
+                        "description": "Brick veneer"
+                    },
+                    {
+                        "code": "DOR-01",
+                        "category": "opening",
+                        "description": "Insulated fiberglass front door"
+                    },
+                    {
+                        "code": "GAR-01",
+                        "category": "opening",
+                        "description": "Sectional garage door with opener"
+                    },
+                    {
+                        "code": "POR-01",
+                        "category": "porch",
+                        "description": "Covered front porch"
+                    },
+                    {
+                        "code": "ROF-01",
+                        "category": "roof",
+                        "description": "Dimensional asphalt shingle roof"
+                    },
+                    {
+                        "code": "SHT-01",
+                        "category": "trim",
+                        "description": "Louvered vinyl shutters"
+                    },
+                    {
+                        "code": "SID-02",
+                        "category": "wall",
+                        "description": "Fiber cement board-and-batten siding"
+                    },
+                    {
+                        "code": "STN-01",
+                        "category": "wall",
+                        "description": "Manufactured stone veneer accent"
+                    },
+                    {
+                        "code": "TRM-01",
+                        "category": "trim",
+                        "description": "6\" fascia, typical"
+                    },
+                    {
+                        "code": "WIN-01",
+                        "category": "opening",
+                        "description": "Low-E insulated vinyl windows"
+                    }
+                ],
+                "description": "Stone wainscot, brick above, shutters, Dutch-gable peak and bedroom gable with batten"
+            }
+        ],
+        "options": [
+            {
+                "code": "OPT-PATIO-EXT",
+                "label": "Extended covered patio +6'",
+                "layer": "OPT-PATIO-EXT",
+                "sf_delta": 0
+            }
+        ],
+        "stories": 1.0,
+        "beds_max": null,
+        "division": {
+            "code": "HOU",
+            "name": "Houston",
+            "state": "TX"
+        },
+        "next_gen": false,
+        "revision": 2,
+        "archetype": "A1",
+        "flex_room": false,
+        "heated_sf": 1317,
+        "plan_code": "1318",
+        "plan_name": "Beckman",
+        "baths_full": 2,
+        "baths_half": 0,
+        "collection": "Watermill",
+        "foundation": "slab",
+        "roof_pitch": "5:12 main, 8:12 front gables",
+        "garage_bays": 2,
+        "garage_load": "front",
+        "owner_suite": "main floor, rear corner",
+        "search_text": "Beckman 1318 Watermill Houston single-story one story ranch 3 bedroom 2 bath 2-car front-load garage owner's suite main floor, rear corner starter Traditional Dutch gable Brick and stone Brick veneer Insulated fiberglass front door Sectional garage door with opener Covered front porch Dimensional asphalt shingle roof Louvered vinyl shutters Fiber cement horizontal lap siding Fiber cement board-and-batten siding Manufactured stone veneer accent 6\" fascia, typical Low-E insulated vinyl windows",
+        "footprint_ft": {
+            "d": 51.00,
+            "w": 35.00
+        },
+        "product_type": "single_family",
+        "archetype_name": "Single-story starter",
+        "plate_height_ft": 9.0,
+        "min_lot_width_ft": 45.0,
+        "public_reference": {
+            "sf": 1318,
+            "url": "https://www.lennar.com/new-homes/texas/houston/magnolia/grand-magnolia/watermill-collection/beckman",
+            "beds": 3,
+            "name": "Beckman",
+            "baths": 2,
+            "garage": 2,
+            "community": "Grand Magnolia"
+        }
+    }
+]

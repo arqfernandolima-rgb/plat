@@ -24,7 +24,10 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   ACC project per community (folders `01_Models/`, `02_Lots/<lot>/`). ACC owns files, versions, permissions, locks.
 - **Database:** Supabase Postgres (`db/`). Owns the plan model, lineage, search, renderings, audit findings.
   A curated set of fields is written through to ACC custom attributes (`attribute_map` table).
-- **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Placeholder page today.
+- **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Template library (search + plan
+  detail) reading `v_library` from Supabase when `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` are set, otherwise
+  the bundled snapshot `web/src/data/library.json`. Drawings are static files in `web/public/library/<code>/`
+  until ACC is wired in (`customers/lennar/prototype/web_assets.py` publishes them).
   The backend holds APS 3-legged tokens. The browser and the plugin never see APS tokens; the plugin only
   receives presigned S3 URLs.
 - **AutoCAD plugin:** AutoCAD 2025/2026, .NET 8 (`plugin/`, not started). WebView2 palette hosts the web app.
@@ -37,6 +40,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   No numeric type, no multi-select. Large lists are read-only via API.
 - Attribute definitions can be created and read via API; no update/delete endpoint found. Dropdowns carry
   only stable vocabularies; volatile ones (division, collection, facade) are text validated by the app.
+  The definition POST docs say 2-legged tokens work too (user context optional, `x-user-id` header); S2 confirms.
 - API uploads cannot set attributes at creation. If a folder has required attributes, API uploads land in the
   holding area as NON_CONFORMING. Always batch-update attributes immediately after creating a version.
 - A locked (reserved) file blocks other users from editing its custom attributes.
@@ -64,15 +68,16 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 
 ## Repo layout
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
-  `003_attribute_map.sql`. Then a customer seed. `examples.sql` has search/staleness/duplicate queries and a
-  self-test that rolls back (it uses the Lennar demo seed).
+  `003_attribute_map.sql`, `004_library_view.sql` (web read model). Then a customer seed. `examples.sql` has
+  search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
+  `snapshot.sh` exports `v_library` to the web app's bundled snapshot.
 - `acc/attribute_definitions.json` POST payloads for the 18 ACC custom attributes.
 - `generator/archetypes/` archetype specs (A1 so far).
 - `customers/lennar/` Lennar demo dataset: `seed.sql`, `materials.json`, `fixtures/beckman/` (DXF, sheets
   PDF, metadata sidecar used as ground truth, render inputs), `prototype/` (scripts that built the fixture),
   `make_seed.py` (regenerates `seed.sql`, `db/003_attribute_map.sql` and `acc/attribute_definitions.json`).
 - `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.
-- `web/` Next.js app.
+- `web/` Next.js app: library (`/`) and plan detail (`/templates/<plan code>`).
 
 ## Conventions
 - TypeScript (Node 20+, native fetch) for spikes and web; C# for the plugin; Python for the generator.

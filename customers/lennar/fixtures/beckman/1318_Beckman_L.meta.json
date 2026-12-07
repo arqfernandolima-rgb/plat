@@ -210,7 +210,7 @@
         "WIN-01"
       ],
       "model_space_origin_ft": [
-        110,
+        150,
         0
       ]
     },
@@ -230,7 +230,7 @@
         "WIN-01"
       ],
       "model_space_origin_ft": [
-        185,
+        300,
         0
       ]
     },
@@ -251,7 +251,7 @@
         "WIN-01"
       ],
       "model_space_origin_ft": [
-        260,
+        450,
         0
       ]
     }
@@ -278,8 +278,13 @@
       9.0
     ],
     "area_layer": "A-AREA",
-    "material_callout": "MATL multileader, block MATL_TAG (CODE, DESC)",
+    "material_callout": "MATL multileader keynote, block MATL_TAG (CODE shown, DESC invisible) + legend",
     "facade_layers": "FAC-<label>-ELEV / -MATL / -ANNO",
-    "option_layers": "OPT-<code>"
+    "option_layers": "OPT-<code>",
+    "presentation": {
+      "preset": "C",
+      "name": "Technical",
+      "plot_style": "PLAT-MONO.ctb"
+    }
   }
 }

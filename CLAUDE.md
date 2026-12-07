@@ -48,14 +48,19 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - ACC Locations: max 10,000 nodes and 20 tiers; the API creates Area nodes. One node per lot (Phase > Block > Lot).
 
 ## Drawing standard (what the generator writes and the checker enforces)
-- Units inches (`INSUNITS=1`). One text style `PLAN-TEXT`, three model heights at 1/4" = 1'-0": 4.5, 6, 9.
+- Units inches (`INSUNITS=1`). One text style `PLAN-TEXT` (arial.ttf, width 0.9 set on every TEXT/ATTRIB,
+  since entities carry their own width factor), three model heights at 1/4" = 1'-0": 4.5, 6, 9.
 - Layouts: `A1.0 Floor Plan`, `A2.n Elevation - Facade <label>`; title block block `TB_ARCH_D` with attributes
   DIVISION, COLLECTION, PLAN_NAME, PLAN_CODE, FACADE, SWING, REVISION, DATE, SCALE, SHEET_TITLE, SHEET.
 - Rooms: `ROOM_TAG` block (NAME, SIZE, AREA) plus a closed polyline on `A-AREA` (no-plot) with XDATA app
   `PLANLIB`: [zone id, zone type, area]. Room areas must sum to heated SF.
-- Materials: multileader style `MATL`, block content `MATL_TAG` with attributes CODE and DESC; codes come
-  from the `materials` table. Facade content lives on `FAC-<label>-ELEV|MATL|ANNO`. Options on `OPT-<code>`.
+- Materials: keynotes. Multileader style `MATL`, block content `MATL_TAG` with attributes CODE (shown) and DESC
+  (invisible, read by the app); each elevation also has a CODE/description legend. Codes come from the
+  `materials` table. Facade content lives on `FAC-<label>-ELEV|MATL|ANNO`. Options on `OPT-<code>`.
 - Facade labels stay in each builder's native scheme (P/Q/S, D/E/AI, A/B/C); the app normalizes them to a style.
+- Presentation: lineweights are set per layer; layouts plot with `PLAT-MONO.ctb` (all colors black except gray
+  ACIs 8, 9, 250-254), written next to each DXF. House style is preset C "Technical" (light gray poche, light
+  material hatching); `beckman.py --style A|B` gives the Linework and Tonal variants.
 
 ## Repo layout
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),

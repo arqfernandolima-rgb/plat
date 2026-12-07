@@ -5,7 +5,8 @@ Spec units are feet; DXF units are inches (INSUNITS=1). Sheets are ARCH D (36x24
 Drawing styles change presentation only; geometry, layers, blocks and metadata are the same in all of them:
   A  Linework   black wall poche, no material hatching, keynoted materials
   B  Tonal      dark gray poche, flat gray material tones, keynoted materials
-  C  Technical  light gray poche, light material hatching, keynoted materials, full dimensions
+  C  Technical  light gray poche, light material hatching, keynoted materials, full dimensions (house style,
+                used for the committed fixture)
 Plot with PLAT-MONO.ctb (written next to the DXF): every color plots black except the gray ACIs 8, 9 and
 250-254, which plot as the grays defined in GRAYS. Lineweights come from the layers.
 
@@ -665,7 +666,7 @@ def add_sheet(doc, name, sheet, title, facade, center_model):
 ELEV_X0, ELEV_DX = 150, 150  # model-space spacing keeps each viewport (~122 ft wide) clear of its neighbors
 
 
-def build(out_dir, style="A"):
+def build(out_dir, style="C"):
     st = STYLES[style]
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -703,7 +704,7 @@ def build(out_dir, style="A"):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--style", default="A", choices=sorted(STYLES))
+    ap.add_argument("--style", default="C", choices=sorted(STYLES))
     ap.add_argument("--out", default=str(HERE.parent / "fixtures/beckman"))
     args = ap.parse_args()
     doc, base, meta = build(args.out, args.style)

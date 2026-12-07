@@ -1,6 +1,6 @@
 [
     {
-        "id": "328cf2da-1685-439f-a36b-8f5c62016fd2",
+        "id": "2dc800b2-25f7-435c-9a59-a8a623da5963",
         "beds": 3,
         "rooms": [
             {
@@ -96,7 +96,7 @@
             {
                 "id": "wic",
                 "d_ft": 8.00,
-                "name": "Wic",
+                "name": "WIC",
                 "type": "owner",
                 "w_ft": 6.00,
                 "level": 1,
@@ -150,7 +150,7 @@
             {
                 "id": "linen",
                 "d_ft": 5.00,
-                "name": "Lin",
+                "name": "Linen",
                 "type": "service",
                 "w_ft": 3.00,
                 "level": 1,

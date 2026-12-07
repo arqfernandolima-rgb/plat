@@ -106,7 +106,7 @@
     },
     {
       "id": "linen",
-      "name": "Lin",
+      "name": "Linen",
       "type": "service",
       "w_ft": 3,
       "d_ft": 5,
@@ -170,7 +170,7 @@
     },
     {
       "id": "wic",
-      "name": "Wic",
+      "name": "WIC",
       "type": "owner",
       "w_ft": 6,
       "d_ft": 8,

@@ -52,11 +52,12 @@ export async function getLibrary(): Promise<{ templates: Template[]; source: "da
   "use cache";
   cacheLife("minutes");
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // The publishable key is enough: RLS lets it read the library catalog and nothing else (db/005_rls.sql).
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return { templates: snapshot as Template[], source: "snapshot" };
-  const res = await fetch(`${url}/rest/v1/v_library?select=doc&status=neq.retired&order=plan_name`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
-  });
+  // New-style keys (sb_publishable_..., sb_secret_...) go in the apikey header only; legacy JWT keys also as Bearer.
+  const headers: Record<string, string> = key.startsWith("sb_") ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
+  const res = await fetch(`${url}/rest/v1/v_library?select=doc&status=neq.retired&order=plan_name`, { headers });
   if (!res.ok) throw new Error(`Library query failed: Supabase returned ${res.status}`);
   const rows = (await res.json()) as { doc: Template }[];
   return { templates: rows.map((r) => r.doc), source: "database" };

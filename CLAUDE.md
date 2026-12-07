@@ -25,7 +25,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - **Database:** Supabase Postgres (`db/`). Owns the plan model, lineage, search, renderings, audit findings.
   A curated set of fields is written through to ACC custom attributes (`attribute_map` table).
 - **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Template library (search + plan
-  detail) reading `v_library` from Supabase when `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` are set, otherwise
+  detail) reading `v_library` from Supabase when `SUPABASE_URL` and a key are set (the publishable key is enough:
+  RLS allows reading the library catalog only), otherwise
   the bundled snapshot `web/src/data/library.json`. Drawings are static files in `web/public/library/<code>/`
   until ACC is wired in (`customers/lennar/prototype/web_assets.py` publishes them).
   The backend holds APS 3-legged tokens. The browser and the plugin never see APS tokens; the plugin only
@@ -68,7 +69,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 
 ## Repo layout
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
-  `003_attribute_map.sql`, `004_library_view.sql` (web read model). Then a customer seed. `examples.sql` has
+  `003_attribute_map.sql`, `004_library_view.sql` (web read model), `005_rls.sql` (row level security). Then a
+  customer seed. Supabase project `plat` (ref `nunifwhnaadjiqrrjbxr`) has 001, 003-005 and the Lennar seed. `examples.sql` has
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
   `snapshot.sh` exports `v_library` to the web app's bundled snapshot.
 - `acc/attribute_definitions.json` POST payloads for the 18 ACC custom attributes.

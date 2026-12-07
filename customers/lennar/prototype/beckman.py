@@ -67,6 +67,7 @@ ZONES = [  # id, label, type, rect (x0,y0,x1,y1) ft from front-left; y toward re
     ("patio", "COVERED PATIO", "uncond", (0, 51, 16, 61)),
 ]
 HEATED = {"secondary", "owner", "living", "service", "wet"}
+ROOM_NAMES = {"wic": "WIC", "linen": "Linen"}  # schedule names where the tag label is an abbreviation
 # room tag placement (ft); rooms not listed are tagged at their center. None = no tag.
 TAG_AT = {"hall": (22, 18), "kitchen": (18.2, 33.6), "laundry": (15.9, 27.7), "bath2": (26.0, 25.9),
           "ownbath": (26.8, 33.4), "porch": (22, 3.6), "linen": None, "garage": (10, 12)}
@@ -412,7 +413,7 @@ def draw_plan(msp, st):
         pl.set_xdata("PLANLIB", [(1000, zid), (1000, ztype), (1040, float(area))])
         if ztype in HEATED:
             heated += area
-        rooms.append({"id": zid, "name": " ".join(w.capitalize() for w in label.split()), "type": ztype, "w_ft": w, "d_ft": d, "area_sf": area})
+        rooms.append({"id": zid, "name": ROOM_NAMES.get(zid) or " ".join(w.capitalize() for w in label.split()), "type": ztype, "w_ft": w, "d_ft": d, "area_sf": area})
         at = TAG_AT.get(zid, ((x0 + x1) / 2, (y0 + y1) / 2))
         if at is None:
             continue

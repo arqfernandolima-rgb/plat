@@ -1,0 +1,17 @@
+{
+  "name": "plat-spikes",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "s1": "tsx s1-auth.ts",
+    "s2": "tsx s2-attributes.ts",
+    "s3": "tsx s3-upload.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "tsx": "^4",
+    "typescript": "^5"
+  }
+}

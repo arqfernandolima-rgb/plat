@@ -8,6 +8,21 @@ starting points: verify each against the current APS reference and note correcti
 Base URL: `https://developer.api.autodesk.com`. Use a throwaway test folder in the template project and a
 test community project; never touch real content.
 
+## Running S1-S3
+Run from a machine that can reach APS (the cloud sandbox can't), Node 20.6+:
+1. In the APS app, add `http://localhost:8080/callback` as a callback URL; make sure the app is added to the ACC
+   account as a custom integration. Copy `.env.example` to `.env` at the repo root and fill in the APS client id/secret.
+2. `cd spikes && npm install`
+3. `npm run s1` signs you in (browser opens; the token is cached in `.token.json`, git-ignored) and prints hubs
+   and projects (`npm run s1 -- --match Plat` to filter). Put the hub and project ids in `.env`, run it again to
+   list the template project's folders, then set `TEMPLATE_TEST_FOLDER_URN`.
+4. `npm run s2` creates the 18 definitions on the test folder and probes duplicates, edits, project-level reads and
+   subfolder inheritance. Ids land in `spikes/out/attribute-ids.json`.
+5. `npm run s3` uploads the Beckman DXF, writes attributes right away (with retries, timed), reads them back,
+   uploads v2 and checks carry-forward. Then mark an attribute required on a second folder in the ACC UI and run
+   `npm run s3 -- --folder <that folder's urn>` for the holding-area test.
+Every run writes a log to `spikes/out/` (git-ignored): each call's method, path, status and time, never the token.
+
 ## S1. Auth and discovery (prerequisite for everything)
 - 3-legged OAuth, authorization code flow with a local callback (`APS_CALLBACK_URL`, e.g. http://localhost:8080/callback).
   Authorize: `GET /authentication/v2/authorize` ; token: `POST /authentication/v2/token`.

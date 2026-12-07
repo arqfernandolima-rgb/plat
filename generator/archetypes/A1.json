@@ -1,0 +1,284 @@
+{
+  "archetype": "A1",
+  "name": "Single-story starter",
+  "variant": "A1-45-3BR-compact",
+  "revision": 2,
+  "seeds": [
+    "Newlin",
+    "Ramsey"
+  ],
+  "program": {
+    "beds": 3,
+    "baths": 2,
+    "stories": 1,
+    "garage": "2-car front-load"
+  },
+  "lot": {
+    "width": 45,
+    "depth": 110,
+    "assumed": true
+  },
+  "setbacks": {
+    "front": 20,
+    "side": 5,
+    "rear": 10,
+    "assumed": true
+  },
+  "house": {
+    "width": 35,
+    "depth": 51
+  },
+  "swing": "L",
+  "rules": {
+    "secondary_bedrooms": "matched size, 11' x 12' (flex 10'-12' wide)",
+    "owner_bedroom": "one step up from secondary: 12' x 14', capped at 13' x 15'",
+    "wet_core": "Bath 2 and owner's bath back-to-back on one wall; kitchen sink backs onto owner's bath; laundry adjacent",
+    "baths": "Bath 2 standard 5' x 8'; owner's bath 6' x 8' (shower, single vanity, WC)",
+    "rear_depth": "22' base; extra depth goes to family room first"
+  },
+  "grid": {
+    "columns": [
+      {
+        "id": "C1",
+        "x0": 0,
+        "x1": 20,
+        "rule": "fixed: 2-car garage width"
+      },
+      {
+        "id": "C2",
+        "x0": 20,
+        "x1": 24,
+        "rule": "fixed: entry + hall"
+      },
+      {
+        "id": "C3",
+        "x0": 24,
+        "x1": 35,
+        "rule": "flex 10-12': secondary bedroom wing"
+      }
+    ],
+    "rear_block": {
+      "y0": 29,
+      "y1": 51,
+      "split_x": 23,
+      "rule": "flex 20-28' deep"
+    }
+  },
+  "wet_walls": [
+    {
+      "from": [
+        23,
+        29
+      ],
+      "to": [
+        32,
+        29
+      ],
+      "note": "Bath 2 / owner's bath"
+    },
+    {
+      "from": [
+        23,
+        29
+      ],
+      "to": [
+        23,
+        37
+      ],
+      "note": "kitchen sink / owner's bath"
+    }
+  ],
+  "zones": [
+    {
+      "id": "garage",
+      "label": "Garage",
+      "type": "uncond",
+      "rect": [
+        0,
+        0,
+        20,
+        22
+      ],
+      "rule": "fixed 20' x 22'"
+    },
+    {
+      "id": "porch",
+      "label": "Porch",
+      "type": "uncond",
+      "rect": [
+        20,
+        0,
+        24,
+        7
+      ]
+    },
+    {
+      "id": "hall",
+      "label": "Entry / hall",
+      "type": "service",
+      "rect": [
+        20,
+        7,
+        24,
+        29
+      ]
+    },
+    {
+      "id": "bed2",
+      "label": "Bed 2",
+      "type": "secondary",
+      "rect": [
+        24,
+        0,
+        35,
+        12
+      ]
+    },
+    {
+      "id": "bed3",
+      "label": "Bed 3",
+      "type": "secondary",
+      "rect": [
+        24,
+        12,
+        35,
+        24
+      ]
+    },
+    {
+      "id": "bath2",
+      "label": "Bath 2",
+      "type": "wet",
+      "rect": [
+        24,
+        24,
+        32,
+        29
+      ]
+    },
+    {
+      "id": "linen",
+      "label": "Linen",
+      "type": "service",
+      "rect": [
+        32,
+        24,
+        35,
+        29
+      ]
+    },
+    {
+      "id": "pantry",
+      "label": "Pantry",
+      "type": "service",
+      "rect": [
+        0,
+        22,
+        6,
+        29
+      ]
+    },
+    {
+      "id": "drop",
+      "label": "Drop zone",
+      "type": "service",
+      "rect": [
+        6,
+        22,
+        14,
+        29
+      ],
+      "rule": "garage entry"
+    },
+    {
+      "id": "laundry",
+      "label": "Laundry",
+      "type": "wet",
+      "rect": [
+        14,
+        22,
+        20,
+        29
+      ]
+    },
+    {
+      "id": "living",
+      "label": "Kitchen / dining / family",
+      "type": "living",
+      "rect": [
+        0,
+        29,
+        23,
+        51
+      ],
+      "bands": [
+        {
+          "label": "Kitchen",
+          "y0": 29,
+          "y1": 38
+        },
+        {
+          "label": "Dining",
+          "y0": 38,
+          "y1": 44
+        },
+        {
+          "label": "Family",
+          "y0": 44,
+          "y1": 51
+        }
+      ]
+    },
+    {
+      "id": "ownbath",
+      "label": "Owner's bath",
+      "type": "wet",
+      "rect": [
+        23,
+        29,
+        29,
+        37
+      ]
+    },
+    {
+      "id": "wic",
+      "label": "WIC",
+      "type": "owner",
+      "rect": [
+        29,
+        29,
+        35,
+        37
+      ]
+    },
+    {
+      "id": "ownbed",
+      "label": "Owner's bedroom",
+      "type": "owner",
+      "rect": [
+        23,
+        37,
+        35,
+        51
+      ]
+    },
+    {
+      "id": "patio",
+      "label": "Covered patio",
+      "type": "uncond",
+      "rect": [
+        0,
+        51,
+        16,
+        61
+      ],
+      "outside": true
+    }
+  ],
+  "computed": {
+    "heated_sf": 1317,
+    "garage_sf": 440,
+    "wet_sf": 130,
+    "footprint_sf": 1785
+  }
+}

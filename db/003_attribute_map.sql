@@ -1,0 +1,21 @@
+-- Plat - ACC custom attribute write-through map (builder-neutral). Run after 001_schema.sql.
+begin;
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('plan_code', 'Plan Code', 'string', array['template', 'community_model', 'lot_plan']::text[], null, true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('plan_name', 'Plan Name', 'string', array['template', 'community_model', 'lot_plan']::text[], null, true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('division', 'Division', 'string', array['template', 'community_model', 'lot_plan']::text[], null, false);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('collection', 'Collection', 'string', array['template', 'community_model', 'lot_plan']::text[], null, false);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('archetype', 'Archetype', 'array', array['template', 'community_model']::text[], array['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8']::text[], true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('status', 'Status', 'array', array['template', 'community_model']::text[], array['Draft', 'In Review', 'Released', 'Retired']::text[], true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('product_type', 'Product Type', 'array', array['template', 'community_model', 'lot_plan']::text[], array['Single-family', 'Townhome', 'Paired villa', 'Condo']::text[], true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('stories', 'Stories', 'array', array['template', 'community_model', 'lot_plan']::text[], array['1', '1.5', '2', '3']::text[], true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('beds', 'Beds', 'array', array['template', 'community_model', 'lot_plan']::text[], array['2', '3', '4', '5', '6']::text[], true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('baths', 'Baths', 'array', array['template', 'community_model', 'lot_plan']::text[], array['2', '2.5', '3', '3.5', '4', '4.5']::text[], true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('garage', 'Garage', 'array', array['template', 'community_model', 'lot_plan']::text[], array['1-car', '2-car', '3-car', '2+1 suite']::text[], true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('heated_sf', 'Heated SF', 'string', array['template', 'community_model', 'lot_plan']::text[], null, true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('min_lot_width', 'Min Lot Width', 'array', array['template', 'community_model']::text[], array['20', '24', '30', '35', '40', '45', '50', '55', '60', '65', '70']::text[], true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('swing', 'Swing', 'array', array['lot_plan']::text[], array['L', 'R']::text[], true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('facade', 'Facade', 'string', array['lot_plan']::text[], null, false);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('source_template', 'Source Template', 'string', array['community_model']::text[], null, true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('source_version', 'Source Version', 'string', array['community_model', 'lot_plan']::text[], null, true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('lot', 'Lot', 'string', array['lot_plan']::text[], null, true);
+commit;

@@ -1,0 +1,154 @@
+"""Builds the Lennar demo dataset (customers/lennar/seed.sql) plus the builder-neutral attribute map
+(db/003_attribute_map.sql) and ACC definition payloads (acc/attribute_definitions.json)."""
+import json, os
+import pathlib
+
+HERE = pathlib.Path(__file__).resolve().parent          # customers/lennar
+ROOT = HERE.parent.parent                               # repo root
+meta = json.load(open(HERE / "fixtures/beckman/1318_Beckman_L.meta.json"))
+spec = json.load(open(ROOT / "generator/archetypes/A1.json"))
+mats = json.load(open(HERE / "materials.json"))
+
+
+def q(v):
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return str(v)
+    if isinstance(v, (list, dict)):
+        return "'" + json.dumps(v).replace("'", "''") + "'::jsonb"
+    return "'" + str(v).replace("'", "''") + "'"
+
+
+def arr(vals):
+    return "array[" + ", ".join(q(v) for v in vals) + "]::text[]" if vals else "null"
+
+
+DIVISIONS = [("HOU", "Houston", "TX", True), ("TPA", "Tampa", "FL", False), ("CLT", "Charlotte", "NC", False)]
+COLLECTIONS = {"HOU": ["Watermill", "Wildflower", "Icon"], "TPA": ["The Manors", "The Estates", "The Executives"],
+               "CLT": ["The Vines - Chase", "Legends"]}
+COMMUNITIES = [("HOU", "Grand Magnolia", "Magnolia", "TX"), ("TPA", "Connerton", "Land O' Lakes", "FL"),
+               ("CLT", "The Vines", "Charlotte", "NC")]
+ARCHETYPES = [  # id, name, stories, lot min, lot max, sf min, sf max, rules
+    ("A1", "Single-story starter", 1, 40, 45, 1300, 1750, spec["rules"]),
+    ("A2", "Two-story, owner's suite down", 2, 40, 45, 1950, 2500, {"zoning": "owner's suite in a private first-floor corner; game room or loft and secondary bedrooms up"}),
+    ("A3", "Two-story, bedrooms up", 2, 45, 45, 1850, 2600, {"zoning": "open living down, optional guest bedroom down; owner's suite, bedrooms, loft up"}),
+    ("A4", "Single-story split bedroom", 1, 50, 50, 1800, 1950, {"zoning": "secondary wing on one side, living center, owner's suite rear corner, optional flex"}),
+    ("A5", "Single-story move-up", 1, 60, 60, 2300, 2700, {"zoning": "secondary bedrooms off entry, den at front, living onto covered patio, owner's suite rear"}),
+    ("A6", "Next Gen single-story", 1, 60, 60, 2500, 3050, {"zoning": "main home plus attached suite with own entry, kitchenette, bedroom, bath"}),
+    ("A7", "Next Gen two-story", 2, 60, 70, 3400, 3900, {"zoning": "suite with own garage down; owner's suite, bedrooms, loft up"}),
+    ("A8", "Townhome, owner's suite down", 2, 20, 24, 1800, 2000, {"zoning": "open living and owner's suite down; loft and two bedrooms up; interior and end units"}),
+]
+MAT_CAT = {"ROF": "roof", "STC": "wall", "BRK": "wall", "STN": "wall", "SID": "wall", "TRM": "trim", "SHT": "trim",
+           "WIN": "opening", "DOR": "opening", "GAR": "opening", "POR": "porch", "DRV": "site", "ELV": "note"}
+MAT_SRC = {
+    "ROF-01": "https://www.lennar.com/new-homes/florida/treasure-coast/stuart/pepperwood/beachstone",
+    "ROF-02": "https://archives.ci.zephyrhills.fl.us/WebLink/0/doc/269400/Page4.aspx",
+    "STC-01": "https://archives.ci.zephyrhills.fl.us/WebLink/0/doc/269400/Page4.aspx",
+    "TRM-01": "https://archives.ci.zephyrhills.fl.us/WebLink/0/doc/269400/Page4.aspx",
+    "ELV-01": "https://archives.ci.zephyrhills.fl.us/WebLink/0/doc/269400/Page4.aspx",
+    "BRK-01": "https://www.lennar.com/new-homes/texas/houston/hockley/the-grand-prairie/watermill-collection/littleton/22620895219",
+    "SID-02": "https://www.lennar.com/new-homes/texas/houston/hockley/the-grand-prairie/watermill-collection/littleton/22620895219",
+    "SID-01": "https://jome.com/new-home/nc/2420759-13017-cinnamon-fern-ln-mint-hill-nc-28227",
+    "STN-01": "https://jome.com/new-home/nc/2420759-13017-cinnamon-fern-ln-mint-hill-nc-28227",
+    "WIN-01": "https://www.lennar.com/new-homes/texas/houston/conroe/spring-branch-crossing/idlewood/included",
+    "DOR-01": "https://www.lennar.com/new-homes/texas/houston/conroe/spring-branch-crossing/idlewood/included",
+}
+ALL = ["template", "community_model", "lot_plan"]
+ATTRS = [  # field, ACC name, type, applies_to, dropdown values, stable vocab
+    ("plan_code", "Plan Code", "string", ALL, None, True),
+    ("plan_name", "Plan Name", "string", ALL, None, True),
+    ("division", "Division", "string", ALL, None, False),
+    ("collection", "Collection", "string", ALL, None, False),
+    ("archetype", "Archetype", "array", ["template", "community_model"], [f"A{i}" for i in range(1, 9)], True),
+    ("status", "Status", "array", ["template", "community_model"], ["Draft", "In Review", "Released", "Retired"], True),
+    ("product_type", "Product Type", "array", ALL, ["Single-family", "Townhome", "Paired villa", "Condo"], True),
+    ("stories", "Stories", "array", ALL, ["1", "1.5", "2", "3"], True),
+    ("beds", "Beds", "array", ALL, ["2", "3", "4", "5", "6"], True),
+    ("baths", "Baths", "array", ALL, ["2", "2.5", "3", "3.5", "4", "4.5"], True),
+    ("garage", "Garage", "array", ALL, ["1-car", "2-car", "3-car", "2+1 suite"], True),
+    ("heated_sf", "Heated SF", "string", ALL, None, True),
+    ("min_lot_width", "Min Lot Width", "array", ["template", "community_model"], ["20", "24", "30", "35", "40", "45", "50", "55", "60", "65", "70"], True),
+    ("swing", "Swing", "array", ["lot_plan"], ["L", "R"], True),
+    ("facade", "Facade", "string", ["lot_plan"], None, False),
+    ("source_template", "Source Template", "string", ["community_model"], None, True),
+    ("source_version", "Source Version", "string", ["community_model", "lot_plan"], None, True),
+    ("lot", "Lot", "string", ["lot_plan"], None, True),
+]
+
+L = ["-- Lennar demo dataset for Plat (run after db/001-003). Public Lennar names; generated geometry.", "begin;", ""]
+for code, name, state, conf in DIVISIONS:
+    L.append(f"insert into divisions (code, name, state, code_confirmed) values ({q(code)}, {q(name)}, {q(state)}, {q(conf)});")
+L.append("")
+for div, cols in COLLECTIONS.items():
+    for c in cols:
+        L.append(f"insert into collections (division_id, name) select id, {q(c)} from divisions where code = {q(div)};")
+L.append("")
+for a in ARCHETYPES:
+    L.append("insert into archetypes (id, name, stories, lot_width_min_ft, lot_width_max_ft, sf_min, sf_max, rules) values "
+             f"({q(a[0])}, {q(a[1])}, {a[2]}, {a[3]}, {a[4]}, {a[5]}, {a[6]}, {q(a[7])});")
+L.append("")
+for code, desc in mats.items():
+    L.append(f"insert into materials (code, description, category, source_url) values "
+             f"({q(code)}, {q(desc)}, {q(MAT_CAT[code[:3]])}, {q(MAT_SRC.get(code))});")
+L.append("")
+for div, name, city, state in COMMUNITIES:
+    L.append(f"insert into communities (division_id, name, city, state) select id, {q(name)}, {q(city)}, {q(state)} "
+             f"from divisions where code = {q(div)};")
+L.append("")
+AM = ["-- Plat - ACC custom attribute write-through map (builder-neutral). Run after 001_schema.sql.", "begin;"]
+for f, n, t, ap, vals, stable in ATTRS:
+    AM.append(f"insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values "
+             f"({q(f)}, {q(n)}, {q(t)}, {arr(ap)}, {arr(vals)}, {q(stable)});")
+L.append("")
+
+m = meta
+styles = " ".join(f["style"] for f in m["facades"])
+mat_words = " ".join(mats[c] for c in sorted({c for f in m["facades"] for c in f["materials"]}))
+search_text = (f"{m['plan_name']} {m['plan_code']} {m['collection']} Houston single-story one story ranch "
+               f"{m['beds']} bedroom {m['baths_full']} bath {m['garage']['bays']}-car front-load garage "
+               f"owner's suite {m['owner_suite']} starter {styles} {mat_words}")
+L.append("-- first template: Beckman (A1), generated package 1318_Beckman_L")
+L.append(
+    "insert into templates (division_id, collection_id, archetype_id, plan_code, plan_name, revision, status, product_type,"
+    " stories, beds, baths_full, baths_half, garage_bays, garage_load, heated_sf, footprint_w_ft, footprint_d_ft,"
+    " min_lot_width_ft, foundation, owner_suite, next_gen, flex_room, plate_height_ft, roof_pitch, public_reference, extra, search_text)\n"
+    f"select d.id, c.id, 'A1', {q(m['plan_code'])}, {q(m['plan_name'])}, {m['revision']}, 'released', 'single_family',"
+    f" {m['stories']}, {m['beds']}, {m['baths_full']}, {m['baths_half']}, {m['garage']['bays']}, 'front', {m['heated_sf']},"
+    f" {m['footprint_ft']['width']}, {m['footprint_ft']['depth']}, {m['min_lot_width_ft']}, {q(m['foundation'])},"
+    f" {q(m['owner_suite'])}, false, false, {m['plate_height_ft']}, {q(m['roof_pitch'])}, {q(m['public_reference'])},"
+    f" {q({'wet_rooms_sf': m['wet_rooms_sf'], 'variant': m['variant'], 'generated': True})}, {q(search_text)}\n"
+    "from divisions d join collections c on c.division_id = d.id and c.name = 'Watermill' where d.code = 'HOU';")
+tsel = "(select id from templates where plan_code = '1318' and revision = 2)"
+for r in m["rooms"]:
+    L.append(f"insert into template_rooms (template_id, room_id, name, room_type, w_ft, d_ft, area_sf) values "
+             f"({tsel}, {q(r['id'])}, {q(r['name'])}, {q(r['type'])}, {r['w_ft']}, {r['d_ft']}, {r['area_sf']});")
+for f in m["facades"]:
+    layout = {"P": "A2.1", "Q": "A2.2", "S": "A2.3"}[f["label"]] + f" Elevation - Facade {f['label']}"
+    L.append(f"insert into facades (template_id, label, style, description, layout_name) values "
+             f"({tsel}, {q(f['label'])}, {q(f['style'])}, {q(f['description'])}, {q(layout)});")
+    for c in f["materials"]:
+        L.append(f"insert into facade_materials (facade_id, material_code) select id, {q(c)} from facades "
+                 f"where template_id = {tsel} and label = {q(f['label'])};")
+for o in m["options"]:
+    L.append(f"insert into template_options (template_id, code, label, layer_name) values "
+             f"({tsel}, {q(o['code'])}, {q(o['label'])}, {q(o['layer'])});")
+L += ["", "commit;", ""]
+AM += ["commit;", ""]
+(ROOT / "db/003_attribute_map.sql").write_text("\n".join(AM))
+(HERE / "seed.sql").write_text("\n".join(L))
+
+# ACC POST custom-attribute-definitions payloads (one call each), generated from the same map
+defs = []
+for f, n, t, ap, vals, stable in ATTRS:
+    d = {"name": n, "type": t}
+    if vals:
+        d["arrayValues"] = vals
+    defs.append(d)
+os.makedirs(ROOT / "acc", exist_ok=True)
+json.dump({"note": "One POST per definition to /bim360/docs/v1/projects/{projectId}/folders/{folderId}/custom-attribute-definitions. "
+                   "Definitions can't be edited via API, so dropdowns only carry stable vocabularies.",
+           "definitions": defs}, open(ROOT / "acc/attribute_definitions.json", "w"), indent=2)
+print(len(L), "seed lines;", len(AM), "attribute map lines;", len(defs), "attribute definitions")

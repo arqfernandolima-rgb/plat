@@ -1,0 +1,78 @@
+# Plat
+
+Plat is a plan library for production homebuilders: template plans stored in Autodesk Forma / ACC Docs, a web
+app for metadata and search, and an AutoCAD plugin for authoring. It carries every plan from template to
+community to lot. Built by an Autodesk Solutions Engineer as a reusable proof of concept: it must work end to
+end against a real ACC hub, but it is not production software.
+
+Plat is builder-neutral. Customer-specific data (names, divisions, materials, demo plans) lives under
+`customers/<builder>/`. The first customer dataset is Lennar (`customers/lennar/`), built from Lennar's
+public plan names, collections and exterior descriptions with generated geometry.
+
+Living plan (architecture, decisions, Lennar library data, schema): https://claude.ai/code/artifact/4c9916cb-4b60-47ef-8091-bf9f9d84e8ce
+
+## Demo story
+1. A messy plan library is audited (inconsistent drawings, duplicates across divisions, missing metadata).
+2. It becomes a searchable template library with metadata and AI renderings.
+3. An architect finds a template (keyword or plain language), opens it in AutoCAD, saves it into a community project.
+4. A lot sells; a lot-specific plan is generated automatically (swing, facade, options, lot number).
+5. Construction work (RFIs, punch lists, photos) is tied to that lot through ACC Locations.
+6. When a template or community model changes, everything built from it is flagged. Nothing auto-updates.
+
+## Architecture
+- **Storage:** ACC/Forma Docs. One template project (architects: View+Download, librarians: Edit) and one
+  ACC project per community (folders `01_Models/`, `02_Lots/<lot>/`). ACC owns files, versions, permissions, locks.
+- **Database:** Supabase Postgres (`db/`). Owns the plan model, lineage, search, renderings, audit findings.
+  A curated set of fields is written through to ACC custom attributes (`attribute_map` table).
+- **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Placeholder page today.
+  The backend holds APS 3-legged tokens. The browser and the plugin never see APS tokens; the plugin only
+  receives presigned S3 URLs.
+- **AutoCAD plugin:** AutoCAD 2025/2026, .NET 8 (`plugin/`, not started). WebView2 palette hosts the web app.
+  UI-free core library shared with Automation API for AutoCAD (engine 25_x, also .NET 8).
+- **Generator:** Python + ezdxf (`generator/`, not started). Archetype spec -> DXF template package + metadata
+  sidecar. `customers/lennar/prototype/beckman.py` produced the Beckman fixture; it is the reference.
+
+## Platform facts the design depends on (do not work around them silently)
+- File custom attribute types: string (max 255 chars), date, array (dropdown, max 400 values x 32 chars).
+  No numeric type, no multi-select. Large lists are read-only via API.
+- Attribute definitions can be created and read via API; no update/delete endpoint found. Dropdowns carry
+  only stable vocabularies; volatile ones (division, collection, facade) are text validated by the app.
+- API uploads cannot set attributes at creation. If a folder has required attributes, API uploads land in the
+  holding area as NON_CONFORMING. Always batch-update attributes immediately after creating a version.
+- A locked (reserved) file blocks other users from editing its custom attributes.
+- The copy endpoint works only within one project. Template -> community copies are download + re-upload.
+- Desktop Connector auto-locks only the opened file, not its references.
+- AutoCAD 2027 uses .NET 10 and is not binary compatible with 2025/2026. Target 2025/2026 only for now.
+- Admin API project-from-template: assign a project admin first or template members are not added;
+  there is no job-status endpoint, so poll.
+- ACC Locations: max 10,000 nodes and 20 tiers; the API creates Area nodes. One node per lot (Phase > Block > Lot).
+
+## Drawing standard (what the generator writes and the checker enforces)
+- Units inches (`INSUNITS=1`). One text style `PLAN-TEXT`, three model heights at 1/4" = 1'-0": 4.5, 6, 9.
+- Layouts: `A1.0 Floor Plan`, `A2.n Elevation - Facade <label>`; title block block `TB_ARCH_D` with attributes
+  DIVISION, COLLECTION, PLAN_NAME, PLAN_CODE, FACADE, SWING, REVISION, DATE, SCALE, SHEET_TITLE, SHEET.
+- Rooms: `ROOM_TAG` block (NAME, SIZE, AREA) plus a closed polyline on `A-AREA` (no-plot) with XDATA app
+  `PLANLIB`: [zone id, zone type, area]. Room areas must sum to heated SF.
+- Materials: multileader style `MATL`, block content `MATL_TAG` with attributes CODE and DESC; codes come
+  from the `materials` table. Facade content lives on `FAC-<label>-ELEV|MATL|ANNO`. Options on `OPT-<code>`.
+- Facade labels stay in each builder's native scheme (P/Q/S, D/E/AI, A/B/C); the app normalizes them to a style.
+
+## Repo layout
+- `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
+  `003_attribute_map.sql`. Then a customer seed. `examples.sql` has search/staleness/duplicate queries and a
+  self-test that rolls back (it uses the Lennar demo seed).
+- `acc/attribute_definitions.json` POST payloads for the 18 ACC custom attributes.
+- `generator/archetypes/` archetype specs (A1 so far).
+- `customers/lennar/` Lennar demo dataset: `seed.sql`, `materials.json`, `fixtures/beckman/` (DXF, sheets
+  PDF, metadata sidecar used as ground truth, render inputs), `prototype/` (scripts that built the fixture),
+  `make_seed.py` (regenerates `seed.sql`, `db/003_attribute_map.sql` and `acc/attribute_definitions.json`).
+- `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.
+- `web/` Next.js app.
+
+## Conventions
+- TypeScript (Node 20+, native fetch) for spikes and web; C# for the plugin; Python for the generator.
+- No customer names in builder-neutral code, schema, or UI copy. Customer data belongs in `customers/`.
+- Secrets only in `.env` (see `.env.example`); never commit them. Never log tokens.
+- ACC project IDs: Data Management uses `b.<guid>`; Docs/Admin/Locations APIs use the bare GUID.
+- Every write to ACC is idempotent where possible and logged to the `jobs` table once the DB is wired in.
+- When an API behaves differently from this brief, update this file and `SPIKE_RESULTS.md` in the same change.

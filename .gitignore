@@ -1,0 +1,12 @@
+.env
+.token.json
+node_modules/
+spikes/out/
+*.log
+__pycache__/
+customers/*/prototype/*.png
+
+# web
+web/.next/
+web/node_modules/
+.vercel

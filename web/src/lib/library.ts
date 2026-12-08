@@ -129,6 +129,36 @@ async function rows<T>(path: string): Promise<T[]> {
   return (await res.json()) as T[];
 }
 
+export type Rendering = {
+  id: string; plan_code: string; plan_name: string; division: string; facade: string; style: string;
+  variant: "drawing" | "photo"; status: "queued" | "generated" | "approved" | "rejected"; image_url: string | null;
+  check_result: { verdict: "pass" | "fail" | "unchecked"; notes: string; stories?: [number, number];
+                  garage_doors?: [number, number]; front_windows?: [number, number]; error?: string } | null;
+  attempts: number; scene: string | null; decided_by: string | null; approved_at: string | null; note: string | null;
+  created_at: string;
+};
+
+/** Every template rendering, newest first. Not cached, so a new one shows up right away on the renderings page. */
+export async function getRenderings(): Promise<Rendering[]> {
+  if (!supabase()) return [];
+  return rows<Rendering>("v_renderings?select=id,plan_code,plan_name,division,facade,style,variant,status,image_url," +
+    "check_result,attempts,scene,decided_by,approved_at,note,created_at&order=created_at.desc&limit=200");
+}
+
+/** Approved renderings by plan code and facade label. */
+export async function getApprovedRenderings(): Promise<Record<string, Record<string, string>>> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(DATA_TAG);
+  if (!supabase()) return {};
+  const out: Record<string, Record<string, string>> = {};
+  for (const r of await rows<{ plan_code: string; facade: string; image_url: string | null }>(
+    "v_renderings?select=plan_code,facade,image_url&status=eq.approved")) {
+    if (r.image_url) (out[r.plan_code] ??= {})[r.facade] = r.image_url;
+  }
+  return out;
+}
+
 export async function getLibrary(): Promise<{ templates: Template[]; source: "database" | "snapshot" }> {
   "use cache";
   cacheLife("minutes");

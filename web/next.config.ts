@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // AI renderings live in the database project's public renderings bucket.
+    remotePatterns: process.env.SUPABASE_URL ? [new URL(`${process.env.SUPABASE_URL}/storage/v1/object/public/renderings/**`)] : [],
+  },
   turbopack: {
     rules: {
       "*.css": {

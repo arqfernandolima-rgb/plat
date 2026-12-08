@@ -1,0 +1,46 @@
+{
+  "note": "Style references for AI renderings: exterior renderings on the builder's public listing pages. Used only as generation inputs (camera, light, landscaping, realism); never stored or republished. Plans without their own exterior borrow the reference for their story count.",
+  "plans": {
+    "2382": {
+      "url": "https://cdn.lennar.com/api/images/contentassets/8293dfb3659c4d24822cf0d5451c9507/copy-of-tpu_2382_rend_columbia_group2_l_8_4_23.jpg",
+      "label": "Exterior L",
+      "page": "https://www.lennar.com/new-homes/florida/tampa-manatee/land-o-lakes/angeline/the-manors/columbia/15986570592"
+    },
+    "1707": {
+      "url": "https://cdn.lennar.com/api/images/contentassets/85eadf2248c94fd1bba370b0b1ef390e/copy-of-copy-of-grove_core_3340_rend_oxford_c.jpg",
+      "label": "Exterior C",
+      "page": "https://www.lennar.com/new-homes/texas/houston/conroe/crockett-meadows/watermill-collection/oxford/23248893219"
+    }
+  },
+  "byStories": {
+    "1": "1707",
+    "2": "2382"
+  },
+  "pilot": [
+    {
+      "plan": "2382",
+      "facade": "D",
+      "variant": "drawing"
+    },
+    {
+      "plan": "2382",
+      "facade": "D",
+      "variant": "photo"
+    },
+    {
+      "plan": "1707",
+      "facade": "P",
+      "variant": "drawing"
+    },
+    {
+      "plan": "1474",
+      "facade": "P",
+      "variant": "drawing"
+    },
+    {
+      "plan": "1983",
+      "facade": "A",
+      "variant": "drawing"
+    }
+  ]
+}

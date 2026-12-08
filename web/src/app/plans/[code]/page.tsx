@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  type Template, assetsFor, baths, beds, costRange, day, feet, garage, getLibrary, getTemplate, keeps, moneyRange, openIssues,
+  type Template, assetsFor, baths, beds, costRange, day, feet, garage, getApprovedRenderings, getLibrary, getTemplate, keeps, moneyRange, openIssues,
   sf, statusLabel, stories,
 } from "@/lib/library";
 import { link, Score, SectionTitle } from "../../ui";
@@ -35,6 +35,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
   const t = await getTemplate((await params).code);
   if (!t) notFound();
   const assets = assetsFor(t.plan_code);
+  const renderings = (await getApprovedRenderings())[t.plan_code] ?? {};
   const footprint = t.footprint_ft.w && t.footprint_ft.d ? `${feetIn(Number(t.footprint_ft.w))} x ${feetIn(Number(t.footprint_ft.d))}` : "–";
   const cost = costRange(t);
   const schedule: [string, React.ReactNode][] = [
@@ -73,7 +74,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
       <div className="mt-6 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
           <div className="mb-8 lg:hidden">{titleBlock}</div>
-          <FacadeViewer facades={t.facades} elevations={assets.elevations} planName={t.plan_name} />
+          <FacadeViewer facades={t.facades} elevations={assets.elevations} renderings={renderings} planName={t.plan_name} />
 
           <section className="mt-14" aria-labelledby="plan">
             <h2 id="plan" className="condensed border-b border-ink pb-2 text-2xl font-semibold">

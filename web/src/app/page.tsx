@@ -6,7 +6,7 @@ import {
 import { link, LotBar, Score } from "./ui";
 
 const KIND: Record<string, string> = {
-  audit_run: "Audit", review_decided: "Decision", plan_added: "New plan", plan_revised: "Revision",
+  audit_run: "Audit", review_decided: "Decision", rendering_approved: "Rendering", plan_added: "New plan", plan_revised: "Revision",
   plan_submitted: "For review", plan_released: "Released", community_added: "Community", models_adopted: "Models",
   lot_sold: "Lot sold", lot_plan_generated: "Lot plan",
 };

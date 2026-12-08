@@ -43,6 +43,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/plans">["se
         </p>
         <p className="flex gap-5 text-sm text-graphite">
           {review > 0 && <Link href="/plans/review" className={link}>{review} plans need review</Link>}
+          <Link href="/plans/renderings" className={link}>Renderings</Link>
           <span>{source === "snapshot" ? "Demo data" : "Live data"}</span>
         </p>
       </div>

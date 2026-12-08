@@ -9,7 +9,7 @@ import {
 import { link, Score, SectionTitle } from "../../ui";
 import { DecideForm } from "../review/decide";
 import { CostBreakdown } from "./cost";
-import { FacadeViewer } from "./facade-viewer";
+import { StyleStrip } from "./styles";
 
 export async function generateStaticParams() {
   const { templates } = await getLibrary();
@@ -53,14 +53,20 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
   const levelArea = (lv: number) => Math.round(heated.filter((r) => r.level === lv).reduce((s, r) => s + Number(r.area_sf), 0));
   const levels = [...new Set(t.rooms.map((r) => r.level))].sort();
   const titleBlock = (
-    <div className="border-b border-ink pb-4">
-      <p className="text-graphite">{[t.collection, `${t.division.name} (${t.division.code})`].filter(Boolean).join(", ")}</p>
-      <h1 className="condensed mt-1 text-6xl font-semibold leading-none tracking-tight">{t.plan_name}</h1>
-      <p className="condensed mt-2 text-xl">
-        Plan {t.plan_code}, revision {t.revision}
-        <span className="ml-3 bg-npblue px-2 py-0.5 text-base">{statusLabel[t.status]}</span>
+    <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b border-ink pb-4">
+      <div>
+        <p className="text-graphite">{[t.collection, `${t.division.name} (${t.division.code})`].filter(Boolean).join(", ")}</p>
+        <h1 className="condensed mt-1 text-6xl font-semibold leading-none tracking-tight">{t.plan_name}</h1>
+        <p className="condensed mt-2 text-xl">
+          Plan {t.plan_code}, revision {t.revision}
+          <span className="ml-3 bg-npblue px-2 py-0.5 text-base">{statusLabel[t.status]}</span>
+        </p>
+        {t.legacy && <p className="mt-2 text-sm text-graphite">Legacy import from a division archive.</p>}
+      </div>
+      <p className="condensed text-xl sm:text-right">
+        {sf(t.heated_sf)} sf, {stories(t)}<br />
+        {beds(t)} bedrooms, {baths(t)} baths, {t.garage_bays ? `${garage(t)} garage` : "no garage"}
       </p>
-      {t.legacy && <p className="mt-2 text-sm text-graphite">Legacy import from a division archive.</p>}
     </div>
   );
   const files = [...assets.files];
@@ -71,12 +77,11 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">
       <Link href="/plans" className={`text-sm text-graphite ${link}`}>Plan Library</Link>
-      <div className="mt-6 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-6">{titleBlock}</div>
+      <StyleStrip t={t} elevations={assets.elevations} renderings={renderings} />
+      <div className="mt-14 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
-          <div className="mb-8 lg:hidden">{titleBlock}</div>
-          <FacadeViewer facades={t.facades} elevations={assets.elevations} renderings={renderings} planName={t.plan_name} />
-
-          <section className="mt-14" aria-labelledby="plan">
+          <section aria-labelledby="plan">
             <h2 id="plan" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
               {plans.length > 1 ? "Floor plans" : "Floor plan"}{" "}
               <span className="font-normal text-graphite">{plans.map((p) => `A1.${p.level - 1}`).join(", ") || "A1.0"}</span>
@@ -109,7 +114,8 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
                 Direct construction cost in {t.cost.basis}: quantities measured from the drawings, priced with{" "}
                 {t.cost.unit_costs} unit costs. Land, overhead and margin are not included.
               </p>
-              <CostBreakdown cost={t.cost} sf={t.heated_sf} options={t.options.map((o) => ({ code: o.code, label: o.label }))} />
+              <CostBreakdown cost={t.cost} sf={t.heated_sf} options={t.options.map((o) => ({ code: o.code, label: o.label }))}
+                styles={Object.fromEntries(t.facades.map((f) => [f.label, f.style]))} />
             </section>
           )}
 
@@ -165,8 +171,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
         </div>
 
         <aside className="lg:sticky lg:top-6 lg:self-start">
-          <div className="hidden lg:block">{titleBlock}</div>
-          <dl>
+          <dl className="border-t border-ink">
             {schedule.map(([k, v]) => (
               <div key={k} className="grid grid-cols-[9rem_1fr] gap-3 border-b border-poche/60 py-2">
                 <dt className="text-graphite">{k}</dt>

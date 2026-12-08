@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
-  type Query, type Template, assetsFor, baths, beds, costRange, feet, garage, getLibrary, moneyRange, needsReview,
+  type Query, type Template, assetsFor, baths, beds, costRange, feet, garage, getApprovedRenderings, getLibrary, moneyRange, needsReview,
   parseQuery, search, sf, stories, statusLabel,
 } from "@/lib/library";
 import { link, ReviewTag, Score } from "../ui";
@@ -29,6 +29,7 @@ export default function LibraryPage({ searchParams }: PageProps<"/plans">) {
 async function Results({ searchParams }: { searchParams: PageProps<"/plans">["searchParams"] }) {
   const query = parseQuery(await searchParams);
   const { templates, source } = await getLibrary();
+  const renderings = await getApprovedRenderings();
   const hits = search(templates, query);
   const filtered = Boolean(query.q || query.beds || query.stories || query.sf || query.lot || query.state || query.price || query.health);
   const review = templates.filter(needsReview).length;
@@ -49,7 +50,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/plans">["se
       </div>
       {hits.length ? (
         <ul className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
-          {hits.map((t) => <Card key={t.id} t={t} />)}
+          {hits.map((t) => <Card key={t.id} t={t} renderings={renderings[t.plan_code] ?? {}} />)}
         </ul>
       ) : (
         <div className="mt-10 max-w-xl">
@@ -109,9 +110,10 @@ function SearchForm({ query, states }: { query: Query; states: string[] }) {
   );
 }
 
-function Card({ t }: { t: Template }) {
+function Card({ t, renderings }: { t: Template; renderings: Record<string, string> }) {
   const assets = assetsFor(t.plan_code);
   const first = t.facades.map((f) => assets.elevations[f.label]).find(Boolean);
+  const rendering = t.facades.map((f) => renderings[f.label]).find(Boolean);
   const cost = costRange(t);
   const states = [...new Set((t.usage ?? []).map((u) => u.state))];
   const specs: [string, string][] = [
@@ -122,7 +124,10 @@ function Card({ t }: { t: Template }) {
     <li>
       <Link href={`/plans/${t.plan_code}`} className="group block">
         <div className="relative aspect-[2/1] overflow-hidden border border-poche bg-trace group-hover:border-ink">
-          {first ? (
+          {rendering ? (
+            <Image src={rendering} fill sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
+              alt={`${t.plan_name}, AI rendering`} className="object-cover" />
+          ) : first ? (
             <Image src={first.src} width={first.w} height={first.h} alt={`${t.plan_name} front elevation`}
               className="h-full w-full bg-paper object-contain p-2" />
           ) : (

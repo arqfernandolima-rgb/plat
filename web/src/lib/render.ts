@@ -20,6 +20,7 @@ export type CheckResult = {
   garage_doors?: [number, number];
   front_windows?: [number, number];
   roof_matches?: boolean;
+  materials_match?: boolean;
   front_door_visible?: boolean;
   house_blocked?: boolean;
   text_or_logos?: boolean;
@@ -40,8 +41,8 @@ const SCENES = [
 ];
 
 export function sceneFor(code: string, label: string) {
-  let h = 0;
-  for (const ch of `${code}-${label}`) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  let h = 2166136261; // FNV-1a, so neighboring plan codes land on different scenes
+  for (const ch of `${code}/${label}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   return SCENES[h % SCENES.length];
 }
 
@@ -78,8 +79,9 @@ export function buildPrompt(t: Template, label: string, variant: Variant, scene:
     `SETTING: ${region(t.division.state)}. Freshly laid sod, mulched foundation beds with low shrubs and a few flowers, one young`,
     "street tree, concrete driveway and front walk, curb and sidewalk at the bottom of the frame, mature trees behind the house,",
     "neighboring homes soft and partly out of frame at the edges.",
-    `LIFE: ${scene}. Keep people, pets and objects small and off to the side: never in front of the garage door, the front door`,
-    "or any window, at most two people, no faces turned to the camera.",
+    `LIFE: ${scene}. Keep people, pets and objects small and off to the side, on the sidewalk, lawn or walk: never on the`,
+    "driveway, never overlapping the garage door, the front door or any window in the picture, at most two people, no faces",
+    "turned to the camera.",
     "NEVER: text, signs, logos, watermarks or house numbers; cars in the driveway or in front of the garage; night, dusk, rain or",
     "snow; fisheye, tilted verticals or a dramatic HDR look; floors, windows, dormers, chimneys, shutters or porches that are not",
     "in the source.",
@@ -102,6 +104,7 @@ export function buildPrompt(t: Template, label: string, variant: Variant, scene:
     "- every window, door and garage door in the same place, with the same size, count and grid pattern; the garage on the same side;",
     "- nothing added and nothing removed.",
     `EXTERIOR MATERIALS for facade ${label}${f?.style ? ` (${f.style})` : ""}: ${materials}.` + (f?.description ? ` ${f.description}.` : ""),
+    "Use only these materials: no stone, brick, shutters or accents that are not listed.",
     "Hatching in the drawing marks materials: dotted fields are stucco, horizontal lines lap siding, vertical lines board and batten,",
     "small rectangles brick or stone. Choose tasteful, realistic colors for them.",
     hasStyleRef
@@ -112,16 +115,19 @@ export function buildPrompt(t: Template, label: string, variant: Variant, scene:
   ].filter(Boolean).join("\n");
 }
 
-const CHECK_PROMPT = (variant: Variant) => [
+const CHECK_PROMPT = (variant: Variant, materials: string) => [
   "You check an AI architectural rendering against its source.",
   `THE FIRST IMAGE is the source of truth (${variant === "photo" ? "a rendering of the actual home" : "a front elevation drawing"}).`,
-  "THE SECOND IMAGE is the new rendering, seen from a three-quarter angle.",
+  "THE SECOND IMAGE is the new rendering, seen from the street.",
+  variant === "drawing" ? `The house may use only these exterior materials: ${materials}.` : "",
   "Count only what faces the street on the front of the house. Reply with JSON only, no prose:",
   '{"stories":[source,rendering],"garage_doors":[source,rendering],"front_windows":[source,rendering],"roof_matches":true,',
-  '"front_door_visible":true,"house_blocked":false,"text_or_logos":false,"verdict":"pass","notes":"one short sentence"}',
-  "verdict is pass only when stories and garage doors match, front windows differ by at most one, the roof form matches,",
-  "the front door is visible, nothing blocks the house and there is no text or logo. In notes, say what is wrong when it fails.",
-].join("\n");
+  '"materials_match":true,"front_door_visible":true,"house_blocked":false,"text_or_logos":false,"verdict":"pass","notes":"one short sentence"}',
+  "house_blocked is true when any person, pet, vehicle or object overlaps the garage door, the front door or a window in the image.",
+  "materials_match is false when the rendering shows a material that is not allowed (for example stone or brick that is not listed).",
+  "verdict is pass only when stories and garage doors match, front windows differ by at most one, the roof form and materials",
+  "match, the front door is visible, nothing blocks the house and there is no text or logo. In notes, say what is wrong when it fails.",
+].filter(Boolean).join("\n");
 
 class GeminiError extends Error {
   constructor(public status: number, body: string) {
@@ -145,7 +151,13 @@ async function gemini(model: string, parts: unknown[], modalities: string[], ima
     });
   // v1beta with generationConfig.imageConfig is the shape the image models accept today; v1 with
   // responseFormat.image is the newer documented one, tried when the first is refused as invalid.
-  let res = await call("v1beta", { responseModalities: modalities, ...(image ? { imageConfig: image } : {}) });
+  const beta = { responseModalities: modalities, ...(image ? { imageConfig: image } : {}) };
+  let res = await call("v1beta", beta);
+  for (const wait of [3000, 8000]) { // the models answer 503 (or 500) when demand spikes; a short wait usually clears it
+    if (res.status !== 503 && res.status !== 500) break;
+    await new Promise((r) => setTimeout(r, wait));
+    res = await call("v1beta", beta);
+  }
   if (!res.ok && (res.status === 400 || res.status === 404)) {
     const first = await res.text();
     res = await call("v1", { responseModalities: modalities, ...(image ? { responseFormat: { image } } : {}) });
@@ -179,9 +191,9 @@ async function fetchImage(url: string): Promise<Inline | null> {
   }
 }
 
-async function checkAgainst(source: Inline, rendering: Inline, variant: Variant): Promise<CheckResult> {
+async function checkAgainst(source: Inline, rendering: Inline, variant: Variant, materials: string): Promise<CheckResult> {
   try {
-    const { text } = await gemini(CHECK_MODEL, [{ text: CHECK_PROMPT(variant) }, source, rendering], ["TEXT"]);
+    const { text } = await gemini(CHECK_MODEL, [{ text: CHECK_PROMPT(variant, materials) }, source, rendering], ["TEXT"]);
     const json = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, "").trim());
     return { ...json, verdict: json.verdict === "pass" ? "pass" : "fail", notes: String(json.notes ?? "") };
   } catch (e) {
@@ -233,6 +245,7 @@ export async function renderFacade(code: string, label: string, variant: Variant
   }
   const scene = sceneFor(code, label);
   const source = variant === "photo" ? reference! : drawing;
+  const materialList = t.facades.find((f) => f.label === label)?.materials.map((m) => m.description.toLowerCase()).join("; ") ?? "";
 
   let image: Inline | null = null;
   let check: CheckResult = { verdict: "unchecked", notes: "" };
@@ -245,7 +258,7 @@ export async function renderFacade(code: string, label: string, variant: Variant
       const out = await gemini(IMAGE_MODEL, parts, ["TEXT", "IMAGE"], { aspectRatio: "3:2", imageSize: IMAGE_SIZE });
       if (!out.images.length) throw new Error(`No image came back${out.reason ? ` (${out.reason})` : ""}${out.text ? `: ${out.text.slice(0, 160)}` : ""}`);
       image = { inlineData: out.images[out.images.length - 1] };
-      check = await checkAgainst(source, image, variant);
+      check = await checkAgainst(source, image, variant, materialList);
       if (check.verdict !== "fail") break;
     }
   } catch (e) {

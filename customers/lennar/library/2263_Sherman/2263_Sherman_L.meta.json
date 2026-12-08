@@ -1,0 +1,410 @@
+{
+  "plan_code": "2263",
+  "plan_name": "Sherman",
+  "division": "HOU",
+  "collection": "Watermill",
+  "archetype": "A2",
+  "variant": "A2-40-4BR",
+  "revision": 1,
+  "product_type": "Single-family detached",
+  "stories": 2,
+  "beds": 4,
+  "baths_full": 2,
+  "baths_half": 1,
+  "garage": {
+    "bays": 2,
+    "load": "front",
+    "suite_bays": 0
+  },
+  "owner_suite": "first floor",
+  "next_gen": false,
+  "flex_room": false,
+  "footprint_ft": {
+    "width": 32,
+    "depth": 51.75
+  },
+  "min_lot_width_ft": 40,
+  "lot_assumed": {
+    "width": 40,
+    "depth": 110
+  },
+  "setbacks_assumed_ft": {
+    "front": 20,
+    "side": 4,
+    "rear": 10
+  },
+  "foundation": "slab",
+  "plate_height_ft": 9,
+  "roof_pitch": "5:12 main, 8:12 front gables",
+  "overhang_in": 12,
+  "swing_drawn": "L",
+  "swings_available": [
+    "L",
+    "R"
+  ],
+  "public_reference": {
+    "name": "Sherman",
+    "community": "Grand Magnolia",
+    "beds": 4,
+    "baths": 2.5,
+    "garage": 2,
+    "sf": "2,263",
+    "source": "Lennar"
+  },
+  "beds_max": null,
+  "status": "released",
+  "generated": true,
+  "generated_fields": [
+    "code"
+  ],
+  "geometry_source": "archetype A2 rules (generated, not traced)",
+  "revision_of_code": null,
+  "heated_sf": 2264,
+  "heated_sf_by_level": {
+    "1": 1144,
+    "2": 1120
+  },
+  "wet_rooms_sf": 226.5,
+  "garage_sf": 440,
+  "rooms": [
+    {
+      "id": "garage",
+      "name": "Garage",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 20,
+      "d_ft": 22,
+      "area_sf": 440.0
+    },
+    {
+      "id": "porch",
+      "name": "Porch",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 12.0,
+      "d_ft": 6,
+      "area_sf": 72.0
+    },
+    {
+      "id": "foyer",
+      "name": "Foyer",
+      "type": "service",
+      "level": 1,
+      "w_ft": 8.5,
+      "d_ft": 11.0,
+      "area_sf": 114.5
+    },
+    {
+      "id": "stair",
+      "name": "Stair",
+      "type": "service",
+      "level": 1,
+      "w_ft": 3.5,
+      "d_ft": 10.0,
+      "area_sf": 35.0
+    },
+    {
+      "id": "powder",
+      "name": "Powder",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 8.5,
+      "d_ft": 5,
+      "area_sf": 42.5
+    },
+    {
+      "id": "ownbath",
+      "name": "Owner's Bath",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 9.0,
+      "d_ft": 12,
+      "area_sf": 108.0
+    },
+    {
+      "id": "wic",
+      "name": "WIC",
+      "type": "owner",
+      "level": 1,
+      "w_ft": 6.0,
+      "d_ft": 12,
+      "area_sf": 72.0
+    },
+    {
+      "id": "ownbed",
+      "name": "Owner's Bedroom",
+      "type": "owner",
+      "level": 1,
+      "w_ft": 15,
+      "d_ft": 17.75,
+      "area_sf": 266.2
+    },
+    {
+      "id": "laundry",
+      "name": "Laundry",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 6,
+      "d_ft": 6,
+      "area_sf": 36.0
+    },
+    {
+      "id": "ghall",
+      "name": "Hall",
+      "type": "service",
+      "level": 1,
+      "w_ft": 11.0,
+      "d_ft": 6,
+      "area_sf": 66.0
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "type": "living",
+      "level": 1,
+      "w_ft": 17.0,
+      "d_ft": 11,
+      "area_sf": 187.0
+    },
+    {
+      "id": "family",
+      "name": "Family",
+      "type": "living",
+      "level": 1,
+      "w_ft": 17.0,
+      "d_ft": 12.75,
+      "area_sf": 216.8
+    },
+    {
+      "id": "patio",
+      "name": "Covered Patio",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 16.0,
+      "d_ft": 10.0,
+      "area_sf": 160.0
+    },
+    {
+      "id": "bed2",
+      "name": "Bed 2",
+      "type": "secondary",
+      "level": 2,
+      "w_ft": 12.0,
+      "d_ft": 10.5,
+      "area_sf": 134.8
+    },
+    {
+      "id": "cl2",
+      "name": "Closet",
+      "type": "service",
+      "level": 2,
+      "w_ft": 8.5,
+      "d_ft": 2.5,
+      "area_sf": 21.2
+    },
+    {
+      "id": "bed3",
+      "name": "Bed 3",
+      "type": "secondary",
+      "level": 2,
+      "w_ft": 10.0,
+      "d_ft": 10.5,
+      "area_sf": 113.8
+    },
+    {
+      "id": "cl3",
+      "name": "Closet",
+      "type": "service",
+      "level": 2,
+      "w_ft": 6.5,
+      "d_ft": 2.5,
+      "area_sf": 16.2
+    },
+    {
+      "id": "bed4",
+      "name": "Bed 4",
+      "type": "secondary",
+      "level": 2,
+      "w_ft": 10.0,
+      "d_ft": 10.5,
+      "area_sf": 113.8
+    },
+    {
+      "id": "cl4",
+      "name": "Closet",
+      "type": "service",
+      "level": 2,
+      "w_ft": 6.5,
+      "d_ft": 2.5,
+      "area_sf": 16.2
+    },
+    {
+      "id": "linen",
+      "name": "Linen",
+      "type": "service",
+      "level": 2,
+      "w_ft": 8,
+      "d_ft": 5,
+      "area_sf": 40.0
+    },
+    {
+      "id": "bath2",
+      "name": "Bath 2",
+      "type": "wet",
+      "level": 2,
+      "w_ft": 8,
+      "d_ft": 5.0,
+      "area_sf": 40.0
+    },
+    {
+      "id": "loft",
+      "name": "Loft",
+      "type": "living",
+      "level": 2,
+      "w_ft": 12,
+      "d_ft": 10,
+      "area_sf": 205.0
+    },
+    {
+      "id": "stair2",
+      "name": "Stair",
+      "type": "service",
+      "level": 2,
+      "w_ft": 3.5,
+      "d_ft": 10,
+      "area_sf": 35.0
+    },
+    {
+      "id": "game",
+      "name": "Game Room",
+      "type": "living",
+      "level": 2,
+      "w_ft": 32,
+      "d_ft": 12,
+      "area_sf": 384.0
+    }
+  ],
+  "facades": [
+    {
+      "label": "P",
+      "style": "Traditional",
+      "description": "Brick front, louvered shutters, covered front porch, front gable over the garage",
+      "materials": [
+        "BRK-01",
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "SHT-01",
+        "SID-01",
+        "TRM-01",
+        "WIN-01"
+      ],
+      "model_space_origin_ft": [
+        150,
+        0
+      ]
+    },
+    {
+      "label": "Q",
+      "style": "Dutch gable",
+      "description": "Brick wainscot, lap siding above, shutters, Dutch-gable roof peak",
+      "materials": [
+        "BRK-01",
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "SHT-01",
+        "SID-01",
+        "TRM-01",
+        "WIN-01"
+      ],
+      "model_space_origin_ft": [
+        300,
+        0
+      ]
+    },
+    {
+      "label": "S",
+      "style": "Brick and stone",
+      "description": "Stone wainscot, brick above, shutters, Dutch-gable peak and a board-and-batten gable over the bedroom wing",
+      "materials": [
+        "BRK-01",
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "SHT-01",
+        "SID-02",
+        "STN-01",
+        "TRM-01",
+        "WIN-01"
+      ],
+      "model_space_origin_ft": [
+        450,
+        0
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "OPT-PATIO-EXT",
+      "label": "Extended covered patio +6'",
+      "layer": "OPT-PATIO-EXT",
+      "sf_delta": 0
+    }
+  ],
+  "sheets": [
+    "A1.0 First Floor Plan",
+    "A1.1 Second Floor Plan",
+    "A2.1 Elevation - Facade P",
+    "A2.2 Elevation - Facade Q",
+    "A2.3 Elevation - Facade S"
+  ],
+  "drawing_standard": {
+    "units": "inches",
+    "text_style": "PLAN-TEXT",
+    "text_heights_in": [
+      4.5,
+      6.0,
+      9.0
+    ],
+    "area_layer": "A-AREA",
+    "material_callout": "MATL multileader keynote, block MATL_TAG (CODE shown, DESC invisible) + legend",
+    "facade_layers": "FAC-<label>-ELEV / -MATL / -ANNO",
+    "option_layers": "OPT-<code>",
+    "presentation": {
+      "preset": "C",
+      "name": "Technical",
+      "plot_style": "PLAT-MONO.ctb"
+    }
+  },
+  "model_space": {
+    "plans": {
+      "1": [
+        0,
+        0
+      ],
+      "2": [
+        -150,
+        0
+      ]
+    },
+    "plan_extents_ft": {
+      "1": [
+        32,
+        51.75
+      ],
+      "2": [
+        32,
+        35
+      ]
+    },
+    "elevation_tops_ft": [
+      28.23,
+      28.23,
+      28.23
+    ]
+  }
+}

@@ -10,3 +10,8 @@ customers/*/prototype/*.png
 web/.next/
 web/node_modules/
 .vercel
+
+# generated template packages (only the metadata sidecars are committed)
+customers/*/library/**/*
+!customers/*/library/*/
+!customers/*/library/**/*.meta.json

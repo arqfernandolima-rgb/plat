@@ -42,5 +42,1145 @@
       "w": 1260,
       "h": 1966
     }
+  },
+  "1474": {
+    "elevations": {
+      "P": {
+        "src": "/library/1474/elev-P.png",
+        "w": 1260,
+        "h": 635
+      },
+      "Q": {
+        "src": "/library/1474/elev-Q.png",
+        "w": 1260,
+        "h": 635
+      },
+      "S": {
+        "src": "/library/1474/elev-S.png",
+        "w": 1260,
+        "h": 635
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "Floor plan",
+        "src": "/library/1474/plan-1.png",
+        "w": 1260,
+        "h": 2037
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/1474/1474_Newlin_L_sheets.pdf",
+        "bytes": 536490
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1474/1474_Newlin_L.dxf",
+        "bytes": 281646
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/1474/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "1707": {
+    "elevations": {
+      "P": {
+        "src": "/library/1707/elev-P.png",
+        "w": 1260,
+        "h": 635
+      },
+      "Q": {
+        "src": "/library/1707/elev-Q.png",
+        "w": 1260,
+        "h": 635
+      },
+      "S": {
+        "src": "/library/1707/elev-S.png",
+        "w": 1260,
+        "h": 635
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "Floor plan",
+        "src": "/library/1707/plan-1.png",
+        "w": 1260,
+        "h": 2232
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/1707/1707_Oxford_L_sheets.pdf",
+        "bytes": 541858
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1707/1707_Oxford_L.dxf",
+        "bytes": 297325
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/1707/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "1736": {
+    "elevations": {
+      "P": {
+        "src": "/library/1736/elev-P.png",
+        "w": 1260,
+        "h": 635
+      },
+      "Q": {
+        "src": "/library/1736/elev-Q.png",
+        "w": 1260,
+        "h": 635
+      },
+      "S": {
+        "src": "/library/1736/elev-S.png",
+        "w": 1260,
+        "h": 635
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "Floor plan",
+        "src": "/library/1736/plan-1.png",
+        "w": 1260,
+        "h": 2257
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/1736/1736_Ramsey_L_sheets.pdf",
+        "bytes": 543842
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1736/1736_Ramsey_L.dxf",
+        "bytes": 277650
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/1736/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "1817": {
+    "elevations": {
+      "D": {
+        "src": "/library/1817/elev-D.png",
+        "w": 1260,
+        "h": 601
+      },
+      "E": {
+        "src": "/library/1817/elev-E.png",
+        "w": 1260,
+        "h": 601
+      },
+      "AI": {
+        "src": "/library/1817/elev-AI.png",
+        "w": 1260,
+        "h": 501
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "Floor plan",
+        "src": "/library/1817/plan-1.png",
+        "w": 1260,
+        "h": 1953
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/1817/1817_Harrisburg_L_sheets.pdf",
+        "bytes": 536192
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1817/1817_Harrisburg_L.dxf",
+        "bytes": 274297
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/1817/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "1842": {
+    "elevations": {
+      "D": {
+        "src": "/library/1842/elev-D.png",
+        "w": 1260,
+        "h": 601
+      },
+      "E": {
+        "src": "/library/1842/elev-E.png",
+        "w": 1260,
+        "h": 601
+      },
+      "AI": {
+        "src": "/library/1842/elev-AI.png",
+        "w": 1260,
+        "h": 501
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "Floor plan",
+        "src": "/library/1842/plan-1.png",
+        "w": 1260,
+        "h": 1969
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/1842/1842_HarrisburgII_L_sheets.pdf",
+        "bytes": 538246
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1842/1842_HarrisburgII_L.dxf",
+        "bytes": 265264
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/1842/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "1860": {
+    "elevations": {
+      "P": {
+        "src": "/library/1860/elev-P.png",
+        "w": 1260,
+        "h": 601
+      },
+      "Q": {
+        "src": "/library/1860/elev-Q.png",
+        "w": 1260,
+        "h": 601
+      },
+      "S": {
+        "src": "/library/1860/elev-S.png",
+        "w": 1260,
+        "h": 601
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "Floor plan",
+        "src": "/library/1860/plan-1.png",
+        "w": 1260,
+        "h": 1981
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/1860/1860_Knightley_L_sheets.pdf",
+        "bytes": 546125
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1860/1860_Knightley_L.dxf",
+        "bytes": 297068
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/1860/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "1870": {
+    "elevations": {
+      "D": {
+        "src": "/library/1870/elev-D.png",
+        "w": 1260,
+        "h": 991
+      },
+      "E": {
+        "src": "/library/1870/elev-E.png",
+        "w": 1260,
+        "h": 991
+      },
+      "AI": {
+        "src": "/library/1870/elev-AI.png",
+        "w": 1260,
+        "h": 892
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/1870/plan-1.png",
+        "w": 1260,
+        "h": 1738
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/1870/plan-2.png",
+        "w": 1260,
+        "h": 1326
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/1870/1870_Atlanta_L_sheets.pdf",
+        "bytes": 625037
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1870/1870_Atlanta_L.dxf",
+        "bytes": 343242
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/1870/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "1910": {
+    "elevations": {
+      "P": {
+        "src": "/library/1910/elev-P.png",
+        "w": 1260,
+        "h": 601
+      },
+      "Q": {
+        "src": "/library/1910/elev-Q.png",
+        "w": 1260,
+        "h": 601
+      },
+      "S": {
+        "src": "/library/1910/elev-S.png",
+        "w": 1260,
+        "h": 601
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "Floor plan",
+        "src": "/library/1910/plan-1.png",
+        "w": 1260,
+        "h": 2017
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/1910/1910_BrenhamII_L_sheets.pdf",
+        "bytes": 549131
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1910/1910_BrenhamII_L.dxf",
+        "bytes": 296624
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/1910/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "1983": {
+    "elevations": {
+      "A": {
+        "src": "/library/1983/elev-A.png",
+        "w": 1260,
+        "h": 1417
+      },
+      "B": {
+        "src": "/library/1983/elev-B.png",
+        "w": 1260,
+        "h": 1417
+      },
+      "C": {
+        "src": "/library/1983/elev-C.png",
+        "w": 1260,
+        "h": 1417
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/1983/plan-1.png",
+        "w": 1260,
+        "h": 3180
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/1983/plan-2.png",
+        "w": 1260,
+        "h": 1800
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/1983/1983_Taggart_L_sheets.pdf",
+        "bytes": 611941
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1983/1983_Taggart_L.dxf",
+        "bytes": 324656
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/1983/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "1998": {
+    "elevations": {
+      "A": {
+        "src": "/library/1998/elev-A.png",
+        "w": 1260,
+        "h": 1417
+      },
+      "B": {
+        "src": "/library/1998/elev-B.png",
+        "w": 1260,
+        "h": 1417
+      },
+      "C": {
+        "src": "/library/1998/elev-C.png",
+        "w": 1260,
+        "h": 1417
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/1998/plan-1.png",
+        "w": 1260,
+        "h": 3209
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/1998/plan-2.png",
+        "w": 1260,
+        "h": 1800
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/1998/1998_Jordan_L_sheets.pdf",
+        "bytes": 609428
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1998/1998_Jordan_L.dxf",
+        "bytes": 322209
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/1998/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "2112": {
+    "elevations": {
+      "D": {
+        "src": "/library/2112/elev-D.png",
+        "w": 1260,
+        "h": 953
+      },
+      "E": {
+        "src": "/library/2112/elev-E.png",
+        "w": 1260,
+        "h": 953
+      },
+      "AI": {
+        "src": "/library/2112/elev-AI.png",
+        "w": 1260,
+        "h": 853
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/2112/plan-1.png",
+        "w": 1260,
+        "h": 1748
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/2112/plan-2.png",
+        "w": 1260,
+        "h": 1260
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/2112/2112_Edison_L_sheets.pdf",
+        "bytes": 632087
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/2112/2112_Edison_L.dxf",
+        "bytes": 373109
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/2112/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "2263": {
+    "elevations": {
+      "P": {
+        "src": "/library/2263/elev-P.png",
+        "w": 1260,
+        "h": 991
+      },
+      "Q": {
+        "src": "/library/2263/elev-Q.png",
+        "w": 1260,
+        "h": 991
+      },
+      "S": {
+        "src": "/library/2263/elev-S.png",
+        "w": 1260,
+        "h": 991
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/2263/plan-1.png",
+        "w": 1260,
+        "h": 2180
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/2263/plan-2.png",
+        "w": 1260,
+        "h": 1293
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/2263/2263_Sherman_L_sheets.pdf",
+        "bytes": 658366
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/2263/2263_Sherman_L.dxf",
+        "bytes": 413657
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/2263/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "2382": {
+    "elevations": {
+      "D": {
+        "src": "/library/2382/elev-D.png",
+        "w": 1260,
+        "h": 953
+      },
+      "E": {
+        "src": "/library/2382/elev-E.png",
+        "w": 1260,
+        "h": 953
+      },
+      "AI": {
+        "src": "/library/2382/elev-AI.png",
+        "w": 1260,
+        "h": 853
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/2382/plan-1.png",
+        "w": 1260,
+        "h": 2005
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/2382/plan-2.png",
+        "w": 1260,
+        "h": 1260
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/2382/2382_Columbia_L_sheets.pdf",
+        "bytes": 645792
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/2382/2382_Columbia_L.dxf",
+        "bytes": 369061
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/2382/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "2453": {
+    "elevations": {
+      "D": {
+        "src": "/library/2453/elev-D.png",
+        "w": 1260,
+        "h": 538
+      },
+      "E": {
+        "src": "/library/2453/elev-E.png",
+        "w": 1260,
+        "h": 538
+      },
+      "AI": {
+        "src": "/library/2453/elev-AI.png",
+        "w": 1260,
+        "h": 437
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "Floor plan",
+        "src": "/library/2453/plan-1.png",
+        "w": 1260,
+        "h": 1734
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/2453/2453_Blackburn_L_sheets.pdf",
+        "bytes": 543142
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/2453/2453_Blackburn_L.dxf",
+        "bytes": 272677
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/2453/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "2462": {
+    "elevations": {
+      "P": {
+        "src": "/library/2462/elev-P.png",
+        "w": 1260,
+        "h": 953
+      },
+      "Q": {
+        "src": "/library/2462/elev-Q.png",
+        "w": 1260,
+        "h": 953
+      },
+      "S": {
+        "src": "/library/2462/elev-S.png",
+        "w": 1260,
+        "h": 953
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/2462/plan-1.png",
+        "w": 1260,
+        "h": 2105
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/2462/plan-2.png",
+        "w": 1260,
+        "h": 1228
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/2462/2462_Rosecliff_L_sheets.pdf",
+        "bytes": 665105
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/2462/2462_Rosecliff_L.dxf",
+        "bytes": 423529
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/2462/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "2511": {
+    "elevations": {
+      "D": {
+        "src": "/library/2511/elev-D.png",
+        "w": 1260,
+        "h": 538
+      },
+      "E": {
+        "src": "/library/2511/elev-E.png",
+        "w": 1260,
+        "h": 538
+      },
+      "AI": {
+        "src": "/library/2511/elev-AI.png",
+        "w": 1260,
+        "h": 437
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "Floor plan",
+        "src": "/library/2511/plan-1.png",
+        "w": 1260,
+        "h": 1760
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/2511/2511_Harmony_L_sheets.pdf",
+        "bytes": 542831
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/2511/2511_Harmony_L.dxf",
+        "bytes": 307733
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/2511/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "2580": {
+    "elevations": {
+      "D": {
+        "src": "/library/2580/elev-D.png",
+        "w": 1260,
+        "h": 875
+      },
+      "E": {
+        "src": "/library/2580/elev-E.png",
+        "w": 1260,
+        "h": 875
+      },
+      "AI": {
+        "src": "/library/2580/elev-AI.png",
+        "w": 1260,
+        "h": 780
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/2580/plan-1.png",
+        "w": 1260,
+        "h": 1727
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/2580/plan-2.png",
+        "w": 1260,
+        "h": 1145
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/2580/2580_Concord_L_sheets.pdf",
+        "bytes": 653326
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/2580/2580_Concord_L.dxf",
+        "bytes": 369531
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/2580/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "2668": {
+    "elevations": {
+      "D": {
+        "src": "/library/2668/elev-D.png",
+        "w": 1260,
+        "h": 538
+      },
+      "E": {
+        "src": "/library/2668/elev-E.png",
+        "w": 1260,
+        "h": 538
+      },
+      "AI": {
+        "src": "/library/2668/elev-AI.png",
+        "w": 1260,
+        "h": 437
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "Floor plan",
+        "src": "/library/2668/plan-1.png",
+        "w": 1260,
+        "h": 1820
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/2668/2668_Denali_L_sheets.pdf",
+        "bytes": 532810
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/2668/2668_Denali_L.dxf",
+        "bytes": 274098
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/2668/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "3350": {
+    "elevations": {
+      "P": {
+        "src": "/library/3350/elev-P.png",
+        "w": 1260,
+        "h": 877
+      },
+      "Q": {
+        "src": "/library/3350/elev-Q.png",
+        "w": 1260,
+        "h": 877
+      },
+      "S": {
+        "src": "/library/3350/elev-S.png",
+        "w": 1260,
+        "h": 877
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/3350/plan-1.png",
+        "w": 1260,
+        "h": 2026
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/3350/plan-2.png",
+        "w": 1260,
+        "h": 850
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/3350/3350_Littleton_L_sheets.pdf",
+        "bytes": 649297
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/3350/3350_Littleton_L.dxf",
+        "bytes": 419765
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/3350/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "3440": {
+    "elevations": {
+      "D": {
+        "src": "/library/3440/elev-D.png",
+        "w": 1260,
+        "h": 781
+      },
+      "E": {
+        "src": "/library/3440/elev-E.png",
+        "w": 1260,
+        "h": 781
+      },
+      "AI": {
+        "src": "/library/3440/elev-AI.png",
+        "w": 1260,
+        "h": 692
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/3440/plan-1.png",
+        "w": 1260,
+        "h": 1766
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/3440/plan-2.png",
+        "w": 1260,
+        "h": 1083
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/3440/3440_Melody_L_sheets.pdf",
+        "bytes": 651851
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/3440/3440_Melody_L.dxf",
+        "bytes": 414578
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/3440/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "3858": {
+    "elevations": {
+      "D": {
+        "src": "/library/3858/elev-D.png",
+        "w": 1260,
+        "h": 721
+      },
+      "E": {
+        "src": "/library/3858/elev-E.png",
+        "w": 1260,
+        "h": 721
+      },
+      "AI": {
+        "src": "/library/3858/elev-AI.png",
+        "w": 1260,
+        "h": 638
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/3858/plan-1.png",
+        "w": 1260,
+        "h": 1680
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/3858/plan-2.png",
+        "w": 1260,
+        "h": 1003
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/3858/3858_Liberation_L_sheets.pdf",
+        "bytes": 664947
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/3858/3858_Liberation_L.dxf",
+        "bytes": 389712
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/3858/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "L006": {
+    "elevations": {
+      "D": {
+        "src": "/library/L006/elev-D.png",
+        "w": 1260,
+        "h": 875
+      },
+      "E": {
+        "src": "/library/L006/elev-E.png",
+        "w": 1260,
+        "h": 875
+      },
+      "AI": {
+        "src": "/library/L006/elev-AI.png",
+        "w": 1260,
+        "h": 780
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/L006/plan-1.png",
+        "w": 1260,
+        "h": 1639
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/L006/plan-2.png",
+        "w": 1260,
+        "h": 1145
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/L006/L006_Jefferson_L_sheets.pdf",
+        "bytes": 652356
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/L006/L006_Jefferson_L.dxf",
+        "bytes": 368198
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/L006/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
   }
 }

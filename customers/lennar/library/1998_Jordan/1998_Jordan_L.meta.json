@@ -1,0 +1,365 @@
+{
+  "plan_code": "1998",
+  "plan_name": "Jordan",
+  "division": "CLT",
+  "collection": "The Vines - Chase",
+  "archetype": "A8",
+  "variant": "A8-24-3BR",
+  "revision": 1,
+  "product_type": "Townhome",
+  "stories": 2,
+  "beds": 3,
+  "baths_full": 2,
+  "baths_half": 1,
+  "garage": {
+    "bays": 1,
+    "load": "front",
+    "suite_bays": 0
+  },
+  "owner_suite": "first floor",
+  "next_gen": false,
+  "flex_room": false,
+  "footprint_ft": {
+    "width": 22,
+    "depth": 67.33
+  },
+  "min_lot_width_ft": 24,
+  "lot_assumed": {
+    "width": 24,
+    "depth": 110
+  },
+  "setbacks_assumed_ft": {
+    "front": 20,
+    "side": 0,
+    "rear": 10
+  },
+  "foundation": "slab",
+  "plate_height_ft": 9,
+  "roof_pitch": "8:12 front gable",
+  "overhang_in": 12,
+  "swing_drawn": "L",
+  "swings_available": [
+    "L"
+  ],
+  "public_reference": {
+    "name": "Jordan",
+    "community": "The Vines",
+    "beds": 3,
+    "baths": 2.5,
+    "garage": 1,
+    "sf": "1,998",
+    "source": "NewHomeSource"
+  },
+  "beds_max": null,
+  "status": "released",
+  "generated": true,
+  "generated_fields": [
+    "code",
+    "garage"
+  ],
+  "geometry_source": "archetype A8 rules (generated, not traced)",
+  "revision_of_code": null,
+  "heated_sf": 1998,
+  "heated_sf_by_level": {
+    "1": 1206,
+    "2": 792
+  },
+  "wet_rooms_sf": 231.5,
+  "garage_sf": 220,
+  "rooms": [
+    {
+      "id": "garage",
+      "name": "Garage",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 11,
+      "d_ft": 20,
+      "area_sf": 220.0
+    },
+    {
+      "id": "porch",
+      "name": "Porch",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 11.0,
+      "d_ft": 5,
+      "area_sf": 55.0
+    },
+    {
+      "id": "foyer",
+      "name": "Foyer",
+      "type": "service",
+      "level": 1,
+      "w_ft": 7.5,
+      "d_ft": 10.0,
+      "area_sf": 92.5
+    },
+    {
+      "id": "stair",
+      "name": "Stair",
+      "type": "service",
+      "level": 1,
+      "w_ft": 3.5,
+      "d_ft": 10.0,
+      "area_sf": 35.0
+    },
+    {
+      "id": "powder",
+      "name": "Powder",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 7.5,
+      "d_ft": 5,
+      "area_sf": 37.5
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "type": "living",
+      "level": 1,
+      "w_ft": 16.0,
+      "d_ft": 11,
+      "area_sf": 176.0
+    },
+    {
+      "id": "laundry",
+      "name": "Laundry",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 6.0,
+      "d_ft": 11,
+      "area_sf": 66.0
+    },
+    {
+      "id": "family",
+      "name": "Family",
+      "type": "living",
+      "level": 1,
+      "w_ft": 22,
+      "d_ft": 12,
+      "area_sf": 264.0
+    },
+    {
+      "id": "ovest",
+      "name": "Owner's vestibule",
+      "type": "service",
+      "level": 1,
+      "w_ft": 4,
+      "d_ft": 8,
+      "area_sf": 32.0
+    },
+    {
+      "id": "ownbath",
+      "name": "Owner's Bath",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 11.0,
+      "d_ft": 8,
+      "area_sf": 88.0
+    },
+    {
+      "id": "wic",
+      "name": "WIC",
+      "type": "owner",
+      "level": 1,
+      "w_ft": 7.0,
+      "d_ft": 8,
+      "area_sf": 56.0
+    },
+    {
+      "id": "ownbed",
+      "name": "Owner's Bedroom",
+      "type": "owner",
+      "level": 1,
+      "w_ft": 22,
+      "d_ft": 16.33,
+      "area_sf": 359.3
+    },
+    {
+      "id": "bed2",
+      "name": "Bed 2",
+      "type": "secondary",
+      "level": 2,
+      "w_ft": 11,
+      "d_ft": 10.5,
+      "area_sf": 124.2
+    },
+    {
+      "id": "cl2",
+      "name": "Closet",
+      "type": "service",
+      "level": 2,
+      "w_ft": 7.5,
+      "d_ft": 2.5,
+      "area_sf": 18.8
+    },
+    {
+      "id": "bed3",
+      "name": "Bed 3",
+      "type": "secondary",
+      "level": 2,
+      "w_ft": 11.0,
+      "d_ft": 10.5,
+      "area_sf": 124.2
+    },
+    {
+      "id": "cl3",
+      "name": "Closet",
+      "type": "service",
+      "level": 2,
+      "w_ft": 7.5,
+      "d_ft": 2.5,
+      "area_sf": 18.8
+    },
+    {
+      "id": "linen",
+      "name": "Linen",
+      "type": "service",
+      "level": 2,
+      "w_ft": 8,
+      "d_ft": 5,
+      "area_sf": 40.0
+    },
+    {
+      "id": "bath2",
+      "name": "Bath 2",
+      "type": "wet",
+      "level": 2,
+      "w_ft": 8,
+      "d_ft": 5.0,
+      "area_sf": 40.0
+    },
+    {
+      "id": "loft",
+      "name": "Loft",
+      "type": "living",
+      "level": 2,
+      "w_ft": 22,
+      "d_ft": 13.0,
+      "area_sf": 391.0
+    },
+    {
+      "id": "stair2",
+      "name": "Stair",
+      "type": "service",
+      "level": 2,
+      "w_ft": 3.5,
+      "d_ft": 10,
+      "area_sf": 35.0
+    }
+  ],
+  "facades": [
+    {
+      "label": "A",
+      "style": "Traditional",
+      "description": "Lap siding, board-and-batten front gable, columned porch with a shed roof",
+      "materials": [
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "SID-01",
+        "SID-02",
+        "TRM-01",
+        "WIN-01"
+      ],
+      "model_space_origin_ft": [
+        150,
+        0
+      ]
+    },
+    {
+      "label": "B",
+      "style": "Craftsman",
+      "description": "Lap siding over a stone base, front gable with brackets and exposed rafter tails",
+      "materials": [
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "SID-01",
+        "STN-01",
+        "TRM-01",
+        "TRM-03",
+        "WIN-01"
+      ],
+      "model_space_origin_ft": [
+        300,
+        0
+      ]
+    },
+    {
+      "label": "C",
+      "style": "Farmhouse",
+      "description": "Board-and-batten over a stone base, standing seam metal porch roof",
+      "materials": [
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "ROF-04",
+        "SID-02",
+        "STN-01",
+        "TRM-01",
+        "WIN-01"
+      ],
+      "model_space_origin_ft": [
+        450,
+        0
+      ]
+    }
+  ],
+  "options": [],
+  "sheets": [
+    "A1.0 First Floor Plan",
+    "A1.1 Second Floor Plan",
+    "A2.1 Elevation - Facade A",
+    "A2.2 Elevation - Facade B",
+    "A2.3 Elevation - Facade C"
+  ],
+  "drawing_standard": {
+    "units": "inches",
+    "text_style": "PLAN-TEXT",
+    "text_heights_in": [
+      4.5,
+      6.0,
+      9.0
+    ],
+    "area_layer": "A-AREA",
+    "material_callout": "MATL multileader keynote, block MATL_TAG (CODE shown, DESC invisible) + legend",
+    "facade_layers": "FAC-<label>-ELEV / -MATL / -ANNO",
+    "option_layers": "OPT-<code>",
+    "presentation": {
+      "preset": "C",
+      "name": "Technical",
+      "plot_style": "PLAT-MONO.ctb"
+    }
+  },
+  "model_space": {
+    "plans": {
+      "1": [
+        0,
+        0
+      ],
+      "2": [
+        -150,
+        0
+      ]
+    },
+    "plan_extents_ft": {
+      "1": [
+        22,
+        67.33
+      ],
+      "2": [
+        22,
+        36
+      ]
+    },
+    "elevation_tops_ft": [
+      29.15,
+      29.15,
+      29.15
+    ]
+  }
+}

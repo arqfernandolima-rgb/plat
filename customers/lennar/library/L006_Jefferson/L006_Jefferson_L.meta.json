@@ -1,0 +1,450 @@
+{
+  "plan_code": "L006",
+  "plan_name": "Jefferson",
+  "division": "TPA",
+  "collection": "The Manors",
+  "archetype": "A3",
+  "variant": "A3-50-6BR",
+  "revision": 2,
+  "product_type": "Single-family detached",
+  "stories": 2,
+  "beds": 6,
+  "baths_full": 3,
+  "baths_half": 0,
+  "garage": {
+    "bays": 2,
+    "load": "front",
+    "suite_bays": 0
+  },
+  "owner_suite": "second floor",
+  "next_gen": false,
+  "flex_room": false,
+  "footprint_ft": {
+    "width": 38,
+    "depth": 43.25
+  },
+  "min_lot_width_ft": 50,
+  "lot_assumed": {
+    "width": 50,
+    "depth": 120
+  },
+  "setbacks_assumed_ft": {
+    "front": 20,
+    "side": 4,
+    "rear": 10
+  },
+  "foundation": "slab",
+  "plate_height_ft": 9,
+  "roof_pitch": "5:12 main, 3:12 Modern",
+  "overhang_in": 12,
+  "swing_drawn": "L",
+  "swings_available": [
+    "L",
+    "R"
+  ],
+  "public_reference": {
+    "name": "Jefferson",
+    "community": "Connerton",
+    "beds": 6,
+    "baths": 3.0,
+    "garage": 2,
+    "sf": "2,463",
+    "source": "Lennar"
+  },
+  "beds_max": null,
+  "status": "released",
+  "generated": true,
+  "generated_fields": [],
+  "geometry_source": "archetype A3 rules (generated, not traced)",
+  "revision_of_code": null,
+  "heated_sf": 2464,
+  "heated_sf_by_level": {
+    "1": 1096,
+    "2": 1368
+  },
+  "wet_rooms_sf": 304.5,
+  "garage_sf": 440,
+  "rooms": [
+    {
+      "id": "garage",
+      "name": "Garage",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 20,
+      "d_ft": 22,
+      "area_sf": 440.0
+    },
+    {
+      "id": "porch",
+      "name": "Porch",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 18.0,
+      "d_ft": 6,
+      "area_sf": 108.0
+    },
+    {
+      "id": "foyer",
+      "name": "Foyer",
+      "type": "service",
+      "level": 1,
+      "w_ft": 14.5,
+      "d_ft": 11.0,
+      "area_sf": 180.5
+    },
+    {
+      "id": "stair",
+      "name": "Stair",
+      "type": "service",
+      "level": 1,
+      "w_ft": 3.5,
+      "d_ft": 10.0,
+      "area_sf": 35.0
+    },
+    {
+      "id": "powder",
+      "name": "Powder",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 14.5,
+      "d_ft": 5,
+      "area_sf": 72.5
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "type": "living",
+      "level": 1,
+      "w_ft": 23.0,
+      "d_ft": 11,
+      "area_sf": 253.0
+    },
+    {
+      "id": "family",
+      "name": "Family",
+      "type": "living",
+      "level": 1,
+      "w_ft": 14.0,
+      "d_ft": 10.25,
+      "area_sf": 143.5
+    },
+    {
+      "id": "dining",
+      "name": "Dining",
+      "type": "living",
+      "level": 1,
+      "w_ft": 9.0,
+      "d_ft": 10.25,
+      "area_sf": 92.2
+    },
+    {
+      "id": "ghall",
+      "name": "Hall",
+      "type": "service",
+      "level": 1,
+      "w_ft": 4.0,
+      "d_ft": 21.25,
+      "area_sf": 85.0
+    },
+    {
+      "id": "bed6",
+      "name": "Bed 6",
+      "type": "secondary",
+      "level": 1,
+      "w_ft": 11.0,
+      "d_ft": 12.25,
+      "area_sf": 134.8
+    },
+    {
+      "id": "cl6",
+      "name": "Closet",
+      "type": "service",
+      "level": 1,
+      "w_ft": 11.0,
+      "d_ft": 2.0,
+      "area_sf": 22.0
+    },
+    {
+      "id": "bath3",
+      "name": "Bath 3",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 8.0,
+      "d_ft": 7.0,
+      "area_sf": 56.0
+    },
+    {
+      "id": "linen2",
+      "name": "Linen",
+      "type": "service",
+      "level": 1,
+      "w_ft": 3.0,
+      "d_ft": 7.0,
+      "area_sf": 21.0
+    },
+    {
+      "id": "patio",
+      "name": "Covered Patio",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 16.0,
+      "d_ft": 10.0,
+      "area_sf": 160.0
+    },
+    {
+      "id": "bed2",
+      "name": "Bed 2",
+      "type": "secondary",
+      "level": 2,
+      "w_ft": 12.0,
+      "d_ft": 10.5,
+      "area_sf": 134.8
+    },
+    {
+      "id": "cl2",
+      "name": "Closet",
+      "type": "service",
+      "level": 2,
+      "w_ft": 8.5,
+      "d_ft": 2.5,
+      "area_sf": 21.2
+    },
+    {
+      "id": "bed3",
+      "name": "Bed 3",
+      "type": "secondary",
+      "level": 2,
+      "w_ft": 13.0,
+      "d_ft": 10.5,
+      "area_sf": 145.2
+    },
+    {
+      "id": "cl3",
+      "name": "Closet",
+      "type": "service",
+      "level": 2,
+      "w_ft": 9.5,
+      "d_ft": 2.5,
+      "area_sf": 23.8
+    },
+    {
+      "id": "bed4",
+      "name": "Bed 4",
+      "type": "secondary",
+      "level": 2,
+      "w_ft": 13.0,
+      "d_ft": 10.5,
+      "area_sf": 145.2
+    },
+    {
+      "id": "cl4",
+      "name": "Closet",
+      "type": "service",
+      "level": 2,
+      "w_ft": 9.5,
+      "d_ft": 2.5,
+      "area_sf": 23.8
+    },
+    {
+      "id": "laundry",
+      "name": "Laundry",
+      "type": "wet",
+      "level": 2,
+      "w_ft": 8,
+      "d_ft": 5,
+      "area_sf": 40.0
+    },
+    {
+      "id": "bath2",
+      "name": "Bath 2",
+      "type": "wet",
+      "level": 2,
+      "w_ft": 8,
+      "d_ft": 5.0,
+      "area_sf": 40.0
+    },
+    {
+      "id": "loft",
+      "name": "Loft",
+      "type": "living",
+      "level": 2,
+      "w_ft": 14.5,
+      "d_ft": 10,
+      "area_sf": 265.0
+    },
+    {
+      "id": "stair2",
+      "name": "Stair",
+      "type": "service",
+      "level": 2,
+      "w_ft": 3.5,
+      "d_ft": 10,
+      "area_sf": 35.0
+    },
+    {
+      "id": "cl5",
+      "name": "Closet",
+      "type": "service",
+      "level": 2,
+      "w_ft": 2.0,
+      "d_ft": 13,
+      "area_sf": 26.0
+    },
+    {
+      "id": "bed5",
+      "name": "Bed 5",
+      "type": "secondary",
+      "level": 2,
+      "w_ft": 9.0,
+      "d_ft": 13,
+      "area_sf": 117.0
+    },
+    {
+      "id": "ownbed",
+      "name": "Owner's Bedroom",
+      "type": "owner",
+      "level": 2,
+      "w_ft": 15,
+      "d_ft": 13,
+      "area_sf": 195.0
+    },
+    {
+      "id": "ownbath",
+      "name": "Owner's Bath",
+      "type": "wet",
+      "level": 2,
+      "w_ft": 12.0,
+      "d_ft": 8.0,
+      "area_sf": 96.0
+    },
+    {
+      "id": "wic",
+      "name": "WIC",
+      "type": "owner",
+      "level": 2,
+      "w_ft": 12.0,
+      "d_ft": 5.0,
+      "area_sf": 60.0
+    }
+  ],
+  "facades": [
+    {
+      "label": "D",
+      "style": "Coastal",
+      "description": "Textured stucco, hipped concrete tile roof, exposed rafter tails and brackets, covered porch",
+      "materials": [
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-03",
+        "STC-01",
+        "TRM-01",
+        "TRM-03",
+        "WIN-02"
+      ],
+      "model_space_origin_ft": [
+        150,
+        0
+      ]
+    },
+    {
+      "label": "E",
+      "style": "Florida Dutch gable",
+      "description": "Stucco with horizontal bands and window surrounds, shutters, Dutch-gable roof",
+      "materials": [
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "SHT-01",
+        "STC-01",
+        "TRM-01",
+        "TRM-02",
+        "WIN-02"
+      ],
+      "model_space_origin_ft": [
+        300,
+        0
+      ]
+    },
+    {
+      "label": "AI",
+      "style": "Modern",
+      "description": "Low-pitched hip roof, stucco with bands and window surrounds",
+      "materials": [
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "STC-01",
+        "TRM-01",
+        "TRM-02",
+        "WIN-02"
+      ],
+      "model_space_origin_ft": [
+        450,
+        0
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "OPT-PATIO-EXT",
+      "label": "Extended covered patio +6'",
+      "layer": "OPT-PATIO-EXT",
+      "sf_delta": 0
+    }
+  ],
+  "sheets": [
+    "A1.0 First Floor Plan",
+    "A1.1 Second Floor Plan",
+    "A2.1 Elevation - Facade D",
+    "A2.2 Elevation - Facade E",
+    "A2.3 Elevation - Facade AI"
+  ],
+  "drawing_standard": {
+    "units": "inches",
+    "text_style": "PLAN-TEXT",
+    "text_heights_in": [
+      4.5,
+      6.0,
+      9.0
+    ],
+    "area_layer": "A-AREA",
+    "material_callout": "MATL multileader keynote, block MATL_TAG (CODE shown, DESC invisible) + legend",
+    "facade_layers": "FAC-<label>-ELEV / -MATL / -ANNO",
+    "option_layers": "OPT-<code>",
+    "presentation": {
+      "preset": "C",
+      "name": "Technical",
+      "plot_style": "PLAT-MONO.ctb"
+    }
+  },
+  "model_space": {
+    "plans": {
+      "1": [
+        0,
+        0
+      ],
+      "2": [
+        -150,
+        0
+      ]
+    },
+    "plan_extents_ft": {
+      "1": [
+        38,
+        43.25
+      ],
+      "2": [
+        38,
+        36
+      ]
+    },
+    "elevation_tops_ft": [
+      29.07,
+      29.07,
+      25.9
+    ]
+  }
+}

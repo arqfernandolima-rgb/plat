@@ -17,13 +17,18 @@ export async function generateMetadata({ params }: PageProps<"/templates/[code]"
   return { title: t ? `${t.plan_name} ${t.plan_code}` : "Plan not found" };
 }
 
+/** 12.5 -> 12'-6" (to the inch), the way the drawings dimension rooms. */
+const feetIn = (v: number) => {
+  const inches = Math.round(v * 12);
+  return `${Math.floor(inches / 12)}'-${inches % 12}"`;
+};
 const kb = (n: number) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.round(n / 1e3)} KB`);
 
 export default async function TemplatePage({ params }: PageProps<"/templates/[code]">) {
   const t = await getTemplate((await params).code);
   if (!t) notFound();
   const assets = assetsFor(t.plan_code);
-  const footprint = t.footprint_ft.w && t.footprint_ft.d ? `${Number(t.footprint_ft.w)}' x ${Number(t.footprint_ft.d)}'` : "–";
+  const footprint = t.footprint_ft.w && t.footprint_ft.d ? `${feetIn(Number(t.footprint_ft.w))} x ${feetIn(Number(t.footprint_ft.d))}` : "–";
   const schedule: [string, string][] = [
     ["Stories", stories(t)], ["Bedrooms", beds(t)], ["Bathrooms", baths(t)],
     ["Garage", `${garage(t)}${t.garage_load ? `, ${t.garage_load}-load` : ""}`],
@@ -33,6 +38,9 @@ export default async function TemplatePage({ params }: PageProps<"/templates/[co
     ["Archetype", t.archetype ? `${t.archetype}, ${t.archetype_name}` : "–"],
   ];
   const heated = t.rooms.filter((r) => r.type !== "uncond");
+  const plans = assets.plans ?? (assets.plan ? [{ level: 1, label: "Floor plan", ...assets.plan }] : []);
+  const levelArea = (lv: number) => Math.round(heated.filter((r) => r.level === lv).reduce((s, r) => s + Number(r.area_sf), 0));
+  const levels = [...new Set(t.rooms.map((r) => r.level))].sort();
   const titleBlock = (
     <div className="border-b border-ink pb-4">
       <p className="text-graphite">{[t.collection, `${t.division.name} (${t.division.code})`].filter(Boolean).join(", ")}</p>
@@ -56,11 +64,23 @@ export default async function TemplatePage({ params }: PageProps<"/templates/[co
 
           <section className="mt-14" aria-labelledby="plan">
             <h2 id="plan" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
-              Floor plan <span className="font-normal text-graphite">A1.0</span>
+              {plans.length > 1 ? "Floor plans" : "Floor plan"}{" "}
+              <span className="font-normal text-graphite">{plans.map((p) => `A1.${p.level - 1}`).join(", ") || "A1.0"}</span>
             </h2>
-            {assets.plan ? (
-              <Image src={assets.plan.src} width={assets.plan.w} height={assets.plan.h}
-                alt={`${t.plan_name} floor plan`} className="mx-auto mt-6 h-auto w-full max-w-xl" />
+            {plans.length ? (
+              <div className={`mt-6 grid items-start gap-8 ${plans.length > 1 ? "sm:grid-cols-2" : ""}`}>
+                {plans.map((p) => (
+                  <figure key={p.src} className="min-w-0">
+                    <Image src={p.src} width={p.w} height={p.h} alt={`${t.plan_name} ${p.label.toLowerCase()} plan`}
+                      className="mx-auto h-auto max-h-[44rem] w-auto max-w-full object-contain" />
+                    {plans.length > 1 && (
+                      <figcaption className="condensed mt-3 border-t border-poche pt-2 text-lg">
+                        {p.label} <span className="text-graphite">A1.{p.level - 1}, {sf(levelArea(p.level))} sf heated</span>
+                      </figcaption>
+                    )}
+                  </figure>
+                ))}
+              </div>
             ) : (
               <p className="mt-4 text-graphite">No floor plan drawing yet.</p>
             )}
@@ -78,15 +98,24 @@ export default async function TemplatePage({ params }: PageProps<"/templates/[co
                   <th className="py-2 text-right font-normal">Area</th>
                 </tr>
               </thead>
-              <tbody>
-                {t.rooms.map((r) => (
-                  <tr key={r.id} className="border-b border-poche/60">
-                    <td className="py-2">{r.name}{r.type === "uncond" && <span className="text-graphite"> (unheated)</span>}</td>
-                    <td className="condensed py-2 text-lg">{r.w_ft && r.d_ft ? `${Number(r.w_ft)}' x ${Number(r.d_ft)}'` : "–"}</td>
-                    <td className="condensed py-2 text-right text-lg">{sf(Number(r.area_sf))} sf</td>
-                  </tr>
-                ))}
-              </tbody>
+              {levels.map((lv) => (
+                <tbody key={lv}>
+                  {levels.length > 1 && (
+                    <tr>
+                      <th colSpan={3} scope="rowgroup" className="condensed pb-1 pt-5 text-lg font-semibold">
+                        {lv === 1 ? "First floor" : "Second floor"}
+                      </th>
+                    </tr>
+                  )}
+                  {t.rooms.filter((r) => r.level === lv).map((r) => (
+                    <tr key={r.id} className="border-b border-poche/60">
+                      <td className="py-2">{r.name}{r.type === "uncond" && <span className="text-graphite"> (unheated)</span>}</td>
+                      <td className="condensed py-2 text-lg">{r.w_ft && r.d_ft ? `${feetIn(Number(r.w_ft))} x ${feetIn(Number(r.d_ft))}` : "–"}</td>
+                      <td className="condensed py-2 text-right text-lg">{sf(Math.round(Number(r.area_sf)))} sf</td>
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
             </table>
           </section>
 

@@ -42,9 +42,11 @@ export type Template = {
   options: { code: string; label: string; layer: string; sf_delta: number }[];
 };
 export type Picture = { src: string; w: number; h: number };
+export type PlanPicture = Picture & { level: number; label: string };
 export type Assets = {
   elevations: Record<string, Picture>;
-  plan?: Picture;
+  plan?: Picture; // single-level packages published before multi-level support
+  plans?: PlanPicture[];
   files: { label: string; kind: string; href: string; bytes: number }[];
 };
 

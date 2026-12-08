@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
-  type Query, type Template, assetsFor, baths, beds, feet, garage, getLibrary, parseQuery, search, sf, stories,
+  type Query, type Template, assetsFor, baths, beds, feet, garage, getLibrary, parseQuery, search, sf, stories, statusLabel,
 } from "@/lib/library";
 
 export default function LibraryPage({ searchParams }: PageProps<"/">) {
@@ -117,7 +117,10 @@ function Card({ t }: { t: Template }) {
           <h2 className="condensed text-3xl font-semibold tracking-tight group-hover:underline group-hover:decoration-npblue group-hover:decoration-4 group-hover:underline-offset-4">
             {t.plan_name}
           </h2>
-          <span className="condensed text-lg text-graphite">{t.plan_code}</span>
+          <span className="condensed shrink-0 text-lg text-graphite">
+            {t.status !== "released" && <span className="mr-2 bg-npblue px-1.5 py-0.5 text-sm text-ink">{statusLabel[t.status]}</span>}
+            {t.plan_code}
+          </span>
         </div>
         <p className="text-graphite">
           {[t.collection, t.division.name, stories(t)].filter(Boolean).join(", ")}

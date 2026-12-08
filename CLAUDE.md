@@ -28,7 +28,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   detail) reading `v_library` from Supabase when `SUPABASE_URL` and a key are set (the publishable key is enough:
   RLS allows reading the library catalog only), otherwise
   the bundled snapshot `web/src/data/library.json`. Drawings are static files in `web/public/library/<code>/`
-  until ACC is wired in (`customers/lennar/prototype/web_assets.py` publishes them).
+  until ACC is wired in (`customers/lennar/build_catalog.py` publishes them; `prototype/web_assets.py` did Beckman).
+  `web/src/data/assets.json` lists per plan: elevation images, `plans` (one image per level), files.
   The backend holds APS 3-legged tokens. The browser and the plugin never see APS tokens; the plugin only
   receives presigned S3 URLs. Sign-in: `/api/auth/login` -> Autodesk -> `/api/auth/callback`
   (`APS_CALLBACK_URL`, must be registered on the APS app); tokens sit in an AES-GCM encrypted HTTP-only cookie
@@ -36,8 +37,13 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   Phase 0 checks S1-S3 with the signed-in user's token and logs each run as `[plat-check]` in Vercel's logs.
 - **AutoCAD plugin:** AutoCAD 2025/2026, .NET 8 (`plugin/`, not started). WebView2 palette hosts the web app.
   UI-free core library shared with Automation API for AutoCAD (engine 25_x, also .NET 8).
-- **Generator:** Python + ezdxf (`generator/`, not started). Archetype spec -> DXF template package + metadata
-  sidecar. `customers/lennar/prototype/beckman.py` produced the Beckman fixture; it is the reference.
+- **Generator:** Python + ezdxf (`generator/plat_gen/`). Plan program (beds, baths, garage, SF, flex, next gen)
+  + facade packages -> DXF package (plans per level, one elevation per facade, sheets), CTB and metadata sidecar.
+  `layout.py` holds one slicing-tree layout per archetype (A1-A8) and solves the depth so heated area matches
+  the program; `plan.py` draws walls, doors, auto windows, fixtures, tags, dims; `elevation.py` builds the front
+  elevation from the plan's front openings plus the facade spec (roof form, materials, trim). Builder-neutral:
+  the builder name and data come from the customer catalog. `customers/lennar/prototype/beckman.py` is the
+  hand-built reference for the drawing standard.
 
 ## Platform facts the design depends on (do not work around them silently)
 - File custom attribute types: string (max 255 chars), date, array (dropdown, max 400 values x 32 chars).
@@ -80,10 +86,14 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
   `snapshot.sh` exports `v_library` to the web app's bundled snapshot.
 - `acc/attribute_definitions.json` POST payloads for the 18 ACC custom attributes.
-- `generator/archetypes/` archetype specs (A1 so far).
-- `customers/lennar/` Lennar demo dataset: `seed.sql`, `materials.json`, `fixtures/beckman/` (DXF, sheets
-  PDF, metadata sidecar used as ground truth, render inputs), `prototype/` (scripts that built the fixture),
-  `make_seed.py` (regenerates `seed.sql`, `db/003_attribute_map.sql` and `acc/attribute_definitions.json`).
+- `generator/plat_gen/` the generator (see Architecture); `generator/archetypes/` archetype spec notes (A1).
+- `customers/lennar/` Lennar demo dataset: `catalog.json` (22 public plan names and specs + facade packages per
+  division), `build_catalog.py` (generates every plan into `library/<code>_<Name>/`, renders sheets PDF and web
+  images, updates `web/public/library/` and `assets.json`; only the `*.meta.json` sidecars are committed),
+  `seed.sql`, `materials.json`, `fixtures/beckman/` (hand-built reference package), `prototype/` (scripts that
+  built it), `make_seed.py` (regenerates `seed.sql` from Beckman + all sidecars, `db/003_attribute_map.sql` and
+  `acc/attribute_definitions.json`). Rebuild order: `build_catalog.py`, `make_seed.py`, load the seed,
+  `db/snapshot.sh`.
 - `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.
 - `web/` Next.js app: library (`/`) and plan detail (`/templates/<plan code>`).
 

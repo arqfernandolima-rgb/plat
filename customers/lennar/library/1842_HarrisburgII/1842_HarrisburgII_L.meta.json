@@ -1,0 +1,354 @@
+{
+  "plan_code": "1842",
+  "plan_name": "Harrisburg II",
+  "division": "TPA",
+  "collection": "The Estates",
+  "archetype": "A4",
+  "variant": "A4-50-4BR",
+  "revision": 1,
+  "product_type": "Single-family detached",
+  "stories": 1,
+  "beds": 4,
+  "baths_full": 2,
+  "baths_half": 0,
+  "garage": {
+    "bays": 2,
+    "load": "front",
+    "suite_bays": 0
+  },
+  "owner_suite": "main floor, rear corner",
+  "next_gen": false,
+  "flex_room": false,
+  "footprint_ft": {
+    "width": 40,
+    "depth": 57.92
+  },
+  "min_lot_width_ft": 50,
+  "lot_assumed": {
+    "width": 50,
+    "depth": 120
+  },
+  "setbacks_assumed_ft": {
+    "front": 20,
+    "side": 4,
+    "rear": 10
+  },
+  "foundation": "slab",
+  "plate_height_ft": 9,
+  "roof_pitch": "5:12 main, 3:12 Modern",
+  "overhang_in": 12,
+  "swing_drawn": "L",
+  "swings_available": [
+    "L",
+    "R"
+  ],
+  "public_reference": {
+    "name": "Harrisburg II",
+    "community": "Connerton",
+    "beds": 4,
+    "baths": 2.0,
+    "garage": 2,
+    "sf": "not published",
+    "source": "Lennar (name only)"
+  },
+  "beds_max": null,
+  "status": "in_review",
+  "generated": true,
+  "generated_fields": [
+    "code",
+    "sf",
+    "program (assumed same as Harrisburg)"
+  ],
+  "geometry_source": "archetype A4 rules (generated, not traced)",
+  "revision_of_code": "1817",
+  "heated_sf": 1842,
+  "heated_sf_by_level": {
+    "1": 1842
+  },
+  "wet_rooms_sf": 222.0,
+  "garage_sf": 440,
+  "rooms": [
+    {
+      "id": "garage",
+      "name": "Garage",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 20,
+      "d_ft": 22,
+      "area_sf": 440.0
+    },
+    {
+      "id": "porch",
+      "name": "Porch",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 5,
+      "d_ft": 7,
+      "area_sf": 35.0
+    },
+    {
+      "id": "hall",
+      "name": "Hall",
+      "type": "service",
+      "level": 1,
+      "w_ft": 5,
+      "d_ft": 15.0,
+      "area_sf": 135.0
+    },
+    {
+      "id": "laundry",
+      "name": "Laundry",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 8,
+      "d_ft": 12,
+      "area_sf": 96.0
+    },
+    {
+      "id": "cl4",
+      "name": "Closet",
+      "type": "service",
+      "level": 1,
+      "w_ft": 2.0,
+      "d_ft": 12,
+      "area_sf": 24.0
+    },
+    {
+      "id": "bed4",
+      "name": "Bed 4",
+      "type": "secondary",
+      "level": 1,
+      "w_ft": 10.0,
+      "d_ft": 12,
+      "area_sf": 120.0
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "type": "living",
+      "level": 1,
+      "w_ft": 14,
+      "d_ft": 11,
+      "area_sf": 154.0
+    },
+    {
+      "id": "dining",
+      "name": "Dining",
+      "type": "living",
+      "level": 1,
+      "w_ft": 11.0,
+      "d_ft": 11,
+      "area_sf": 121.0
+    },
+    {
+      "id": "family",
+      "name": "Family",
+      "type": "living",
+      "level": 1,
+      "w_ft": 25,
+      "d_ft": 12.92,
+      "area_sf": 322.9
+    },
+    {
+      "id": "bed2",
+      "name": "Bed 2",
+      "type": "secondary",
+      "level": 1,
+      "w_ft": 15.0,
+      "d_ft": 12.0,
+      "area_sf": 180.0
+    },
+    {
+      "id": "cl2",
+      "name": "Closet",
+      "type": "service",
+      "level": 1,
+      "w_ft": 15.0,
+      "d_ft": 2.0,
+      "area_sf": 30.0
+    },
+    {
+      "id": "bath2",
+      "name": "Bath 2",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 9,
+      "d_ft": 6,
+      "area_sf": 54.0
+    },
+    {
+      "id": "linen",
+      "name": "Linen",
+      "type": "service",
+      "level": 1,
+      "w_ft": 6.0,
+      "d_ft": 6,
+      "area_sf": 36.0
+    },
+    {
+      "id": "cl3",
+      "name": "Closet",
+      "type": "service",
+      "level": 1,
+      "w_ft": 15.0,
+      "d_ft": 2.0,
+      "area_sf": 30.0
+    },
+    {
+      "id": "bed3",
+      "name": "Bed 3",
+      "type": "secondary",
+      "level": 1,
+      "w_ft": 15.0,
+      "d_ft": 12.0,
+      "area_sf": 180.0
+    },
+    {
+      "id": "ownbath",
+      "name": "Owner's Bath",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 8,
+      "d_ft": 9,
+      "area_sf": 72.0
+    },
+    {
+      "id": "wic",
+      "name": "WIC",
+      "type": "owner",
+      "level": 1,
+      "w_ft": 7.0,
+      "d_ft": 9,
+      "area_sf": 63.0
+    },
+    {
+      "id": "ownbed",
+      "name": "Owner's Bedroom",
+      "type": "owner",
+      "level": 1,
+      "w_ft": 15.0,
+      "d_ft": 14.92,
+      "area_sf": 223.8
+    },
+    {
+      "id": "patio",
+      "name": "Covered Patio",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 16.0,
+      "d_ft": 10.000000000000007,
+      "area_sf": 160.0
+    }
+  ],
+  "facades": [
+    {
+      "label": "D",
+      "style": "Coastal",
+      "description": "Textured stucco, hipped concrete tile roof, exposed rafter tails and brackets, covered porch",
+      "materials": [
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-03",
+        "STC-01",
+        "TRM-01",
+        "TRM-03",
+        "WIN-02"
+      ],
+      "model_space_origin_ft": [
+        150,
+        0
+      ]
+    },
+    {
+      "label": "E",
+      "style": "Florida Dutch gable",
+      "description": "Stucco with horizontal bands and window surrounds, shutters, Dutch-gable roof",
+      "materials": [
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "SHT-01",
+        "STC-01",
+        "TRM-01",
+        "TRM-02",
+        "WIN-02"
+      ],
+      "model_space_origin_ft": [
+        300,
+        0
+      ]
+    },
+    {
+      "label": "AI",
+      "style": "Modern",
+      "description": "Low-pitched hip roof, stucco with bands and window surrounds",
+      "materials": [
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "STC-01",
+        "TRM-01",
+        "TRM-02",
+        "WIN-02"
+      ],
+      "model_space_origin_ft": [
+        450,
+        0
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "OPT-PATIO-EXT",
+      "label": "Extended covered patio +6'",
+      "layer": "OPT-PATIO-EXT",
+      "sf_delta": 0
+    }
+  ],
+  "sheets": [
+    "A1.0 Floor Plan",
+    "A2.1 Elevation - Facade D",
+    "A2.2 Elevation - Facade E",
+    "A2.3 Elevation - Facade AI"
+  ],
+  "drawing_standard": {
+    "units": "inches",
+    "text_style": "PLAN-TEXT",
+    "text_heights_in": [
+      4.5,
+      6.0,
+      9.0
+    ],
+    "area_layer": "A-AREA",
+    "material_callout": "MATL multileader keynote, block MATL_TAG (CODE shown, DESC invisible) + legend",
+    "facade_layers": "FAC-<label>-ELEV / -MATL / -ANNO",
+    "option_layers": "OPT-<code>",
+    "presentation": {
+      "preset": "C",
+      "name": "Technical",
+      "plot_style": "PLAT-MONO.ctb"
+    }
+  },
+  "model_space": {
+    "plans": {
+      "1": [
+        0,
+        0
+      ]
+    },
+    "plan_extents_ft": {
+      "1": [
+        40,
+        57.92
+      ]
+    },
+    "elevation_tops_ft": [
+      20.9,
+      20.9,
+      17.4
+    ]
+  }
+}

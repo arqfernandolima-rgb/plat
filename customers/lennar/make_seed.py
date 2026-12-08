@@ -1,4 +1,4 @@
-"""Builds the Lennar demo dataset (customers/lennar/seed.sql) plus the builder-neutral attribute map
+"""Builds the Lennar demo dataset (customers/lennar/seed.sql: Beckman fixture + every generated plan in library/) plus the builder-neutral attribute map
 (db/003_attribute_map.sql) and ACC definition payloads (acc/attribute_definitions.json)."""
 import json, os
 import pathlib
@@ -27,7 +27,7 @@ def arr(vals):
 
 
 DIVISIONS = [("HOU", "Houston", "TX", True), ("TPA", "Tampa", "FL", False), ("CLT", "Charlotte", "NC", False)]
-COLLECTIONS = {"HOU": ["Watermill", "Wildflower", "Icon"], "TPA": ["The Manors", "The Estates", "The Executives"],
+COLLECTIONS = {"HOU": ["Watermill", "Wildflower", "Icon"], "TPA": ["The Manors", "The Estates", "The Executives", "Next Gen"],
                "CLT": ["The Vines - Chase", "Legends"]}
 COMMUNITIES = [("HOU", "Grand Magnolia", "Magnolia", "TX"), ("TPA", "Connerton", "Land O' Lakes", "FL"),
                ("CLT", "The Vines", "Charlotte", "NC")]
@@ -104,37 +104,80 @@ for f, n, t, ap, vals, stable in ATTRS:
              f"({q(f)}, {q(n)}, {q(t)}, {arr(ap)}, {arr(vals)}, {q(stable)});")
 L.append("")
 
-m = meta
-styles = " ".join(f["style"] for f in m["facades"])
-mat_words = " ".join(mats[c] for c in sorted({c for f in m["facades"] for c in f["materials"]}))
-search_text = (f"{m['plan_name']} {m['plan_code']} {m['collection']} Houston single-story one story ranch "
-               f"{m['beds']} bedroom {m['baths_full']} bath {m['garage']['bays']}-car front-load garage "
-               f"owner's suite {m['owner_suite']} starter {styles} {mat_words}")
-L.append("-- first template: Beckman (A1), generated package 1318_Beckman_L")
-L.append(
-    "insert into templates (division_id, collection_id, archetype_id, plan_code, plan_name, revision, status, product_type,"
-    " stories, beds, baths_full, baths_half, garage_bays, garage_load, heated_sf, footprint_w_ft, footprint_d_ft,"
-    " min_lot_width_ft, foundation, owner_suite, next_gen, flex_room, plate_height_ft, roof_pitch, public_reference, extra, search_text)\n"
-    f"select d.id, c.id, 'A1', {q(m['plan_code'])}, {q(m['plan_name'])}, {m['revision']}, 'released', 'single_family',"
-    f" {m['stories']}, {m['beds']}, {m['baths_full']}, {m['baths_half']}, {m['garage']['bays']}, 'front', {m['heated_sf']},"
-    f" {m['footprint_ft']['width']}, {m['footprint_ft']['depth']}, {m['min_lot_width_ft']}, {q(m['foundation'])},"
-    f" {q(m['owner_suite'])}, false, false, {m['plate_height_ft']}, {q(m['roof_pitch'])}, {q(m['public_reference'])},"
-    f" {q({'wet_rooms_sf': m['wet_rooms_sf'], 'variant': m['variant'], 'generated': True})}, {q(search_text)}\n"
-    "from divisions d join collections c on c.division_id = d.id and c.name = 'Watermill' where d.code = 'HOU';")
-tsel = "(select id from templates where plan_code = '1318' and revision = 2)"
-for r in m["rooms"]:
-    L.append(f"insert into template_rooms (template_id, room_id, name, room_type, w_ft, d_ft, area_sf) values "
-             f"({tsel}, {q(r['id'])}, {q(r['name'])}, {q(r['type'])}, {r['w_ft']}, {r['d_ft']}, {r['area_sf']});")
-for f in m["facades"]:
-    layout = {"P": "A2.1", "Q": "A2.2", "S": "A2.3"}[f["label"]] + f" Elevation - Facade {f['label']}"
-    L.append(f"insert into facades (template_id, label, style, description, layout_name) values "
-             f"({tsel}, {q(f['label'])}, {q(f['style'])}, {q(f['description'])}, {q(layout)});")
-    for c in f["materials"]:
-        L.append(f"insert into facade_materials (facade_id, material_code) select id, {q(c)} from facades "
-                 f"where template_id = {tsel} and label = {q(f['label'])};")
-for o in m["options"]:
-    L.append(f"insert into template_options (template_id, code, label, layer_name) values "
-             f"({tsel}, {q(o['code'])}, {q(o['label'])}, {q(o['layer'])});")
+DIV_NAMES = {d[0]: d[1] for d in DIVISIONS}
+ARCH_NAMES = {a[0]: a[1] for a in ARCHETYPES}
+GARAGE_WORDS = {1: "1-car", 2: "2-car", 3: "3-car"}
+
+
+def search_text(m):
+    styles = " ".join(f["style"] for f in m["facades"])
+    mat_words = " ".join(mats[c] for c in sorted({c for f in m["facades"] for c in f["materials"]}))
+    story = "single-story one story ranch" if m["stories"] == 1 else "two-story 2 story"
+    extra = []
+    if m.get("next_gen"):
+        extra.append("next gen multigenerational suite in-law suite separate entry kitchenette")
+    if m.get("flex_room"):
+        extra.append("flex room study home office")
+    if m["product_type"] == "Townhome":
+        extra.append("townhome attached")
+    if any(r["id"] == "loft" for r in m["rooms"]):
+        extra.append("loft")
+    if any(r["id"] == "game" for r in m["rooms"]):
+        extra.append("game room")
+    baths = m["baths_full"] + 0.5 * m["baths_half"]
+    return (f"{m['plan_name']} {m['plan_code']} {m['collection']} {DIV_NAMES[m['division']]} {story} "
+            f"{m['beds']} bedroom {baths:g} bath {GARAGE_WORDS.get(m['garage']['bays'], '')} front-load garage "
+            f"owner's suite {m['owner_suite']} {ARCH_NAMES[m['archetype']]} {' '.join(extra)} {styles} {mat_words}")
+
+
+def tsel(m):
+    return (f"(select t.id from templates t join divisions d on d.id = t.division_id where d.code = {q(m['division'])} "
+            f"and t.plan_code = {q(m['plan_code'])} and t.revision = {m['revision']})")
+
+
+metas = [meta] + [json.load(open(p)) for p in sorted((HERE / "library").glob("*/*.meta.json"))]
+metas.sort(key=lambda m: (m.get("revision_of_code") is not None, m["division"], m["plan_name"]))
+for m in metas:
+    status = m.get("status", "released")
+    product = "townhome" if m["product_type"] == "Townhome" else "single_family"
+    extra = {"wet_rooms_sf": m["wet_rooms_sf"], "variant": m["variant"], "generated": True,
+             "generated_fields": m.get("generated_fields", []), "heated_sf_by_level": m.get("heated_sf_by_level"),
+             "garage_suite_bays": m["garage"].get("suite_bays", 0)}
+    rev_of = "null"
+    if m.get("revision_of_code"):
+        rev_of = (f"(select t.id from templates t join divisions d on d.id = t.division_id where d.code = {q(m['division'])} "
+                  f"and t.plan_code = {q(m['revision_of_code'])} order by t.revision desc limit 1)")
+    L.append(f"-- {m['plan_name']} ({m['archetype']}), package {m['plan_code']}_{m['plan_name'].replace(' ', '')}_L")
+    L.append(
+        "insert into templates (division_id, collection_id, archetype_id, plan_code, plan_name, revision, status, product_type,"
+        " stories, beds, beds_max, baths_full, baths_half, garage_bays, garage_load, heated_sf, footprint_w_ft, footprint_d_ft,"
+        " min_lot_width_ft, foundation, owner_suite, next_gen, flex_room, plate_height_ft, roof_pitch, swings_available,"
+        " revision_of, public_reference, extra, search_text)\n"
+        f"select d.id, c.id, {q(m['archetype'])}, {q(m['plan_code'])}, {q(m['plan_name'])}, {m['revision']}, {q(status)}, {q(product)},"
+        f" {m['stories']}, {m['beds']}, {q(m.get('beds_max'))}, {m['baths_full']}, {m['baths_half']}, {m['garage']['bays']}, 'front',"
+        f" {m['heated_sf']}, {m['footprint_ft']['width']}, {m['footprint_ft']['depth']}, {m['min_lot_width_ft']}, {q(m['foundation'])},"
+        f" {q(m['owner_suite'])}, {q(bool(m.get('next_gen')))}, {q(bool(m.get('flex_room')))}, {m['plate_height_ft']}, {q(m['roof_pitch'])},"
+        f" {q('{' + ','.join(m['swings_available']) + '}')}::swing[], {rev_of}, {q(m['public_reference'])}, {q(extra)}, {q(search_text(m))}\n"
+        f"from divisions d join collections c on c.division_id = d.id and c.name = {q(m['collection'])} where d.code = {q(m['division'])};")
+    t = tsel(m)
+    L.append("insert into template_rooms (template_id, room_id, name, room_type, level, w_ft, d_ft, area_sf)\n"
+             f"select {t}, v.* from (values " + ", ".join(
+                 f"({q(r['id'])}, {q(r['name'])}, {q(r['type'])}, {r.get('level', 1)}, {r['w_ft']}, {r['d_ft']}, {r['area_sf']})"
+                 for r in m["rooms"]) + ") v;")
+    layouts = {s.split(" Elevation - Facade ")[-1]: s for s in m["sheets"] if " Elevation - Facade " in s}
+    L.append("insert into facades (template_id, label, style, description, layout_name)\n"
+             f"select {t}, v.* from (values " + ", ".join(
+                 f"({q(f['label'])}, {q(f['style'])}, {q(f['description'])}, {q(layouts.get(f['label']))})"
+                 for f in m["facades"]) + ") v;")
+    L.append("insert into facade_materials (facade_id, material_code)\n"
+             f"select f.id, v.code from facades f join (values " + ", ".join(
+                 f"({q(f['label'])}, {q(c)})" for f in m["facades"] for c in f["materials"]) +
+             f") v(label, code) on v.label = f.label where f.template_id = {t};")
+    if m["options"]:
+        L.append("insert into template_options (template_id, code, label, layer_name, sf_delta)\n"
+                 f"select {t}, v.* from (values " + ", ".join(
+                     f"({q(o['code'])}, {q(o['label'])}, {q(o['layer'])}, {o.get('sf_delta', 0)})" for o in m["options"]) + ") v;")
+    L.append("")
 L += ["", "commit;", ""]
 AM += ["commit;", ""]
 (ROOT / "db/003_attribute_map.sql").write_text("\n".join(AM))

@@ -433,6 +433,20 @@
           ],
           "description": "Textured stucco, hipped concrete tile roof with a small entry gable, exposed rafter tails and brackets, covered porch",
           "redrawn_from": "approved rendering, 2026-12-08"
+        },
+        "E": {
+          "roof": "hip",
+          "accent": [
+            [
+              14.0,
+              35.0,
+              0.6666666666666666
+            ],
+            "wing"
+          ],
+          "style": "Stucco gables",
+          "description": "Stucco with stucco front gables over the entry and the bedroom wing, window surrounds, hip roof behind",
+          "redrawn_from": "approved rendering, 2026-12-08"
         }
       }
     },
@@ -481,7 +495,15 @@
         "code"
       ],
       "revision": 1,
-      "status": "released"
+      "status": "released",
+      "facade_overrides": {
+        "E": {
+          "gable_fill": "SID-02",
+          "pent": true,
+          "description": "Stucco with horizontal bands and window surrounds, shutters, Dutch-gable roof with a board-and-batten gable, shed roof over the entry",
+          "redrawn_from": "approved rendering, 2026-12-08"
+        }
+      }
     },
     {
       "name": "Melody",

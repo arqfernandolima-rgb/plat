@@ -371,13 +371,14 @@
     {
       "label": "E",
       "style": "Florida Dutch gable",
-      "description": "Stucco with horizontal bands and window surrounds, shutters, Dutch-gable roof",
+      "description": "Stucco with horizontal bands and window surrounds, shutters, Dutch-gable roof with a board-and-batten gable, shed roof over the entry",
       "materials": [
         "DOR-01",
         "GAR-01",
         "POR-01",
         "ROF-01",
         "SHT-01",
+        "SID-02",
         "STC-01",
         "TRM-01",
         "TRM-02",
@@ -499,7 +500,8 @@
         "ROOF-TILE": 3445.0
       },
       "E": {
-        "CLAD-STUCCO": 3002.4,
+        "CLAD-STUCCO": 2932.4,
+        "CLAD-BB": 70.1,
         "ROOF-SHINGLE": 3445.0
       },
       "AI": {

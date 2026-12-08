@@ -148,8 +148,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `acc/folder_structure.json` the community project folder tree. `make_seed.py` copies both into `web/src/data/`.
 - `generator/plat_gen/` the generator (see Architecture); `generator/archetypes/` archetype spec notes (A1).
 - `customers/lennar/` Lennar demo dataset: `catalog.json` (22 public plan names and specs + facade packages per
-  division; a plan's `facade_overrides` changes a division facade for that plan only, e.g. Atlanta E and Blackburn E
-  redrawn to match their approved renderings), `build_catalog.py` (generates every plan into `library/<code>_<Name>/`, renders sheets PDF and web
+  division; a plan's `facade_overrides` changes a division facade for that plan only, e.g. Atlanta E, Blackburn E,
+  Denali D and E, Jefferson E and Liberation E redrawn to match their approved renderings), `build_catalog.py` (generates every plan into `library/<code>_<Name>/`, renders sheets PDF and web
   images, updates `web/public/library/` and `assets.json`; only the `*.meta.json` sidecars are committed),
   `seed.sql`, `materials.json`, `fixtures/beckman/` (hand-built reference package), `prototype/` (scripts that
   built it), `make_seed.py` (regenerates `seed.sql` from Beckman + all sidecars, `db/003_attribute_map.sql` and

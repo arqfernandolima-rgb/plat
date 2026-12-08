@@ -1,7 +1,7 @@
 // The plan library in Autodesk Forma (ACC Docs): mirrors the template library into one ACC project. Folders from
 // acc/library_structure.json under Project Files, then one folder per division and per plan with the template
 // drawing, sheets and plot style, a Renderings folder with the approved renderings, the custom attributes from
-// attribute_map on every file, and the library standards. Creates what is missing and never renames or deletes.
+// attribute_map on every file, a Takeoff folder with the quantity takeoff workbook, and the library standards. Creates what is missing and never renames or deletes.
 // A file whose content changed (the drawing was redrawn, another rendering was approved) gets a new version, so
 // Forma keeps the history and v_stale_community_models flags what was built from the old one. Everything found or
 // uploaded is recorded in Supabase (forma_record) so the app links to each file and folder. Time-boxed: a large
@@ -11,6 +11,7 @@ import "server-only";
 import definitions from "@/data/acc_attribute_definitions.json";
 import structure from "@/data/acc_library_structure.json";
 import { assetsFor, getLibrary, type Template } from "@/lib/library";
+import { takeoffName, takeoffWorkbook } from "@/lib/takeoff";
 import { bare, defsPath, enc, listDefs, run } from "./checks";
 import { type Item, type Listing, listFolder, uploadBytes, webUrl } from "./files";
 import { createFolder, retrying, transient } from "./provision";
@@ -20,7 +21,7 @@ export type LibraryRow = {
   state: "uploaded" | "versioned" | "exists" | "fixed" | "pending" | "failed";
   note?: string;
 };
-type Role = "plan_dwg" | "sheets_pdf" | "rendering" | "other";
+type Role = "plan_dwg" | "sheets_pdf" | "rendering" | "takeoff" | "other";
 type Want = {
   path: string[]; name: string; role: Role; attrs: Record<string, string>; plan?: string;
   src?: string; bytes?: number; content?: Buffer; renderingId?: string; renderingItem?: string | null;
@@ -99,6 +100,15 @@ async function wanted(origin: string, refused: Set<string>): Promise<Want[]> {
           "Plan Code": t.plan_code, "Plan Name": t.plan_name, Division: t.division.code, Facade: r.facade,
           Style: fac?.style ?? r.style ?? "", "Plat Link": link,
         }, refused),
+      });
+    }
+    // The quantity takeoff as an Excel workbook; a new version whenever its content (size) changes.
+    const takeoff = takeoffWorkbook(t);
+    if (takeoff) {
+      out.push({
+        path: [...path, "Takeoff"], name: takeoffName(t), role: "takeoff", plan: t.plan_code, content: takeoff, bytes: takeoff.length,
+        attrs: clean({ "Plan Code": t.plan_code, "Plan Name": t.plan_name, Division: t.division.code, Revision: `Rev ${t.revision}`,
+          "Plat Link": link }, refused),
       });
     }
     for (const f of t.facades) for (const m of f.materials) materials.set(m.code, { description: m.description, category: m.category });

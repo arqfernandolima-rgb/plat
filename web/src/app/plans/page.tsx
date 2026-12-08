@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import {
   type Query, type Template, assetsFor, baths, beds, costRange, feet, garage, getApprovedRenderings, getForma, getLibrary, moneyRange, needsReview,
-  parseQuery, search, sf, stories, statusLabel,
+  parseQuery, search, sf, stories, statusLabel, usedIn,
 } from "@/lib/library";
 import { link, ReviewTag, Score } from "../ui";
 
@@ -17,7 +17,7 @@ export default function LibraryPage({ searchParams }: PageProps<"/plans">) {
       <h1 className="condensed text-5xl font-semibold tracking-tight sm:text-6xl">Plan Library</h1>
       <p className="mt-3 max-w-2xl text-lg text-graphite">
         Every plan the builder owns, whichever division drew it, with its facades, drawing set, cost range and the
-        communities it is built in.
+        states it&apos;s used in.
       </p>
       <Suspense fallback={<SearchForm query={{ q: "" }} states={[]} />}>
         <Results searchParams={searchParams} />
@@ -34,7 +34,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/plans">["se
   const hits = search(templates, query);
   const filtered = Boolean(query.q || query.beds || query.stories || query.sf || query.lot || query.state || query.price || query.health);
   const review = templates.filter(needsReview).length;
-  const states = [...new Set(templates.flatMap((t) => (t.usage ?? []).map((u) => u.state).filter(Boolean) as string[]))].sort();
+  const states = [...new Set(templates.flatMap(usedIn))].sort();
   return (
     <>
       <SearchForm query={query} states={states} />
@@ -89,7 +89,7 @@ function SearchForm({ query, states }: { query: Query; states: string[] }) {
           name="q"
           type="search"
           defaultValue={query.q}
-          placeholder="Plan, style, material or community, like stone or Katy"
+          placeholder="Plan, style or material, like stone or farmhouse"
           className={`${field} w-full text-ink placeholder:text-graphite/70`}
         />
       </label>
@@ -99,7 +99,7 @@ function SearchForm({ query, states }: { query: Query; states: string[] }) {
         options={[[1500, "Up to 1,500 sf"], [2000, "Up to 2,000 sf"], [2500, "Up to 2,500 sf"], [3000, "Up to 3,000 sf"]]} />
       <Select name="lot" label="Lot width" value={query.lot}
         options={[[40, "40' or less"], [45, "45' or less"], [50, "50' or less"], [60, "60' or less"]]} />
-      <Select name="state" label="Built in" value={query.state} options={states.map((s) => [s, s])} />
+      <Select name="state" label="Used in" value={query.state} options={states.map((s) => [s, s])} />
       <Select name="price" label="Build cost" value={query.price}
         options={[[150000, "From $150k or less"], [200000, "From $200k or less"], [250000, "From $250k or less"]]} />
       <Select name="health" label="Health" value={query.health}
@@ -116,7 +116,7 @@ function Card({ t, renderings, inForma }: { t: Template; renderings: Record<stri
   const first = t.facades.map((f) => assets.elevations[f.label]).find(Boolean);
   const rendering = t.facades.map((f) => renderings[f.label]).find(Boolean);
   const cost = costRange(t);
-  const states = [...new Set((t.usage ?? []).map((u) => u.state))];
+  const states = usedIn(t);
   const specs: [string, string][] = [
     ["Beds", beds(t)], ["Baths", baths(t)], ["Garage", garage(t)], ["Heated", `${sf(t.heated_sf)} sf`],
     ["Lot", feet(t.min_lot_width_ft)],
@@ -163,8 +163,7 @@ function Card({ t, renderings, inForma }: { t: Template; renderings: Record<stri
         </div>
         <p className="mt-1 flex justify-between gap-3 text-sm text-graphite">
           <span>
-            {t.usage?.length ? `Built in ${t.usage.length} ${t.usage.length === 1 ? "community" : "communities"}, ${states.join(", ")}`
-              : "Not offered in a community yet"}
+            {states.length ? `Used in ${states.join(", ")}` : "Not used yet"}
           </span>
           <ReviewTag t={t} />
         </p>

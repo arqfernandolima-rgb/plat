@@ -1,9 +1,9 @@
 {
-  "note": "Folder structure of the plan library project under Project Files. Builder-neutral. Publishing creates what is missing and never renames or deletes. Under the folders with a role Plat creates one folder per division and one per plan, named <plan code> <plan name>, with a Renderings folder for the approved renderings. Folders with attributes get the custom attribute definitions whose applies_to includes one of those kinds (attribute_map); ACC custom attributes on a folder also apply to its subfolders.",
+  "note": "Folder structure of the plan library project under Project Files. Builder-neutral. Publishing creates what is missing and never renames or deletes. Under the folders with a role Plat creates one folder per division and one per plan, named <plan code> <plan name>, with a Renderings folder for the approved renderings and a Takeoff folder for the quantity takeoff workbook. Folders with attributes get the custom attribute definitions whose applies_to includes one of those kinds (attribute_map); ACC custom attributes on a folder also apply to its subfolders.",
   "root": "Project Files",
   "folders": [
     {"name": "00 - Library Standards", "role": "standards", "purpose": "Plot style (CTB) and the materials list every template draws from"},
-    {"name": "01 - Templates", "role": "templates", "attributes": ["template", "rendering"], "purpose": "One folder per division, then one per plan: template drawing, sheets and plot style, with a Renderings folder for the approved renderings"},
+    {"name": "01 - Templates", "role": "templates", "attributes": ["template", "rendering"], "purpose": "One folder per division, then one per plan: template drawing, sheets and plot style, with a Renderings folder for the approved renderings and a Takeoff folder for the quantity takeoff (Excel)"},
     {"name": "90 - Legacy Imports", "role": "legacy", "attributes": ["template", "rendering"], "purpose": "Archive copies imported from older libraries, kept here until their review decision"},
     {"name": "99 - Retired", "role": "retired", "attributes": ["template", "rendering"], "purpose": "Plans taken out of the library; their folders move here, nothing is deleted"}
   ]

@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  type Template, assetsFor, baths, beds, costRange, day, feet, garage, getApprovedRenderings, getForma, getLibrary, getTemplate, keeps, moneyRange, openIssues,
+  type Template, assetsFor, baths, beds, costRange, day, feet, garage, getApprovedRenderings, getForma, getLibrary, getTemplate, keeps, moneyRange, openIssues, usedIn,
   sf, statusLabel, stories,
 } from "@/lib/library";
 import { link, Score, SectionTitle } from "../../ui";
@@ -26,7 +26,9 @@ const feetIn = (v: number) => {
   const inches = Math.round(v * 12);
   return `${Math.floor(inches / 12)}'-${inches % 12}"`;
 };
-const FORMA_ROLE: Record<string, string> = { plan_dwg: "Drawing (DXF)", sheets_pdf: "Sheets (PDF)", other: "Plot style (CTB)" };
+const FORMA_ROLE: Record<string, string> = {
+  plan_dwg: "Drawing (DXF)", sheets_pdf: "Sheets (PDF)", takeoff: "Quantity takeoff (Excel)", other: "Plot style (CTB)",
+};
 const kb = (n: number) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.round(n / 1e3)} KB`);
 const AREA: Record<string, string> = {
   drawings: "Drawings", standard: "Drawing standard", metadata: "Metadata", renderings: "Renderings", cost: "Cost",
@@ -45,6 +47,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
     ["Garage", `${garage(t)}${t.garage_load ? `, ${t.garage_load}-load` : ""}`],
     ["Heated area", `${sf(t.heated_sf)} sf`], ["Footprint", footprint], ["Minimum lot width", feet(t.min_lot_width_ft)],
     ["Cost to build", cost ? <a href="#cost" className={link}>{moneyRange(cost)}</a> : "No takeoff yet"],
+    ["Used in", usedIn(t).join(", ") || "Not used yet"],
     ["Completeness", <a key="h" href="#health"><Score health={t.health} /></a>],
     ["Owner's suite", t.owner_suite ?? "–"], ["Foundation", t.foundation ?? "–"],
     ["Plate height", feet(t.plate_height_ft)], ["Roof", t.roof_pitch ?? "–"], ["Swings", t.swings.join(" and ")],
@@ -72,9 +75,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
     </div>
   );
   const files = [...assets.files];
-  if (t.cost?.lines.length) {
-    files.push({ label: "Quantity takeoff (CSV)", kind: "csv", href: `/plans/${t.plan_code}/takeoff.csv`, bytes: 0 });
-  }
+  const takeoff = forma?.files.find((f) => f.role === "takeoff");
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">
@@ -109,7 +110,9 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
 
           {t.cost && t.cost.facades.length > 0 && (
             <section className="mt-14 scroll-mt-6" id="cost" aria-labelledby="cost-title">
-              <SectionTitle id="cost-title" aside={<a href={`/plans/${t.plan_code}/takeoff.csv`} className={link}>Takeoff (CSV)</a>}>
+              <SectionTitle id="cost-title" aside={takeoff?.url
+                ? <a href={takeoff.url} target="_blank" rel="noreferrer" className={link}>Takeoff in Forma (Excel)</a>
+                : "Takeoff not in Forma yet"}>
                 Cost to build
               </SectionTitle>
               <p className="mt-3 max-w-2xl text-graphite">
@@ -121,7 +124,6 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
             </section>
           )}
 
-          <Usage t={t} />
           <HealthSection t={t} library={(await getLibrary()).templates} />
 
           <section className="mt-14" aria-labelledby="rooms">
@@ -230,43 +232,6 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
         </aside>
       </div>
     </main>
-  );
-}
-
-function Usage({ t }: { t: Template }) {
-  const usage = t.usage ?? [];
-  const states = [...new Set(usage.map((u) => u.state))];
-  return (
-    <section className="mt-14" aria-labelledby="usage">
-      <SectionTitle id="usage" aside={usage.length ? `${usage.length} communities, ${states.join(", ")}` : undefined}>Built in</SectionTitle>
-      {usage.length ? (
-        <table className="mt-2 w-full text-left">
-          <thead className="text-sm text-graphite">
-            <tr className="border-b border-poche">
-              <th className="py-2 font-normal">Community</th>
-              <th className="py-2 font-normal">Location</th>
-              <th className="hidden py-2 font-normal sm:table-cell">Collection</th>
-              <th className="py-2 text-right font-normal">Source</th>
-            </tr>
-          </thead>
-          <tbody>
-            {usage.map((u) => (
-              <tr key={u.slug} className="border-b border-poche/60">
-                <td className="py-2"><Link href={`/communities/${u.slug}`} className={link}>{u.community}</Link></td>
-                <td className="py-2">{u.city}, {u.state} <span className="text-graphite">{u.metro}</span></td>
-                <td className="hidden py-2 text-graphite sm:table-cell">{u.collection ?? "–"}</td>
-                <td className="py-2 text-right text-sm">
-                  {u.acc ? <span className="bg-npblue px-1.5 py-0.5">In Forma{u.lots ? `, ${u.lots} lots` : ""}</span>
-                    : <span className="text-graphite">Directory</span>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p className="mt-3 text-graphite">Not offered in any community yet.</p>
-      )}
-    </section>
   );
 }
 

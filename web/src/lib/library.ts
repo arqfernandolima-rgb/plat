@@ -165,7 +165,7 @@ export async function getApprovedRenderings(): Promise<Record<string, Record<str
   return out;
 }
 
-export type FormaFile = { role: "plan_dwg" | "sheets_pdf" | "other"; name: string; url: string | null; version: number };
+export type FormaFile = { role: "plan_dwg" | "sheets_pdf" | "takeoff" | "other"; name: string; url: string | null; version: number };
 export type Forma = {
   folder: { url: string | null; path: string } | null;
   files: FormaFile[];
@@ -275,6 +275,9 @@ export function parseQuery(sp: Record<string, string | string[] | undefined>): Q
   };
 }
 
+/** The states a plan is used in (two-letter codes, sorted). Plans carry states only, no community or city. */
+export const usedIn = (t: Template) => [...new Set((t.usage ?? []).map((u) => u.state).filter(Boolean) as string[])].sort();
+
 /** Structured filters plus keyword match; every word has to appear somewhere in the plan's text. */
 export function search(templates: Template[], query: Query): Template[] {
   const words = query.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -292,7 +295,7 @@ export function search(templates: Template[], query: Query): Template[] {
     if (query.health && query.health !== "review" && t.health?.band !== query.health) return false;
     if (!words.length) return true;
     const hay = [t.plan_name, t.plan_code, t.collection, t.division.name, t.division.code, t.search_text,
-      ...(t.usage ?? []).flatMap((u) => [u.community, u.city, u.state, u.metro]),
+      ...usedIn(t),
       ...t.facades.flatMap((f) => [f.label, f.style, ...f.materials.flatMap((m) => [m.code, m.description])])]
       .join(" ").toLowerCase();
     return words.every((w) => hay.includes(w));

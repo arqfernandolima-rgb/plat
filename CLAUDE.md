@@ -32,7 +32,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   there" (the dry run) records them too, since that only reads Forma.
   Plan library tree: `acc/library_structure.json` (00 - Library Standards: CTB and Materials.csv; 01 - Templates /
   <Division> / <code> <Name> with the template DXF, sheets PDF and CTB plus a Renderings folder for the approved
-  renderings; 90 - Legacy Imports for archive copies; 99 - Retired). `/admin` step 7 (`lib/aps/library.ts`) publishes
+  renderings and a Takeoff folder for the quantity takeoff workbook `<code>_<Name>_takeoff.xlsx` (`lib/takeoff.ts`:
+  Summary sheet with SUMIFS per facade and option, Takeoff sheet with quantity x unit cost; written by `lib/xlsx.ts`,
+  no dependency, byte-stable so only a changed takeoff gets a new version; file role `takeoff`, `db/011`); 90 - Legacy Imports for archive copies; 99 - Retired). `/admin` step 7 (`lib/aps/library.ts`) publishes
   the live library there: only on a project whose name contains "Plan Library" (`LIBRARY_PROJECT_MATCH`), creates
   missing folders, the attribute definitions on 01, 90 and 99 (kinds template and rendering in `attribute_map`), uploads
   with attributes (template files: Plan Code ... Min Lot Width plus Facades, Revision and Plat Link, a link back to the
@@ -70,8 +72,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   stored in the renderings bucket under `communities/`, labeled an illustration wherever it shows) -> done (activity
   "onboarded into Forma"). Code in `lib/aps/onboard.ts`; shared Data Management helpers in `lib/aps/files.ts`.
 - **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Pages: Home feed (`/`: key numbers,
-  what changed, active projects, needs review, library health), Plan Library (`/plans`, search with location,
-  price and health filters), plan detail (`/plans/<code>`: cost to build per facade/option, takeoff CSV, built in,
+  what changed, active projects, needs review, library health), Plan Library (`/plans`, search with state,
+  price and health filters; plans carry only the states they are used in, no community or city), plan detail
+  (`/plans/<code>`: cost to build per facade/option, takeoff in Forma, used in (states),
   library health with decisions), review queue (`/plans/review`), renderings (`/plans/renderings`: generate queue,
   automatic check, approve/reject, bulk approve of what passed), Communities (`/communities`: In Forma cards with the
   community picture, homesites sold of planned, models and the Forma link, then the directory with Onboard links;
@@ -184,9 +187,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
   `003_attribute_map.sql`, `004_library_view.sql` (web read model), `005_rls.sql` (row level security),
   `006_app.sql` (app areas, see Architecture), `007_renderings.sql`, `008_forma.sql` (Forma links: `acc_folders`,
-  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding), `010_community_files.sql` (community Forma links).
+  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding), `010_community_files.sql` (community Forma links), `011_takeoff.sql` (takeoff file role, `v_forma` folder).
   Then a customer seed. Supabase project `plat` (ref
-  `nunifwhnaadjiqrrjbxr`) has 001, 003-010 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
+  `nunifwhnaadjiqrrjbxr`) has 001, 003-011 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
   costs, health, activity). `examples.sql` has
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
   `snapshot.sh` exports `v_library`, `v_communities` and `v_activity` to the web app's bundled snapshots.
@@ -212,7 +215,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `costs.sql` (cost items, `unit_costs.json` simulated Houston prices with division factors, quantities),
   `health.sql` (audit run: checks, similarity, findings) and `activity.sql` (Home feed history).
   Rebuild order: `build_catalog.py`, `make_seed.py`, `build_community.py`, `build_directory.py`,
-  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `010`, `seed.sql`,
+  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `010`, `011`, `seed.sql`,
   `communities/grand-magnolia.sql`, `communities/directory.sql`, `costs.sql`, `health.sql`, `activity.sql`, then
   `db/snapshot.sh`. All of them are idempotent and can be re-run.
 - `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.

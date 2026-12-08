@@ -80,7 +80,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   the program; `plan.py` draws walls, doors, auto windows, fixtures, tags, dims; `elevation.py` builds the front
   elevation from the plan's front openings plus the facade spec (roof form, materials, trim; `accent` takes
   "garage", "wing", a span `[x0, x1]` or `[x0, x1, pitch]` in feet from the left wall of the swing-L drawing, or a
-  list of them for several front gables; spans mirror with the swing). `lotplan.py` applies
+  list of them for several front gables; `step` `[x0, x1, depth]` steps a hip down over the garage end: main hip
+  over `[x0, W]`, a lower hip of that depth over `[0, x1]`; spans mirror with the swing). `lotplan.py` applies
   a community model to one lot: swing R mirrors the layout (`layout.mirror`, text regenerated, not mirrored),
   the buyer's options switch on, only the chosen facade is drawn, and an A0.1 plot plan (lot, setbacks, driveway,
   walks, street, plot data table) is added. `package.build(model_of=...)` makes a community model. Builder-neutral:
@@ -149,7 +150,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - `generator/plat_gen/` the generator (see Architecture); `generator/archetypes/` archetype spec notes (A1).
 - `customers/lennar/` Lennar demo dataset: `catalog.json` (22 public plan names and specs + facade packages per
   division; a plan's `facade_overrides` changes a division facade for that plan only, e.g. Atlanta E, Blackburn E,
-  Denali D and E, Jefferson E and Liberation E redrawn to match their approved renderings), `build_catalog.py` (generates every plan into `library/<code>_<Name>/`, renders sheets PDF and web
+  Brenham II Q, Denali D, E and AI, Jefferson E, Liberation E, Newlin Q and Oxford Q redrawn to match their approved
+  renderings), `build_catalog.py` (generates every plan into `library/<code>_<Name>/`, renders sheets PDF and web
   images, updates `web/public/library/` and `assets.json`; only the `*.meta.json` sidecars are committed),
   `seed.sql`, `materials.json`, `fixtures/beckman/` (hand-built reference package), `prototype/` (scripts that
   built it), `make_seed.py` (regenerates `seed.sql` from Beckman + all sidecars, `db/003_attribute_map.sql` and

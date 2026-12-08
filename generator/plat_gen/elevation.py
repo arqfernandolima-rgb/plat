@@ -139,11 +139,21 @@ def draw(msp, lay, plans, fac, ox, mats, note, stories, code_win="WIN-01", varia
 
     # ---------- roofs
     regions = []  # (geometry, material code)
-    main = hip(W, Dr, et, pitch) if fac["roof"] in ("hip", "dutch") else gable(-OH, W + OH, et, 8 / 12)
-    apex = main.bounds[3]
-    accents = []
     garages = sorted(boxes["garage"], key=lambda g: g.bounds[0])
     garage_left = not (garages and porch) or garages[0].bounds[0] < porch[0]  # swing L: garage left of the porch
+    main = hip(W, Dr, et, pitch) if fac["roof"] in ("hip", "dutch") else gable(-OH, W + OH, et, 8 / 12)
+    step = fac.get("step") if fac["roof"] in ("hip", "dutch") else None
+    if step:
+        # Stepped hip: the main hip over [x0, W] and a lower hip of depth d over the garage end [0, x1] (feet from the
+        # left wall of the swing-L drawing, mirrored with the swing); x1 should reach past where the lower ridge meets
+        # the main hip so the two read as one roof stepping down.
+        x0, x1, d = step
+        if garage_left:
+            main = unary_union([translate(hip(W - x0, Dr, et, pitch), xoff=x0), hip(x1, d, et, pitch)])
+        else:
+            main = unary_union([hip(W - x0, Dr, et, pitch), translate(hip(x1, d, et, pitch), xoff=W - x1)])
+    apex = main.bounds[3]
+    accents = []
     # Front gables over the hip: "garage", "wing", or an explicit span [x0, x1] or [x0, x1, pitch] in feet from the
     # left wall of the garage-left (swing L) drawing; a list combines several. Spans mirror with the swing.
     acc = fac.get("accent")

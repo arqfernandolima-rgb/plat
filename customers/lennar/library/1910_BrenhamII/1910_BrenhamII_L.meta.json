@@ -263,7 +263,7 @@
     {
       "label": "Q",
       "style": "Dutch gable",
-      "description": "Brick wainscot, lap siding above, shutters, Dutch-gable roof peak",
+      "description": "Brick wainscot, lap siding above, shutters, Dutch-gable roof peak, front gable over the garage",
       "materials": [
         "BRK-01",
         "DOR-01",
@@ -384,7 +384,7 @@
       },
       "Q": {
         "CLAD-BRICK": 61.7,
-        "CLAD-SIDING": 1536.7,
+        "CLAD-SIDING": 1581.9,
         "ROOF-SHINGLE": 3000.8
       },
       "S": {

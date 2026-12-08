@@ -22,7 +22,20 @@
         "code"
       ],
       "revision": 2,
-      "status": "released"
+      "status": "released",
+      "facade_overrides": {
+        "Q": {
+          "accent": [
+            [
+              19.0,
+              36.5,
+              0.5833333333333334
+            ]
+          ],
+          "description": "Brick wainscot, lap siding above, shutters, Dutch-gable roof peak, front gable over the entry and the bedroom wing",
+          "redrawn_from": "approved rendering, 2026-12-08"
+        }
+      }
     },
     {
       "name": "Oxford",
@@ -45,7 +58,20 @@
         "garage"
       ],
       "revision": 1,
-      "status": "released"
+      "status": "released",
+      "facade_overrides": {
+        "Q": {
+          "accent": [
+            [
+              19.0,
+              36.5,
+              0.5833333333333334
+            ]
+          ],
+          "description": "Brick wainscot, lap siding above, shutters, Dutch-gable roof peak, front gable over the entry and the bedroom wing",
+          "redrawn_from": "approved rendering, 2026-12-08"
+        }
+      }
     },
     {
       "name": "Ramsey",
@@ -113,7 +139,20 @@
         "code"
       ],
       "revision": 1,
-      "status": "released"
+      "status": "released",
+      "facade_overrides": {
+        "Q": {
+          "accent": [
+            [
+              -0.5,
+              20.5,
+              0.5833333333333334
+            ]
+          ],
+          "description": "Brick wainscot, lap siding above, shutters, Dutch-gable roof peak, front gable over the garage",
+          "redrawn_from": "approved rendering, 2026-12-08"
+        }
+      }
     },
     {
       "name": "Littleton",
@@ -446,6 +485,15 @@
           ],
           "style": "Stucco gables",
           "description": "Stucco with stucco front gables over the entry and the bedroom wing, window surrounds, hip roof behind",
+          "redrawn_from": "approved rendering, 2026-12-08"
+        },
+        "AI": {
+          "step": [
+            11.0,
+            28.0,
+            16.0
+          ],
+          "description": "Low-pitched hip roof stepping down over the garage, stucco with bands and window surrounds",
           "redrawn_from": "approved rendering, 2026-12-08"
         }
       }

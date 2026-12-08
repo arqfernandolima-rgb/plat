@@ -75,13 +75,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/1474/1474_Newlin_L_sheets.pdf",
-        "bytes": 545757
+        "bytes": 548026
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/1474/1474_Newlin_L.dxf",
-        "bytes": 285123
+        "bytes": 287985
       },
       {
         "label": "Plot style (CTB)",
@@ -123,13 +123,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/1707/1707_Oxford_L_sheets.pdf",
-        "bytes": 551100
+        "bytes": 553324
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/1707/1707_Oxford_L.dxf",
-        "bytes": 300802
+        "bytes": 303664
       },
       {
         "label": "Plot style (CTB)",
@@ -485,13 +485,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/1910/1910_BrenhamII_L_sheets.pdf",
-        "bytes": 558494
+        "bytes": 559932
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/1910/1910_BrenhamII_L.dxf",
-        "bytes": 300097
+        "bytes": 301547
       },
       {
         "label": "Plot style (CTB)",
@@ -1035,7 +1035,7 @@
       "AI": {
         "src": "/library/2668/elev-AI.png",
         "w": 1260,
-        "h": 437
+        "h": 405
       }
     },
     "plans": [
@@ -1052,13 +1052,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/2668/2668_Denali_L_sheets.pdf",
-        "bytes": 551474
+        "bytes": 550887
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/2668/2668_Denali_L.dxf",
-        "bytes": 283403
+        "bytes": 283655
       },
       {
         "label": "Plot style (CTB)",

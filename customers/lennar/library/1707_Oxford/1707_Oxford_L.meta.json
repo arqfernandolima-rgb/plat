@@ -264,7 +264,7 @@
     {
       "label": "Q",
       "style": "Dutch gable",
-      "description": "Brick wainscot, lap siding above, shutters, Dutch-gable roof peak",
+      "description": "Brick wainscot, lap siding above, shutters, Dutch-gable roof peak, front gable over the entry and the bedroom wing",
       "materials": [
         "BRK-01",
         "DOR-01",
@@ -385,7 +385,7 @@
       },
       "Q": {
         "CLAD-BRICK": 50.3,
-        "CLAD-SIDING": 1486.0,
+        "CLAD-SIDING": 1515.3,
         "ROOF-SHINGLE": 2764.5
       },
       "S": {

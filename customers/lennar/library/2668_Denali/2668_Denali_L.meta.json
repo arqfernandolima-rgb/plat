@@ -333,7 +333,7 @@
     {
       "label": "AI",
       "style": "Modern",
-      "description": "Low-pitched hip roof, stucco with bands and window surrounds",
+      "description": "Low-pitched hip roof stepping down over the garage, stucco with bands and window surrounds",
       "materials": [
         "DOR-01",
         "GAR-01",
@@ -404,7 +404,7 @@
     "elevation_tops_ft": [
       22.98,
       22.98,
-      18.65
+      17.27
     ]
   },
   "takeoff": {

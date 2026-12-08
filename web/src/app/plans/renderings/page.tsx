@@ -33,7 +33,9 @@ export default function RenderingsPage() {
 }
 
 async function GeneratorPanel() {
-  const { templates } = await getLibrary();
+  await connection();
+  const [{ templates }, existing] = await Promise.all([getLibrary(), getRenderings()]);
+  const done = [...new Set(existing.map((r) => `${r.plan_code}/${r.facade}/${r.variant}`))];
   const plans = templates
     .map((t) => ({ code: t.plan_code, name: t.plan_name, facades: t.facades.map((f) => f.label).filter((l) => assetsFor(t.plan_code).elevations[l]) }))
     .filter((p) => p.facades.length)
@@ -42,7 +44,7 @@ async function GeneratorPanel() {
   const pilot: Job[] = (refs.pilot as { plan: string; facade: string; variant: "drawing" | "photo" }[])
     .filter((j) => names.has(j.plan))
     .map((j) => ({ ...j, name: names.get(j.plan)! }));
-  return <Generator plans={plans} pilot={pilot} photoPlans={Object.keys(refs.plans)} />;
+  return <Generator plans={plans} pilot={pilot} photoPlans={Object.keys(refs.plans)} done={done} />;
 }
 
 const VARIANT = { drawing: "From the drawing", photo: "From the listing image" };

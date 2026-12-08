@@ -11,9 +11,10 @@ type Plan = { code: string; name: string; facades: string[] };
 const VARIANT = { drawing: "from the drawing", photo: "from the listing image" };
 
 /** Queues renderings and runs them one at a time (each takes 30 to 90 seconds), then refreshes the list. */
-export function Generator({ plans, pilot, photoPlans }: { plans: Plan[]; pilot: Job[]; photoPlans: string[] }) {
+export function Generator({ plans, pilot, photoPlans, done }: { plans: Plan[]; pilot: Job[]; photoPlans: string[]; done: string[] }) {
   const router = useRouter();
-  const [rows, setRows] = useState<Row[]>(pilot.map((j) => ({ ...j, state: "waiting" })));
+  const [rows, setRows] = useState<Row[]>(pilot.map((j) => done.includes(`${j.plan}/${j.facade}/${j.variant}`)
+    ? { ...j, state: "done", message: "Already rendered" } : { ...j, state: "waiting" }));
   const [running, setRunning] = useState(false);
   const [plan, setPlan] = useState(plans[0]?.code ?? "");
   const p = plans.find((x) => x.code === plan);
@@ -57,6 +58,11 @@ export function Generator({ plans, pilot, photoPlans }: { plans: Plan[]; pilot: 
                 {r.message && <span className="block text-sm text-graphite">{r.message}</span>}</span>
               <span className={`text-sm ${r.state === "running" ? "font-semibold" : "text-graphite"}`} aria-live="polite">
                 {{ waiting: "Waiting", running: "Rendering…", done: "Done", failed: "Didn't work" }[r.state]}
+                {(r.state === "done" || r.state === "failed") && !running && (
+                  <button type="button" onClick={() => patch(i, { state: "waiting", message: undefined })} className="ml-3 underline decoration-npblue decoration-2 underline-offset-4">
+                    Render again
+                  </button>
+                )}
               </span>
             </li>
           ))}

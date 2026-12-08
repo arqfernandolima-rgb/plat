@@ -308,6 +308,19 @@ export function publishLibrary(token: string, hub: string, project: string, orig
     }
     if (dryRun) queue.forEach((q) => { q.row.note = q.it ? "changed: will get a new version" : "will be uploaded"; });
 
+    // Data Management answered 429 "Quota limit exceeded" after about 130 new items in under three minutes (three lanes):
+    // wait and retry while the time box allows, else leave the file for the next run.
+    const patient = async (method: string, path: string, payload: unknown, contentType?: string) => {
+      for (let i = 1; ; i++) {
+        const r = await c.api(method, path, payload, contentType);
+        if (r.ok) return r.json;
+        const wait = 10_000 * i;
+        if (r.status !== 429 || i > 3 || Date.now() - t0 + wait > TIME_BOX_MS + 30_000) {
+          throw new Error(`${method} ${path.slice(0, 80)} returned ${r.status}: ${JSON.stringify(r.json).slice(0, 200)}`);
+        }
+        await sleep(wait);
+      }
+    };
     const upload = async (q: { w: Want; folder: string; it?: Item }) => {
       let bytes = q.w.content;
       if (!bytes) {
@@ -315,7 +328,7 @@ export function publishLibrary(token: string, hub: string, project: string, orig
         if (!res.ok) throw new Error(`couldn't read ${q.w.src} (${res.status})`);
         bytes = Buffer.from(await res.arrayBuffer());
       }
-      const storage = await c.must("POST", `/data/v1/projects/${enc(project)}/storage`, {
+      const storage = await patient("POST", `/data/v1/projects/${enc(project)}/storage`, {
         jsonapi: { version: "1.0" },
         data: { type: "objects", attributes: { name: q.w.name }, relationships: { target: { data: { type: "folders", id: q.folder } } } },
       }, JSONAPI);
@@ -327,14 +340,14 @@ export function publishLibrary(token: string, hub: string, project: string, orig
       if (!put.ok) throw new Error(`S3 upload failed (${put.status}).`);
       await c.must("POST", `/oss/v2/buckets/${bucket}/objects/${enc(key)}/signeds3upload`, { uploadKey: signed.uploadKey });
       if (q.it) {
-        const v = await c.must("POST", `/data/v1/projects/${enc(project)}/versions`, {
+        const v = await patient("POST", `/data/v1/projects/${enc(project)}/versions`, {
           jsonapi: { version: "1.0" },
           data: { type: "versions", attributes: { name: q.w.name, extension: ext("versions:autodesk.bim360:File") },
             relationships: { item: { data: { type: "items", id: q.it.item } }, storage: { data: { type: "objects", id: urn } } } },
         }, JSONAPI);
         return v.data.id as string;
       }
-      const r = await c.must("POST", `/data/v1/projects/${enc(project)}/items`, {
+      const r = await patient("POST", `/data/v1/projects/${enc(project)}/items`, {
         jsonapi: { version: "1.0" },
         data: { type: "items", attributes: { displayName: q.w.name, extension: ext("items:autodesk.bim360:File") },
           relationships: { tip: { data: { type: "versions", id: "1" } }, parent: { data: { type: "folders", id: q.folder } } } },
@@ -405,6 +418,8 @@ export function publishLibrary(token: string, hub: string, project: string, orig
         hub, project, folders: outFolders, files: outFiles,
         definitions: Object.entries(defIds).map(([name, id]) => ({ name, id })),
         job_input: { project: projectName, origin }, job_output: summary,
+        job_status: count("failed") || count("pending") ? "failed" : "succeeded",
+        job_error: count("failed") || count("pending") ? `${count("failed")} failed, ${count("pending")} not done yet: run again` : null,
       });
     }
     summary.seconds = Math.round((Date.now() - t0) / 1000);

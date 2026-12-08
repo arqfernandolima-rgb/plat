@@ -22,7 +22,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 
 ## Architecture
 - **Storage:** ACC/Forma Docs. One plan library project, "Plat - Plan Library" (architects: View+Download,
-  librarians: Edit), and one ACC project per community. Community folder tree: `acc/folder_structure.json` (00 Community ... 03 - Plan Models,
+  librarians: Edit), and one ACC project per community. The plan library project is b.9d1e0a30-e47b-421b-affb-ef962e741de4 (hub TS
+  Construction), published Dec 8 2026: 59 folders, 150 files. Community folder tree: `acc/folder_structure.json` (00 Community ... 03 - Plan Models,
   04 - Lots/Phase/Block/Lot, ... 99 - Archive); Plat manages Plan Models and Lots and puts the custom attributes on
   them. `/admin` step 5 creates the tree in a project (missing folders only, never renames or deletes); step 6
   fills the sample community project from `web/src/data/community_sample.json` (model and lot folders, uploads,
@@ -123,6 +124,10 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - Folders: `POST /data/v1/projects/{id}/folders` (`folders:autodesk.bim360:Folder`) with the user's 3-legged token
   works. On the community template it created 33 folders plus 29 attribute definitions on two brand-new folders in
   about 27 s, no failures.
+- Data Management throttles item creation: after about 130 new items in under three minutes (three parallel lanes),
+  `POST .../items` answered 429 `Quota limit exceeded`; a minute later the rest went through. Publishing retries 429 and
+  otherwise leaves the file for the next run. Folder contents carry `links.webView.href`, the Forma page of each
+  folder and file (stored in `acc_folders.web_url` and `acc_files.web_url`).
 - A locked (reserved) file blocks other users from editing its custom attributes.
 - The copy endpoint works only within one project. Template -> community copies are download + re-upload.
 - Desktop Connector auto-locks only the opened file, not its references.

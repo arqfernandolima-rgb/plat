@@ -87,8 +87,9 @@ begin
   where exists (select 1 from attribute_map m where m.acc_name = d ->> 'name')
   on conflict (project_id, acc_name) do update set acc_attr_id = excluded.acc_attr_id;
 
-  insert into jobs (kind, status, input, output, finished_at)
-  values ('publish_library', 'succeeded', coalesce(p -> 'job_input', '{}'), p -> 'job_output', now());
+  insert into jobs (kind, status, input, output, error, finished_at)
+  values ('publish_library', coalesce(p ->> 'job_status', 'succeeded')::job_status, coalesce(p -> 'job_input', '{}'),
+          p -> 'job_output', p ->> 'job_error', now());
 
   return jsonb_build_object('folders', v_folders, 'files', v_files);
 end $$;

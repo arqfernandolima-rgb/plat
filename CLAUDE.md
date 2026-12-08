@@ -42,11 +42,14 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 ## Platform facts the design depends on (do not work around them silently)
 - File custom attribute types: string (max 255 chars), date, array (dropdown, max 400 values x 32 chars).
   No numeric type, no multi-select. Large lists are read-only via API.
-- Attribute definitions can be created and read via API; no update/delete endpoint found. Dropdowns carry
-  only stable vocabularies; volatile ones (division, collection, facade) are text validated by the app.
-  The definition POST docs say 2-legged tokens work too (user context optional, `x-user-id` header); S2 confirms.
+- Attribute definitions can be created and read via API, per folder only (no project-level read). No edit:
+  PATCH/PUT on a definition return 404 (S2). Creating is idempotent by name: a POST with an existing name
+  returns 201 and the existing id, so provisioning can always re-run it. Dropdowns carry only stable
+  vocabularies; volatile ones (division, collection, facade) are text validated by the app.
+  The definition POST docs say 2-legged tokens work too (user context optional, `x-user-id` header).
 - API uploads cannot set attributes at creation. If a folder has required attributes, API uploads land in the
-  holding area as NON_CONFORMING. Always batch-update attributes immediately after creating a version.
+  holding area as NON_CONFORMING (not tested yet). Batch-update attributes right after creating the first
+  version: it worked 0.3 s after creation, first try (S3). Values carry forward to later versions.
 - A locked (reserved) file blocks other users from editing its custom attributes.
 - The copy endpoint works only within one project. Template -> community copies are download + re-upload.
 - Desktop Connector auto-locks only the opened file, not its references.

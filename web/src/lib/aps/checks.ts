@@ -72,6 +72,9 @@ export function s1(token: string, match: string) {
     const all = await c.all("/project/v1/hubs");
     const hubs = all.filter((h) => h.id.startsWith("b.")); // ACC / BIM 360 hubs; "a." hubs are Fusion teams
     const needle = match.trim().toLowerCase();
+    // Match at the start of a word, so "plat" finds "Plat - Community" but not "Template".
+    const atWord = (name: string) => name === needle || name.startsWith(needle) || name.split(/[^a-z0-9]+/).some((w) => w.startsWith(needle))
+      || name.includes(` ${needle}`);
     const projects: { hub: string; hubName: string; id: string; name: string }[] = [];
     let total = 0;
     for (const h of hubs) {
@@ -79,7 +82,7 @@ export function s1(token: string, match: string) {
       total += ps.length;
       for (const p of ps) {
         const name = String(p.attributes.name).trim();
-        if (!needle || name.toLowerCase().includes(needle)) projects.push({ hub: h.id, hubName: h.attributes.name, id: p.id, name });
+        if (!needle || atWord(name.toLowerCase())) projects.push({ hub: h.id, hubName: h.attributes.name, id: p.id, name });
       }
     }
     projects.sort((a, b) => a.name.localeCompare(b.name));

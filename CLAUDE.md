@@ -43,7 +43,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   price and health filters), plan detail (`/plans/<code>`: cost to build per facade/option, takeoff CSV, built in,
   library health with decisions), review queue (`/plans/review`), renderings (`/plans/renderings`: generate queue,
   automatic check, approve/reject, bulk approve of what passed), Communities (`/communities`, `/communities/<slug>`
-  with site plan and lot table), ACC setup (`/admin`). The plan page shows every facade side by side (approved
+  with site plan and lot table; no links out to the builder's public listings), ACC setup (`/admin`). The plan page shows every facade side by side (approved
   rendering, else the elevation) with its style and cost range, no tabs; cost to build is one table with a column
   per facade; library cards use the approved rendering. `/templates/<code>` redirects to `/plans/<code>`. Data comes
   from `v_library`, `v_communities` and `v_activity` when `SUPABASE_URL` and a key are set (the publishable key is
@@ -73,7 +73,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `facade_overrides` entry in the customer catalog, rebuild that plan, sync the facade (style, description,
   materials, quantities) to the database, then check again. Generating needs an Autodesk
   sign-in and stops at 120 a day; 429/500/503 are retried. A key on Google's free tier gets 429 "limit: 0" for image
-  models: billing must be on. Archive copies (legacy imports) are not rendered until their review decision.
+  models: billing must be on. Archive copies (legacy imports) are rendered like any other plan.
 - **AutoCAD plugin:** AutoCAD 2025/2026, .NET 8 (`plugin/`, not started). WebView2 palette hosts the web app.
   UI-free core library shared with Automation API for AutoCAD (engine 25_x, also .NET 8).
 - **Generator:** Python + ezdxf (`generator/plat_gen/`). Plan program (beds, baths, garage, SF, flex, next gen)

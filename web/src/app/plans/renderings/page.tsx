@@ -38,10 +38,10 @@ async function GeneratorPanel() {
   await connection();
   const [{ templates }, existing] = await Promise.all([getLibrary(), getRenderings()]);
   const done = [...new Set(existing.map((r) => `${r.plan_code}/${r.facade}/${r.variant}`))];
-  // Facades with a drawing and no rendering waiting or approved; archive copies wait for their review decision.
+  // Facades with a drawing and no rendering waiting or approved, archive copies included.
   const covered = new Set(existing.filter((r) => r.variant === "drawing" && (r.status === "generated" || r.status === "approved"))
     .map((r) => `${r.plan_code}/${r.facade}`));
-  const missing: Job[] = templates.filter((t) => !t.legacy).flatMap((t) => t.facades
+  const missing: Job[] = templates.flatMap((t) => t.facades
     .filter((f) => assetsFor(t.plan_code).elevations[f.label] && !covered.has(`${t.plan_code}/${f.label}`))
     .map((f) => ({ plan: t.plan_code, name: t.plan_name, facade: f.label, variant: "drawing" as const })));
   const plans = templates

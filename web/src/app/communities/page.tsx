@@ -16,7 +16,7 @@ export default function CommunitiesPage({ searchParams }: PageProps<"/communitie
       <h1 className="condensed text-5xl font-semibold tracking-tight sm:text-6xl">Communities</h1>
       <p className="mt-3 max-w-2xl text-lg text-graphite">
         Where the library&apos;s plans are built. Communities with an ACC project are run through Plat, lot by lot; the
-        rest come from the builder&apos;s public listings and show which plans each one offers.
+        rest show which plans each one offers.
       </p>
       <Suspense fallback={<p className="mt-8 text-graphite">Loading communities.</p>}>
         <Directory searchParams={searchParams} />
@@ -88,10 +88,6 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/communiti
             </table>
           </div>
         ))}
-        <p className="mt-8 text-sm text-graphite">
-          Communities without an ACC project come from the builder&apos;s public plan listings (checked December 2026);
-          each links to its listing.
-        </p>
       </section>
     </>
   );

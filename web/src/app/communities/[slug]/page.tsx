@@ -41,7 +41,6 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
             <a href={`https://acc.autodesk.com/docs/files/projects/${bare(c.acc_project_id)}`} target="_blank" rel="noreferrer"
               className="bg-npblue px-2 py-1 text-ink underline-offset-4 hover:underline">ACC project</a>
           ) : <span className="text-graphite">No ACC project yet</span>}
-          {c.listing_url && <a href={c.listing_url} target="_blank" rel="noreferrer" className={link}>Public listing</a>}
         </div>
       </div>
 
@@ -62,7 +61,7 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
         </h2>
         {c.source !== "plat" && (
           <p className="mt-3 max-w-2xl text-graphite">
-            From the builder&apos;s public listing. Setting the community up in ACC would adopt these plans as its models.
+            Setting the community up in ACC would adopt these plans as its models.
           </p>
         )}
         <ul className="mt-6 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -86,7 +85,6 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
                   {c.source === "plat" ? `Adopted ${day(m.adopted)} from revision ${m.source_version}${m.lots ? `, ${m.lots} lots` : ""}`
                     : m.collection ? `${m.collection} collection` : ""}
                   {stale && <span className="ml-2 bg-npblue px-1.5 py-0.5 text-ink">Template revised</span>}
-                  {m.url && c.source !== "plat" && <> <a href={m.url} target="_blank" rel="noreferrer" className={link}>Listing</a></>}
                 </p>
               </li>
             );

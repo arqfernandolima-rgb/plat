@@ -232,7 +232,7 @@ function Usage({ t }: { t: Template }) {
                 <td className="hidden py-2 text-graphite sm:table-cell">{u.collection ?? "–"}</td>
                 <td className="py-2 text-right text-sm">
                   {u.acc ? <span className="bg-npblue px-1.5 py-0.5">ACC project{u.lots ? `, ${u.lots} lots` : ""}</span>
-                    : u.url ? <a href={u.url} target="_blank" rel="noreferrer" className={`text-graphite ${link}`}>Public listing</a> : "–"}
+                    : <span className="text-graphite">Directory</span>}
                 </td>
               </tr>
             ))}

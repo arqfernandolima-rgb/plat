@@ -70,7 +70,15 @@ export function buildPrompt(t: Template, label: string, variant: Variant, scene:
   const f = t.facades.find((x) => x.label === label);
   const materials = f?.materials.map((m) => m.description.toLowerCase()).join("; ") || "as drawn";
   const storyWords = Number(t.stories) === 1 ? "one story" : `${Number(t.stories)} stories`;
-  const garage = t.garage_bays ? `a ${t.garage_bays}-car ${t.garage_load ?? "front"}-load garage` : "no garage";
+  const garage = t.garage_bays ? `a ${t.garage_bays}-car ${t.garage_load ?? "front"}-load garage (count its doors in the drawing: a 3-car garage is often one double and one single door)` : "no garage";
+  const look = `${f?.style ?? ""} ${f?.description ?? ""}`.toLowerCase();
+  const roofWords = /dutch/.test(look)
+    ? "ROOF: a Dutch-gable roof, i.e. a hip roof whose ridge ends in a small gable near the very top. No front-facing gables below that small peak, no porch gables."
+    : /front gable|gable front|gables over/.test(look)
+      ? "ROOF: front-facing gables exactly where the drawing shows them, a hip roof behind; no others."
+      : /hip/.test(look)
+        ? "ROOF: a hip roof, every side sloping down to the eaves. No front-facing gables or porch gables unless the drawing shows one."
+        : "ROOF: exactly the roof the drawing shows: the same gables in the same places and no others.";
   const kind = t.product_type.replace(/_/g, " ");
   const common = [
     "CAMERA AND LIGHT: a three-quarter view from the street, standing at the front corner of the lot, eye level about 5.5 feet,",
@@ -103,6 +111,7 @@ export function buildPrompt(t: Template, label: string, variant: Variant, scene:
     "THE FIRST IMAGE is the front elevation drawing of this exact house and is the source of truth for the building:",
     "- same number of stories, same roof form and pitch" + (t.roof_pitch ? ` (${t.roof_pitch})` : "") + ", same eaves and gables;",
     "- every window, door and garage door in the same place, with the same size, count and grid pattern; the garage on the same side;",
+    roofWords,
     "- nothing added and nothing removed: keep every roof plane, gable and porch roof exactly as drawn (no extra gables,",
     "  dormers, gable vents or water tables), and the garage door panel and window pattern as drawn.",
     `EXTERIOR MATERIALS for facade ${label}${f?.style ? ` (${f.style})` : ""}: ${materials}.` + (f?.description ? ` ${f.description}.` : ""),

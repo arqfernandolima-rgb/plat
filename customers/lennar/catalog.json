@@ -414,7 +414,20 @@
       "source": "Lennar",
       "generated": [],
       "revision": 1,
-      "status": "released"
+      "status": "released",
+      "facade_overrides": {
+        "D": {
+          "accent": [
+            [
+              28.5,
+              36.5,
+              0.5
+            ]
+          ],
+          "description": "Textured stucco, hipped concrete tile roof with a small entry gable, exposed rafter tails and brackets, covered porch",
+          "redrawn_from": "approved rendering, 2026-12-08"
+        }
+      }
     },
     {
       "name": "Harmony",

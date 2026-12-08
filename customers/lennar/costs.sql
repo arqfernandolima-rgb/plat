@@ -346,7 +346,7 @@ select t.id, v.facade, v.opt, v.item, v.qty from (values
   ('TPA', '1870', 2, '', '', 'PLUMBING', 1869.3),
   ('TPA', '1870', 2, '', '', 'ELECTRICAL', 1869.3),
   ('TPA', '1870', 2, '', '', 'HVAC', 3.5),
-  ('TPA', '1870', 2, 'D', '', 'CLAD-STUCCO', 2042.3),
+  ('TPA', '1870', 2, 'D', '', 'CLAD-STUCCO', 2085.9),
   ('TPA', '1870', 2, 'D', '', 'ROOF-TILE', 1683.7),
   ('TPA', '1870', 2, 'E', '', 'CLAD-STUCCO', 2004.8),
   ('TPA', '1870', 2, 'E', '', 'CLAD-SIDING', 24.4),

@@ -108,7 +108,7 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
           {c.models.map((m) => {
             const t = plans.get(m.plan_code);
             const rendering = t?.facades.map((f) => renderings[m.plan_code]?.[f.label]).find(Boolean);
-            const pic = t ? t.facades.map((f) => assetsFor(t.plan_code).elevations[f.label]).find(Boolean) : undefined;
+            const pic = t ? t.facades.map((f) => assetsFor(t).elevations[f.label]).find(Boolean) : undefined;
             const cost = t ? costRange(t) : null;
             // Models copied by the onboarding wizard record the plan library file version they came from; older ones the revision.
             const byFile = Boolean(m.from_file) && m.library_version != null;

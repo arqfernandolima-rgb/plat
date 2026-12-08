@@ -74,8 +74,10 @@ const planFolder = (t: Template) => t.legacy
 const csv = (rows: string[][]) => rows.map((r) => r.map((v) => /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(",")).join("\n") + "\n";
 
 /** Everything the library project should hold, from the live library (Supabase) and this site's static files. */
-async function wanted(origin: string, refused: Set<string>): Promise<Want[]> {
-  const { templates } = await getLibrary();
+async function wanted(origin: string, refused: Set<string>, only?: string): Promise<Want[]> {
+  const { templates: all } = await getLibrary();
+  // one plan (just added) or the whole library; the standards (CTB, Materials.csv) only with the whole library
+  const templates = only ? all.filter((t) => t.plan_code === only) : all;
   const { approved, linked } = await approvedRenderings();
   const out: Want[] = [];
   let ctb: Want | undefined;
@@ -84,7 +86,7 @@ async function wanted(origin: string, refused: Set<string>): Promise<Want[]> {
     const path = planFolder(t);
     const link = `${origin}/plans/${t.plan_code}`;
     const attrs = templateAttrs(t, link, refused);
-    for (const f of assetsFor(t.plan_code).files) {
+    for (const f of assetsFor(t).files) {
       const role: Role = f.kind === "dxf" ? "plan_dwg" : f.kind === "pdf" ? "sheets_pdf" : "other";
       const name = f.href.split("/").pop()!;
       out.push({ path, name, role, plan: t.plan_code, src: f.href, bytes: f.bytes, attrs: role === "other" ? {} : attrs });
@@ -113,6 +115,7 @@ async function wanted(origin: string, refused: Set<string>): Promise<Want[]> {
     }
     for (const f of t.facades) for (const m of f.materials) materials.set(m.code, { description: m.description, category: m.category });
   }
+  if (only) return out;
   if (ctb) out.push(ctb);
   const table = [["Code", "Description", "Category"],
     ...[...materials.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([code, m]) => [code, m.description, m.category])];
@@ -156,8 +159,8 @@ async function record(payload: Record<string, unknown>) {
   return res.ok ? { recorded: true, ...(await res.json()) } : { recorded: false, why: `Supabase ${res.status}: ${(await res.text()).slice(0, 200)}` };
 }
 
-export function publishLibrary(token: string, hub: string, project: string, origin: string, dryRun: boolean) {
-  return run(dryRun ? "library-plan" : "library-publish", token, { hub, project, dryRun }, async (c) => {
+export function publishLibrary(token: string, hub: string, project: string, origin: string, dryRun: boolean, only?: string) {
+  return run(dryRun ? "library-plan" : "library-publish", token, { hub, project, dryRun, only }, async (c) => {
     const t0 = Date.now();
     const p = await c.must("GET", `/project/v1/hubs/${enc(hub)}/projects/${enc(project)}`);
     const projectName = String(p.data?.attributes?.name ?? "");
@@ -170,7 +173,8 @@ export function publishLibrary(token: string, hub: string, project: string, orig
     if (!root) throw new Error(`No "${structure.root}" folder in this project.`);
 
     const refused = new Set<string>();
-    const files = await wanted(origin, refused);
+    const files = await wanted(origin, refused, only);
+    if (only && !files.length) throw new Error(`Plan ${only} isn't in the library yet, or has no files to publish.`);
 
     // Folders: every path the files need plus the top folders, created when missing (never renamed or deleted).
     const listings = new Map<string, Listing>();

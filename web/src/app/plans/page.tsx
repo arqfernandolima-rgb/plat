@@ -14,11 +14,16 @@ export const metadata: Metadata = { title: "Plan Library" };
 export default function LibraryPage({ searchParams }: PageProps<"/plans">) {
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-10 sm:px-6">
-      <h1 className="condensed text-5xl font-semibold tracking-tight sm:text-6xl">Plan Library</h1>
-      <p className="mt-3 max-w-2xl text-lg text-graphite">
-        Every plan the builder owns, whichever division drew it, with its facades, drawing set, cost range and the
-        states it&apos;s used in.
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h1 className="condensed text-5xl font-semibold tracking-tight sm:text-6xl">Plan Library</h1>
+          <p className="mt-3 max-w-2xl text-lg text-graphite">
+            Every plan the builder owns, whichever division drew it, with its facades, drawing set, cost range and the
+            states it&apos;s used in.
+          </p>
+        </div>
+        <Link href="/plans/new" className="inline-flex h-11 items-center bg-ink px-5 font-medium text-paper hover:bg-graphite">Add a plan</Link>
+      </div>
       <Suspense fallback={<SearchForm query={{ q: "" }} states={[]} />}>
         <Results searchParams={searchParams} />
       </Suspense>
@@ -112,7 +117,7 @@ function SearchForm({ query, states }: { query: Query; states: string[] }) {
 }
 
 function Card({ t, renderings, inForma }: { t: Template; renderings: Record<string, string>; inForma: boolean }) {
-  const assets = assetsFor(t.plan_code);
+  const assets = assetsFor(t);
   const first = t.facades.map((f) => assets.elevations[f.label]).find(Boolean);
   const rendering = t.facades.map((f) => renderings[f.label]).find(Boolean);
   const cost = costRange(t);

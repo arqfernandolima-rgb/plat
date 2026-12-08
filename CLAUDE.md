@@ -71,6 +71,27 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   made-up aerial picture (`lib/community-picture.ts`, Gemini from up to three of the models' approved renderings,
   stored in the renderings bucket under `communities/`, labeled an illustration wherever it shows) -> done (activity
   "onboarded into Forma"). Code in `lib/aps/onboard.ts`; shared Data Management helpers in `lib/aps/files.ts`.
+- **Add a plan:** `/plans/new` takes a DXF (and its sheet set PDF). `lib/dxf.ts` reads ASCII DXF (header, layouts and
+  their plot style, model space and layout entities, block attributes, LWPOLYLINE with bulges, PLANLIB XDATA, hatch
+  boundaries, multileader block attribute values); `lib/plan-intake.ts` reads the plan from it: title block (name, code,
+  division "(HOU)", collection, revision), rooms from A-AREA + PLANLIB merged by zone id (beds = ownbed/suitebed/bedN,
+  full baths = ownbath/suitebath/bathN, half baths = powderN, heated = secondary/owner/living/service/wet), footprint
+  from level-1 zones without porch and patio, garage bays from garage widths, facades from `A2.n Elevation - Facade X`
+  layouts and FAC-X-ELEV layers with style text and keynoted materials, options from OPT- layers, the ground floor
+  front order from A-ELEV-OPNG; it matches the sidecars of all 26 library plans. It runs the audit's drawing and
+  standard checks (`STD-ROOMS` here compares each zone's stated area with its outline; `STD-CTB` reads the layouts'
+  plot style), the floor-plan part of the similarity against the library (exterior by materials only until rendered),
+  and draws SVG previews of each floor and elevation (rasterized to PNG in the browser and stored). `lib/plan-score.ts`
+  (shared with the page) adds the metadata checks from the form and routes the plan: a possible duplicate (floor plan
+  >= 0.92) or a drawing/standard/metadata check short sends it to Needs review (DUP-CANDIDATE, GAPS or INCOMPLETE),
+  otherwise it is released into the library; renderings and the takeoff come after intake as plan tasks. Saving
+  (`plan_add()`, `db/012`) stores the plan, rooms, facades, materials, options, checks, findings (a duplicate is flagged
+  on the other plan too), similarity, tasks and a feed entry; files and previews go to the renderings bucket under
+  `uploads/<code>/` and `templates.extra.assets` (same shape as `assets.json`; `assetsFor(t)` falls back to it, so cards,
+  the plan page, renderings and publishing work for added plans). Then it publishes that one plan to Plat - Plan
+  Library (`publishLibrary(..., only)`). Sample drawings: `customers/lennar/make_samples.py` writes Bayberry (new,
+  clean), Sandpiper (Oxford's plan with Tampa facades) and Linden (legacy layers, loose notes, blank title fields) to
+  `web/public/samples/`. Server action bodies are capped at 4 MB (`experimental.serverActions.bodySizeLimit`).
 - **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Pages: Home feed (`/`: key numbers,
   what changed, active projects, needs review, library health), Plan Library (`/plans`, search with state,
   price and health filters; plans carry only the states they are used in, no community or city), plan detail
@@ -187,9 +208,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
   `003_attribute_map.sql`, `004_library_view.sql` (web read model), `005_rls.sql` (row level security),
   `006_app.sql` (app areas, see Architecture), `007_renderings.sql`, `008_forma.sql` (Forma links: `acc_folders`,
-  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding), `010_community_files.sql` (community Forma links), `011_takeoff.sql` (takeoff file role, `v_forma` folder).
+  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding), `010_community_files.sql` (community Forma links), `011_takeoff.sql` (takeoff file role, `v_forma` folder), `012_plan_intake.sql` (`plan_add()`, `v_library` assets).
   Then a customer seed. Supabase project `plat` (ref
-  `nunifwhnaadjiqrrjbxr`) has 001, 003-011 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
+  `nunifwhnaadjiqrrjbxr`) has 001, 003-012 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
   costs, health, activity). `examples.sql` has
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
   `snapshot.sh` exports `v_library`, `v_communities` and `v_activity` to the web app's bundled snapshots.
@@ -215,11 +236,11 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `costs.sql` (cost items, `unit_costs.json` simulated Houston prices with division factors, quantities),
   `health.sql` (audit run: checks, similarity, findings) and `activity.sql` (Home feed history).
   Rebuild order: `build_catalog.py`, `make_seed.py`, `build_community.py`, `build_directory.py`,
-  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `010`, `011`, `seed.sql`,
+  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `010`, `011`, `012`, `seed.sql`,
   `communities/grand-magnolia.sql`, `communities/directory.sql`, `costs.sql`, `health.sql`, `activity.sql`, then
   `db/snapshot.sh`. All of them are idempotent and can be re-run.
 - `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.
-- `web/` Next.js app: Home (`/`), Plan Library (`/plans`, `/plans/<code>`, `/plans/review`, `/plans/renderings`), Communities
+- `web/` Next.js app: Home (`/`), Plan Library (`/plans`, `/plans/new`, `/plans/<code>`, `/plans/review`, `/plans/renderings`), Communities
   (`/communities`, `/communities/<slug>`, `/communities/new`), Forma setup (`/admin`). Shared UI bits in `src/app/ui.tsx`, data access
   and search in `src/lib/library.ts`.
 

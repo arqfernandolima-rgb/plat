@@ -116,7 +116,7 @@ def check(meta, dxf_path, files, approved_renderings=()):
              "Baths": meta.get("baths_full"), "Garage": (meta.get("garage") or {}).get("bays"),
              "Heated SF": meta.get("heated_sf"), "Min Lot Width": meta.get("min_lot_width_ft")}
     empty = [k for k, v in attrs.items() if v in (None, "")]
-    add("META-ATTRS", "metadata", "ACC attributes complete", 10, 1 - len(empty) / len(attrs), "Empty: " + ", ".join(empty))
+    add("META-ATTRS", "metadata", "Forma attributes complete", 10, 1 - len(empty) / len(attrs), "Empty: " + ", ".join(empty))
     ref = meta.get("public_reference") or {}
     add("META-SOURCE", "metadata", "Source or public reference", 5, 1 if (ref.get("source") or ref.get("url")) else 0,
         "No source recorded")

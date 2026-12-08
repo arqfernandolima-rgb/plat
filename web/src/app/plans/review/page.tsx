@@ -52,7 +52,7 @@ async function Queue() {
 }
 
 function Item({ t, issues, byCode }: { t: Template; issues: ReturnType<typeof openIssues>; byCode: Map<string, Template> }) {
-  const assets = assetsFor(t.plan_code);
+  const assets = assetsFor(t);
   const pic = t.facades.map((f) => assets.elevations[f.label]).find(Boolean);
   const others = issues.filter((f) => f.rule === "DUP-CANDIDATE" && f.details.other_code && byCode.has(f.details.other_code))
     .map((f) => ({ code: f.details.other_code!, name: f.details.other_name ?? f.details.other_code!,

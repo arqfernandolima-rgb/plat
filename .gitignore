@@ -20,3 +20,6 @@ customers/*/library/**/*
 customers/*/communities/*/**/*
 !customers/*/communities/*/**/
 !customers/*/communities/*/**/*.meta.json
+
+# sample drawings for Add a plan (make_samples.py copies the DXF and PDF to web/public/samples/)
+customers/*/samples/

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import refs from "@/data/rendering_refs.json";
-import { assetsFor, day, getLibrary, getRenderings, type Rendering } from "@/lib/library";
+import { assetsFor, day, getLibrary, getRenderings, type Rendering, type Template } from "@/lib/library";
 import { link } from "../../ui";
 import { Generator, type Job } from "./generator";
 import { ApprovePassed } from "./approve-passed";
@@ -42,10 +42,10 @@ async function GeneratorPanel() {
   const covered = new Set(existing.filter((r) => r.variant === "drawing" && (r.status === "generated" || r.status === "approved"))
     .map((r) => `${r.plan_code}/${r.facade}`));
   const missing: Job[] = templates.flatMap((t) => t.facades
-    .filter((f) => assetsFor(t.plan_code).elevations[f.label] && !covered.has(`${t.plan_code}/${f.label}`))
+    .filter((f) => assetsFor(t).elevations[f.label] && !covered.has(`${t.plan_code}/${f.label}`))
     .map((f) => ({ plan: t.plan_code, name: t.plan_name, facade: f.label, variant: "drawing" as const })));
   const plans = templates
-    .map((t) => ({ code: t.plan_code, name: t.plan_name, facades: t.facades.map((f) => f.label).filter((l) => assetsFor(t.plan_code).elevations[l]) }))
+    .map((t) => ({ code: t.plan_code, name: t.plan_name, facades: t.facades.map((f) => f.label).filter((l) => assetsFor(t).elevations[l]) }))
     .filter((p) => p.facades.length)
     .sort((a, b) => a.name.localeCompare(b.name));
   const names = new Map(plans.map((p) => [p.code, p.name]));
@@ -60,7 +60,8 @@ const STATUS = { queued: "Queued", generated: "Waiting for approval", approved: 
 
 async function List() {
   await connection(); // always fresh: a new rendering shows up on the next refresh
-  const items = await getRenderings();
+  const [items, { templates }] = await Promise.all([getRenderings(), getLibrary()]);
+  const byCode = new Map(templates.map((t) => [t.plan_code, t]));
   if (!items.length) return <p className="mt-10 border-t border-ink pt-6 text-lg">No renderings yet. Generate the pilot set above.</p>;
   const waiting = items.filter((r) => r.status === "generated").length;
   const approvedKeys = new Set(items.filter((r) => r.status === "approved").map((r) => `${r.plan_code}/${r.facade}`));
@@ -75,7 +76,7 @@ async function List() {
         </span>
         <ApprovePassed count={passKeys.size} />
       </h2>
-      <ul>{items.map((r) => <Item key={r.id} r={r} />)}</ul>
+      <ul>{items.map((r) => <Item key={r.id} r={r} plan={byCode.get(r.plan_code)} />)}</ul>
     </section>
   );
 }
@@ -98,8 +99,8 @@ function Check({ r }: { r: Rendering }) {
   );
 }
 
-function Item({ r }: { r: Rendering }) {
-  const drawing = assetsFor(r.plan_code).elevations[r.facade];
+function Item({ r, plan }: { r: Rendering; plan?: Template }) {
+  const drawing = assetsFor(plan ?? r.plan_code).elevations[r.facade];
   return (
     <li className="grid gap-x-8 gap-y-4 border-b border-poche py-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0">

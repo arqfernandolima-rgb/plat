@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // "Add a plan" posts the DXF, its sheet set and the preview images in one request (Vercel caps bodies at 4.5 MB).
+    serverActions: { bodySizeLimit: "4mb" },
+  },
   images: {
     // AI renderings live in the database project's public renderings bucket.
     remotePatterns: process.env.SUPABASE_URL ? [new URL(`${process.env.SUPABASE_URL}/storage/v1/object/public/renderings/**`)] : [],

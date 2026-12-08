@@ -43,7 +43,7 @@ async function Setup({ searchParams }: { searchParams: PageProps<"/communities/n
   ]);
 
   const plans: PlanChoice[] = templates.filter((t) => !t.legacy && t.status !== "retired").map((t) => {
-    const elevation = t.facades.map((f) => assetsFor(t.plan_code).elevations[f.label]).find(Boolean);
+    const elevation = t.facades.map((f) => assetsFor(t).elevations[f.label]).find(Boolean);
     return {
       code: t.plan_code, name: t.plan_name, division: t.division.code, collection: t.collection,
       beds: beds(t), baths: baths(t), sf: t.heated_sf, stories: Number(t.stories), lot: t.min_lot_width_ft,

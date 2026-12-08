@@ -71,6 +71,8 @@ export type Template = {
   public_reference: { url?: string; community?: string; source?: string } | null;
   search_text: string | null;
   legacy?: boolean;
+  assets?: Assets | null;           // plans added through Plat: preview images and uploaded files (db/012)
+  intake?: { by: string; file: string; at: string; sheets?: string | null } | null;
   revision_of?: string | null;
   rooms: Room[];
   facades: Facade[];
@@ -231,9 +233,13 @@ export const inForma = (c: Community) => Boolean(c.acc_project_id && !inProgress
 export const formaUrl = (c: Community) =>
   c.forma_url ?? (c.acc_project_id ? `https://acc.autodesk.com/docs/files/projects/${c.acc_project_id.replace(/^b\./, "")}` : null);
 
-export function assetsFor(code: string): Assets {
-  return (assetManifest as Record<string, Assets>)[code] ?? { elevations: {}, files: [] };
+/** A plan's images and files: the bundled ones of the seeded library, else those stored when the plan was added. */
+export function assetsFor(p: string | Pick<Template, "plan_code" | "assets">): Assets {
+  const code = typeof p === "string" ? p : p.plan_code;
+  return (assetManifest as Record<string, Assets>)[code] ?? (typeof p === "string" ? null : p.assets) ?? { elevations: {}, files: [] };
 }
+/** Bundled images are site paths, stored ones full URLs. */
+export const absolute = (src: string, origin: string) => (/^https?:/.test(src) ? src : `${origin}${src}`);
 
 // ---------------------------------------------------------------- review
 /** Findings that ask for a decision: duplicates and completeness gaps, not yet answered by a later decision. */

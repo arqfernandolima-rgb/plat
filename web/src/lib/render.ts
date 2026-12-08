@@ -4,7 +4,7 @@
 // bucket with a row in `renderings` waiting for a person to approve it.
 import { headers } from "next/headers";
 import refs from "@/data/rendering_refs.json";
-import { assetsFor, getLibrary, type Template } from "@/lib/library";
+import { absolute, assetsFor, getLibrary, type Template } from "@/lib/library";
 
 export const IMAGE_MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image";
 const CHECK_MODEL = process.env.GEMINI_CHECK_MODEL || IMAGE_MODEL;
@@ -68,8 +68,8 @@ export function referenceFor(t: Template): (Ref & { own: boolean }) | null {
 }
 
 /** The ground floor from left to right as drawn (swing L), e.g. "double garage door (16 ft), entry door, window". */
-export function frontOrder(code: string): { order: string; split: boolean } | null {
-  const front = assetsFor(code).front;
+export function frontOrder(p: string | Pick<Template, "plan_code" | "assets">): { order: string; split: boolean } | null {
+  const front = assetsFor(p).front;
   if (!front?.length) return null;
   const word = (o: { kind: string; ft: number }) =>
     o.kind === "garage door" ? `${o.ft >= 14 ? "double" : "single"} garage door (${o.ft} ft)` : o.kind;
@@ -84,7 +84,7 @@ export function buildPrompt(t: Template, label: string, variant: Variant, scene:
   const storyWords = Number(t.stories) === 1 ? "one story" : `${Number(t.stories)} stories`;
   const garage = t.garage_bays ? `a ${t.garage_bays}-car ${t.garage_load ?? "front"}-load garage (count its doors in the drawing: a 3-car garage is often one double and one single door)` : "no garage";
   const look = `${f?.style ?? ""} ${f?.description ?? ""}`.toLowerCase();
-  const front = frontOrder(t.plan_code);
+  const front = frontOrder(t);
   const gablesToo = /front gable|gables over/.test(look);
   const roofWords = /dutch/.test(look) && gablesToo
     ? "ROOF: a hip roof with a Dutch-gable peak at the top, plus front-facing gables exactly where the drawing shows them; no others."
@@ -233,7 +233,7 @@ export async function fetchImage(url: string): Promise<Inline | null> {
 
 /** What the drawing check is told besides the images: the ground-floor order and the facade's own description. */
 function checkContext(t: Template, label: string): string {
-  const front = frontOrder(t.plan_code);
+  const front = frontOrder(t);
   const f = t.facades.find((x) => x.label === label);
   return [
     front ? `In the source, the ground floor reads from left to right: ${front.order}.` : "",
@@ -282,11 +282,11 @@ export async function renderFacade(code: string, label: string, variant: Variant
   const { templates } = await getLibrary();
   const t = templates.find((x) => x.plan_code === code);
   if (!t) return { ok: false, message: `No plan ${code}.` };
-  const pic = assetsFor(code).elevations[label];
+  const pic = assetsFor(t).elevations[label];
   if (!pic || !t.facades.some((f) => f.label === label)) return { ok: false, message: `${t.plan_name} has no drawing for facade ${label}.` };
 
   const origin = await siteOrigin();
-  const drawing = await fetchImage(`${origin}${pic.src}`);
+  const drawing = await fetchImage(absolute(pic.src, origin));
   if (!drawing) return { ok: false, message: `Could not load the elevation drawing for ${t.plan_name} ${label}.` };
   const ref = referenceFor(t);
   const reference = ref ? await fetchImage(ref.url) : null;
@@ -360,13 +360,13 @@ export async function recheckRendering(id: string): Promise<RenderResult> {
   if (!r?.image_url) return { ok: false, message: "No such rendering." };
   const { templates } = await getLibrary();
   const t = templates.find((x) => x.plan_code === r.plan_code);
-  const pic = assetsFor(r.plan_code).elevations[r.facade];
+  const pic = t ? assetsFor(t).elevations[r.facade] : undefined;
   if (!t || !pic) return { ok: false, message: "The drawing for this facade is missing." };
   const origin = await siteOrigin();
   const ref = referenceFor(t);
   const [image, source] = await Promise.all([
     fetchImage(r.image_url),
-    r.variant === "photo" && ref ? fetchImage(ref.url) : fetchImage(`${origin}${pic.src}`),
+    r.variant === "photo" && ref ? fetchImage(ref.url) : fetchImage(absolute(pic.src, origin)),
   ]);
   if (!image || !source) return { ok: false, message: "Could not load the images to compare." };
   const materials = t.facades.find((f) => f.label === r.facade)?.materials.map((m) => m.description.toLowerCase()).join("; ") ?? "";

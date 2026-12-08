@@ -37,7 +37,7 @@ const AREA: Record<string, string> = {
 export default async function TemplatePage({ params }: PageProps<"/plans/[code]">) {
   const t = await getTemplate((await params).code);
   if (!t) notFound();
-  const assets = assetsFor(t.plan_code);
+  const assets = assetsFor(t);
   const renderings = (await getApprovedRenderings())[t.plan_code] ?? {};
   const forma = (await getForma())[t.plan_code];
   const footprint = t.footprint_ft.w && t.footprint_ft.d ? `${feetIn(Number(t.footprint_ft.w))} x ${feetIn(Number(t.footprint_ft.d))}` : "–";

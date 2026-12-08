@@ -35,7 +35,7 @@
   },
   "foundation": "slab",
   "plate_height_ft": 9,
-  "roof_pitch": "5:12 main, 3:12 Modern",
+  "roof_pitch": "5:12 main, 3:12 Modern, 8:12 front gables",
   "overhang_in": 12,
   "swing_drawn": "L",
   "swings_available": [
@@ -288,7 +288,7 @@
     {
       "label": "D",
       "style": "Coastal",
-      "description": "Textured stucco, hipped concrete tile roof, exposed rafter tails and brackets, covered porch",
+      "description": "Textured stucco, hipped concrete tile roof with a small entry gable, exposed rafter tails and brackets, covered porch",
       "materials": [
         "DOR-01",
         "GAR-01",
@@ -420,7 +420,7 @@
     },
     "facades": {
       "D": {
-        "CLAD-STUCCO": 1748.5,
+        "CLAD-STUCCO": 1750.7,
         "ROOF-TILE": 3992.1
       },
       "E": {

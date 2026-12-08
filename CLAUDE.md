@@ -152,7 +152,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - `generator/plat_gen/` the generator (see Architecture); `generator/archetypes/` archetype spec notes (A1).
 - `customers/lennar/` Lennar demo dataset: `catalog.json` (22 public plan names and specs + facade packages per
   division; a plan's `facade_overrides` changes a division facade for that plan only, e.g. Atlanta E, Blackburn E,
-  Brenham II Q, Denali D, E and AI, Jefferson E, Liberation E, Newlin Q and Oxford Q redrawn to match their approved
+  Brenham II Q, Denali D, E and AI, Harmony D, Jefferson E, Liberation E, Newlin Q and Oxford Q redrawn to match their approved
   renderings), `build_catalog.py` (generates every plan into `library/<code>_<Name>/`, renders sheets PDF and web
   images, updates `web/public/library/` and `assets.json`; only the `*.meta.json` sidecars are committed),
   `seed.sql`, `materials.json`, `fixtures/beckman/` (hand-built reference package), `prototype/` (scripts that

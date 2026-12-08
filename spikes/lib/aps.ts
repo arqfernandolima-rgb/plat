@@ -1,6 +1,7 @@
 // Shared helpers for the Phase 0 spikes: .env loading, 3-legged OAuth with a local callback, a small fetch
 // wrapper that logs every call (never the token), and result files in spikes/out/.
-import { exec } from "node:child_process";
+import { execFile } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join, resolve } from "node:path";
@@ -82,25 +83,35 @@ async function tokenRequest(body: Record<string, string>): Promise<Token> {
 }
 
 function openBrowser(url: string) {
-  const cmd = process.platform === "win32" ? `start "" "${url}"` : process.platform === "darwin" ? `open "${url}"` : `xdg-open "${url}"`;
-  exec(cmd, () => undefined);
+  // No shell: cmd.exe would mangle the & and % in the URL.
+  if (process.platform === "win32") execFile("rundll32", ["url.dll,FileProtocolHandler", url], () => undefined);
+  else execFile(process.platform === "darwin" ? "open" : "xdg-open", [url], () => undefined);
 }
+
+/** Query string with %20 for spaces (not "+"), which the Autodesk sign-in expects. */
+const query = (o: Record<string, string>) =>
+  Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
 
 async function login(): Promise<Token> {
   const redirect = need("APS_CALLBACK_URL");
   const { port, pathname } = new URL(redirect);
-  const url = `${BASE}/authentication/v2/authorize?` + new URLSearchParams({
-    response_type: "code", client_id: need("APS_CLIENT_ID"), redirect_uri: redirect, scope: SCOPES,
+  const state = randomBytes(16).toString("hex"); // required by /authorize; checked on the way back
+  const url = `${BASE}/authentication/v2/authorize?` + query({
+    response_type: "code", client_id: need("APS_CLIENT_ID"), redirect_uri: redirect, scope: SCOPES, state,
   });
   const code = await new Promise<string>((ok, fail) => {
     const server = createServer((req, res) => {
       const u = new URL(req.url ?? "/", redirect);
       if (u.pathname !== pathname) return void res.writeHead(404).end();
       const c = u.searchParams.get("code");
-      res.writeHead(200, { "Content-Type": "text/html" }).end(
-        c ? "<p>Signed in. You can close this tab and go back to the terminal.</p>" : "<p>No code in the callback.</p>");
+      const err = u.searchParams.get("error");
+      const problem = err ? `${err}: ${u.searchParams.get("error_description") ?? ""}`
+        : u.searchParams.get("state") !== state ? "state mismatch (an old sign-in tab?)" : !c ? "no code returned" : "";
+      res.writeHead(200, { "Content-Type": "text/html" }).end(problem
+        ? `<p>Sign-in failed: ${problem.replace(/</g, "&lt;")}</p><p>Check the terminal.</p>`
+        : "<p>Signed in. You can close this tab and go back to the terminal.</p>");
       server.close();
-      c ? ok(c) : fail(new Error(`Callback without code: ${u.search}`));
+      problem ? fail(new Error(`Sign-in failed: ${problem}`)) : ok(c!);
     }).listen(Number(port || 80));
     console.log(`Opening the Autodesk sign-in page. If it doesn't open, paste this into your browser:\n${url}\n`);
     openBrowser(url);

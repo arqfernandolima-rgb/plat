@@ -151,7 +151,6 @@ function StateLink({ state, label, on }: { state: string; label: string; on: boo
 /** A community in Forma: its picture beside a title block of what's there now (homesites, models, project). */
 function FormaCard({ c, picture }: { c: Community; picture: (m: CommunityModel) => { src: string; rendering: boolean } | null }) {
   const url = formaUrl(c);
-  const building = c.lots.filter((l) => l.status === "started").length;
   return (
     <li className="grid border border-ink lg:grid-cols-[7fr_5fr]">
       <Link href={`/communities/${c.slug}`} className="group relative block aspect-video overflow-hidden bg-trace lg:aspect-auto lg:min-h-[22rem]"
@@ -173,7 +172,6 @@ function FormaCard({ c, picture }: { c: Community; picture: (m: CommunityModel) 
           </h3>
           <p className="mt-2">{[c.address_line, c.city && `${c.city}, ${c.state ?? ""}`, c.postal_code].filter(Boolean).join(", ")}</p>
           <div className="mt-5"><LotMeter c={c} /></div>
-          {building > 0 && <p className="mt-1 text-sm text-graphite">{building} under construction</p>}
         </div>
         <div className="border-t border-ink p-5">
           <p className="text-sm text-graphite">{c.models.length} {c.models.length === 1 ? "model" : "models"}</p>

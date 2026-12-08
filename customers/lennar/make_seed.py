@@ -148,7 +148,9 @@ for f, n, t, ap, vals, stable in ATTRS:
         d["arrayValues"] = vals
     defs.append(d)
 os.makedirs(ROOT / "acc", exist_ok=True)
-json.dump({"note": "One POST per definition to /bim360/docs/v1/projects/{projectId}/folders/{folderId}/custom-attribute-definitions. "
+payload = {"note": "One POST per definition to /bim360/docs/v1/projects/{projectId}/folders/{folderId}/custom-attribute-definitions. "
                    "Definitions can't be edited via API, so dropdowns only carry stable vocabularies.",
-           "definitions": defs}, open(ROOT / "acc/attribute_definitions.json", "w"), indent=2)
+           "definitions": defs}
+for target in ("acc/attribute_definitions.json", "web/src/data/acc_attribute_definitions.json"):  # web copy: the app's ACC checks
+    json.dump(payload, open(ROOT / target, "w"), indent=2)
 print(len(L), "seed lines;", len(AM), "attribute map lines;", len(defs), "attribute definitions")

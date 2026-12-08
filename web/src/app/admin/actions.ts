@@ -1,0 +1,38 @@
+"use server";
+
+import { headers } from "next/headers";
+import { type CheckResult, folders, s1, s2, s3 } from "@/lib/aps/checks";
+import { accessToken } from "@/lib/aps/session";
+
+async function withToken(fn: (token: string) => Promise<CheckResult>): Promise<CheckResult> {
+  try {
+    return await fn(await accessToken());
+  } catch (e) {
+    return { ok: false, summary: {}, calls: [], error: (e as Error).message };
+  }
+}
+
+const bad = (error: string): CheckResult => ({ ok: false, summary: {}, calls: [], error });
+const isProject = (p: string) => /^b\.[0-9a-f-]{36}$/i.test(p);
+const isFolder = (f: string) => f.startsWith("urn:adsk.wipprod:fs.folder:");
+
+export async function runS1(match: string) {
+  return withToken((t) => s1(t, match.trim().slice(0, 100)));
+}
+
+export async function listFolders(hub: string, project: string) {
+  if (!isProject(project)) return bad("That doesn't look like a project ID (b.<guid>).");
+  return withToken((t) => folders(t, hub, project));
+}
+
+export async function runS2(project: string, folder: string) {
+  if (!isProject(project) || !isFolder(folder)) return bad("Pick a project and a test folder first.");
+  return withToken((t) => s2(t, project, folder));
+}
+
+export async function runS3(project: string, folder: string) {
+  if (!isProject(project) || !isFolder(folder)) return bad("Pick a project and a test folder first.");
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  return withToken((t) => s3(t, project, folder, origin));
+}

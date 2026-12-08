@@ -1,0 +1,175 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import type { CheckResult } from "@/lib/aps/checks";
+import { listFolders, runS1, runS2, runS3 } from "./actions";
+
+type Project = { hub: string; hubName: string; id: string; name: string };
+type Folder = { id: string; name: string };
+const STORE = "plat-acc-checks";
+
+function load(): { project?: Project; folder?: string } {
+  try { return JSON.parse(localStorage.getItem(STORE) ?? "{}"); } catch { return {}; }
+}
+function save(v: { project?: Project; folder?: string }) {
+  try { localStorage.setItem(STORE, JSON.stringify(v)); } catch { /* storage blocked: selections just won't persist */ }
+}
+
+const button = "h-11 shrink-0 bg-ink px-5 font-medium text-paper hover:bg-graphite disabled:bg-poche disabled:text-graphite";
+const small = "h-9 shrink-0 border border-ink px-3 text-sm hover:bg-trace";
+const field = "h-11 border border-ink bg-paper px-3";
+
+export function Checks() {
+  const [pending, start] = useTransition();
+  const [running, setRunning] = useState("");
+  const [match, setMatch] = useState("");
+  const [r1, setR1] = useState<CheckResult>();
+  const [project, setProject] = useState<Project>();
+  const [rf, setRf] = useState<CheckResult>();
+  const [folder, setFolder] = useState("");
+  const [r2, setR2] = useState<CheckResult>();
+  const [r3, setR3] = useState<CheckResult>();
+
+  useEffect(() => {
+    // Restore the last selection after mount (browser storage doesn't exist during server rendering).
+    const v = load();
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (v.project) setProject(v.project);
+    if (v.folder) setFolder(v.folder);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+  useEffect(() => save({ project, folder }), [project, folder]);
+
+  const go = (name: string, fn: () => Promise<void>) => {
+    setRunning(name);
+    start(async () => { await fn(); setRunning(""); });
+  };
+  const projects = (r1?.summary.projects as Project[] | undefined) ?? [];
+  const folderList = (rf?.summary.folders as Folder[] | undefined) ?? [];
+  const ready = Boolean(project && folder.startsWith("urn:"));
+
+  return (
+    <div className="mt-10 flex flex-col gap-14">
+      <Step n={1} title="Find the template project" check="S1">
+        <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); go("s1", async () => setR1(await runS1(match))); }}>
+          <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm text-graphite">
+            Project name contains (optional)
+            <input value={match} onChange={(e) => setMatch(e.target.value)} className={`${field} text-ink`} placeholder="Plat" />
+          </label>
+          <button className={button} disabled={pending}>{running === "s1" ? "Listing projects" : "List projects"}</button>
+        </form>
+        {r1 && <Outcome r={r1} />}
+        {projects.length > 0 && (
+          <ul className="mt-4 max-h-96 overflow-y-auto border-t border-ink">
+            {projects.map((p) => (
+              <li key={p.id} className="flex items-center justify-between gap-4 border-b border-poche/60 py-2">
+                <span>{p.name} <span className="text-sm text-graphite">{p.hubName}</span></span>
+                <button type="button" className={small} onClick={() => { setProject(p); setFolder(""); setRf(undefined); }}>
+                  {project?.id === p.id ? "Selected" : "Use this project"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Step>
+
+      <Step n={2} title="Pick a throwaway test folder" check="">
+        {project ? (
+          <>
+            <p>Template project: <span className="font-semibold">{project.name}</span></p>
+            <p className="text-sm text-graphite">
+              Create an empty folder under Project Files in ACC first (for example _plat-spike), then list the folders.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button type="button" className={button} disabled={pending}
+                onClick={() => go("folders", async () => setRf(await listFolders(project.hub, project.id)))}>
+                {running === "folders" ? "Listing folders" : "List folders"}
+              </button>
+            </div>
+            {rf && <Outcome r={rf} />}
+            {folderList.length > 0 && (
+              <ul className="mt-4 border-t border-ink">
+                {folderList.map((f) => (
+                  <li key={f.id} className="flex items-center justify-between gap-4 border-b border-poche/60 py-2">
+                    <span>{f.name}</span>
+                    <button type="button" className={small} onClick={() => setFolder(f.id)}>
+                      {folder === f.id ? "Selected" : "Use this folder"}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <label className="mt-4 flex flex-col gap-1 text-sm text-graphite">
+              Or paste a folder URN (from the folderUrn part of the ACC address bar)
+              <input value={folder} onChange={(e) => setFolder(e.target.value.trim())} className={`${field} text-ink`}
+                placeholder="urn:adsk.wipprod:fs.folder:co.…" />
+            </label>
+          </>
+        ) : <p className="text-graphite">Pick a project in step 1.</p>}
+      </Step>
+
+      <Step n={3} title="Create the 18 custom attributes" check="S2">
+        <p className="text-graphite">Creates the attribute definitions on the test folder, then tries a duplicate name and a dropdown edit.</p>
+        <button type="button" className={`${button} mt-3`} disabled={pending || !ready}
+          onClick={() => go("s2", async () => setR2(await runS2(project!.id, folder)))}>
+          {running === "s2" ? "Creating attributes" : "Create attributes"}
+        </button>
+        {r2 && <Outcome r={r2} />}
+      </Step>
+
+      <Step n={4} title="Upload the Beckman DXF and tag it" check="S3">
+        <p className="text-graphite">
+          Uploads the drawing, writes its attributes right away, reads them back, then uploads a second version.
+          For the required-attribute test, mark an attribute required on another folder in ACC, select that folder in
+          step 2 and run this again.
+        </p>
+        <button type="button" className={`${button} mt-3`} disabled={pending || !ready}
+          onClick={() => go("s3", async () => setR3(await runS3(project!.id, folder)))}>
+          {running === "s3" ? "Uploading and tagging" : "Upload and tag"}
+        </button>
+        {r3 && <Outcome r={r3} />}
+      </Step>
+    </div>
+  );
+}
+
+function Step({ n, title, check, children }: { n: number; title: string; check: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={`step-${n}`}>
+      <h2 id={`step-${n}`} className="condensed flex items-baseline gap-3 border-b border-ink pb-2 text-2xl font-semibold">
+        <span>{n}. {title}</span>
+        {check && <span className="text-base font-normal text-graphite">{check}</span>}
+      </h2>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+function Outcome({ r }: { r: CheckResult }) {
+  const rest = Object.fromEntries(Object.entries(r.summary).filter(([k]) => !["projects", "folders", "ids"].includes(k)));
+  return (
+    <div className="mt-4" aria-live="polite">
+      <p className={r.ok ? "" : "font-semibold"}>{r.ok ? "Done." : `Didn't finish: ${r.error}`}</p>
+      {Object.keys(rest).length > 0 && (
+        <pre className="mt-2 max-h-96 overflow-auto bg-trace p-3 text-sm">{JSON.stringify(rest, null, 2)}</pre>
+      )}
+      {r.calls.length > 0 && (
+        <details className="mt-2 text-sm">
+          <summary className="cursor-pointer text-graphite">{r.calls.length} API calls</summary>
+          <table className="mt-2 w-full">
+            <tbody>
+              {r.calls.map((c, i) => (
+                <tr key={i} className="border-b border-poche/60 align-top">
+                  <td className="py-1 pr-2">{c.status}</td>
+                  <td className="py-1 pr-2">{c.method}</td>
+                  <td className="break-all py-1 pr-2">{c.path}</td>
+                  <td className="py-1 text-right text-graphite">{c.ms} ms</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
+    </div>
+  );
+}

@@ -30,7 +30,10 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   the bundled snapshot `web/src/data/library.json`. Drawings are static files in `web/public/library/<code>/`
   until ACC is wired in (`customers/lennar/prototype/web_assets.py` publishes them).
   The backend holds APS 3-legged tokens. The browser and the plugin never see APS tokens; the plugin only
-  receives presigned S3 URLs.
+  receives presigned S3 URLs. Sign-in: `/api/auth/login` -> Autodesk -> `/api/auth/callback`
+  (`APS_CALLBACK_URL`, must be registered on the APS app); tokens sit in an AES-GCM encrypted HTTP-only cookie
+  keyed from `APS_CLIENT_SECRET` (POC; background jobs will need server-side storage). `/admin` runs the
+  Phase 0 checks S1-S3 with the signed-in user's token and logs each run as `[plat-check]` in Vercel's logs.
 - **AutoCAD plugin:** AutoCAD 2025/2026, .NET 8 (`plugin/`, not started). WebView2 palette hosts the web app.
   UI-free core library shared with Automation API for AutoCAD (engine 25_x, also .NET 8).
 - **Generator:** Python + ezdxf (`generator/`, not started). Archetype spec -> DXF template package + metadata

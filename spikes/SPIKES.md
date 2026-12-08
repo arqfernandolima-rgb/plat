@@ -9,6 +9,10 @@ Base URL: `https://developer.api.autodesk.com`. Use a throwaway test folder in t
 test community project; never touch real content.
 
 ## Running S1-S3
+Easiest: sign in at https://plat-wheat.vercel.app/admin and run them from the page (same checks,
+`web/src/lib/aps/checks.ts`; each run is logged as `[plat-check]` in Vercel's runtime logs). The scripts below
+do the same from a laptop.
+
 Run from a machine that can reach APS (the cloud sandbox can't), Node 20.6+:
 1. In the APS app, add `http://localhost:8080/callback` as a callback URL; make sure the app is added to the ACC
    account as a custom integration. Copy `.env.example` to `.env` at the repo root and fill in the APS client id/secret.

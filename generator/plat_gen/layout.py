@@ -40,6 +40,7 @@ class Door:
     w: float = 2.67
     at: object = "start"       # start | end | mid | offset from the segment start (ft)
     level: int = 1
+    mirrored: bool = False     # set by mirror(): along x, start/end and offsets count from the other end
 
 
 @dataclass
@@ -456,6 +457,21 @@ def build(p, D):
         rooms[lv] = out
         depth[lv] = d
     return Layout(p["archetype"], W, rooms, doors, depth, patio, p["archetype"] == "A8", gdoors, notes)
+
+
+def mirror(lay):
+    """Swing R: the same plan mirrored left-right (garage on the right). Text is redrawn, not mirrored."""
+    W = lay.W
+    flip = {"left": "right", "right": "left"}
+
+    def fx(r):
+        x0, y0, x1, y1 = r
+        return (round(W - x1, 4), y0, round(W - x0, 4), y1)
+    levels = {n: [replace(r, rect=fx(r.rect), fxo=flip.get(r.fxo, r.fxo)) for r in rooms] for n, rooms in lay.levels.items()}
+    doors = [replace(d, other=flip.get(d.other, d.other) if isinstance(d.other, str) else d.other, mirrored=not d.mirrored)
+             for d in lay.doors]
+    return replace(lay, levels=levels, doors=doors, patio=fx(lay.patio) if lay.patio else None,
+                   garage_doors=[(W - b, W - a) for a, b in lay.garage_doors], notes={**lay.notes, "swing": "R"})
 
 
 def heated(layout):

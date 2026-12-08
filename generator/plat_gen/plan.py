@@ -147,12 +147,17 @@ def resolve_doors(lv):
             at = "mid"
         else:
             at = d.at
+        from_end = d.mirrored and ori == "h"  # mirrored plan: along x, count from the other end
+        if from_end and at in ("start", "end"):
+            at = "end" if at == "start" else "start"
         if at == "mid":
             a = (lo + hi) / 2 - w / 2
         elif at == "start":
             a = lo + m
         elif at == "end":
             a = hi - m - w
+        elif from_end:
+            a = max(lo + m, min(hi - m - w, hi - float(at) - w))
         else:
             a = max(lo + m, min(hi - m - w, lo + float(at)))
         b = a + w
@@ -652,11 +657,11 @@ def draw_level(msp, lay, n, ox=0.0, oy=0.0, title=None):
         msp.add_lwpolyline(rect_pts(shift(lay.patio, ox, oy)), close=True,
                            dxfattribs={"layer": "A-WALL", "linetype": "DASHED", "ltscale": 0.4, "lineweight": 13})
         px0, py0, px1, py1 = lay.patio
-        ext = (px1, py0, px1 + 6, py1)
+        ext = (px0 - 6, py0, px0, py1) if lay.notes.get("swing") == "R" else (px1, py0, px1 + 6, py1)
         msp.add_lwpolyline(rect_pts(shift(ext, ox, oy)), close=True,
                            dxfattribs={"layer": "OPT-PATIO-EXT", "linetype": "DASHED", "ltscale": 0.4})
-        text(msp, "OPT: EXTENDED PATIO +6'", P(ox + px1 + 3, oy + (py0 + py1) / 2), H_NOTE, TA.MIDDLE_CENTER,
-             layer="OPT-PATIO-EXT")
+        text(msp, "OPT: EXTENDED PATIO +6'", P(ox + (ext[0] + ext[2]) / 2, oy + (py0 + py1) / 2), H_NOTE,
+             TA.MIDDLE_CENTER, layer="OPT-PATIO-EXT")
     if n == 2:  # first floor roof below, where it extends past the second floor
         l1 = unary_union([box(*r.rect) for r in lay.levels[1] if r.type != "outdoor"])
         below = l1.difference(lv.env.buffer(0.01))

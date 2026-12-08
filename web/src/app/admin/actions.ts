@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { type CheckResult, folders, s1, s2, s3 } from "@/lib/aps/checks";
+import { populateCommunity } from "@/lib/aps/populate";
 import { provisionCommunity } from "@/lib/aps/provision";
 import { accessToken } from "@/lib/aps/session";
 
@@ -31,14 +32,24 @@ export async function runS2(project: string, folder: string) {
   return withToken((t) => s2(t, project, folder));
 }
 
+async function siteOrigin() {
+  const h = await headers();
+  return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+}
+
 export async function runS3(project: string, folder: string) {
   if (!isProject(project) || !isFolder(folder)) return bad("Pick a project and a test folder first.");
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  const origin = await siteOrigin();
   return withToken((t) => s3(t, project, folder, origin));
 }
 
 export async function provisionFolders(hub: string, project: string, dryRun: boolean) {
   if (!isProject(project) || !hub.startsWith("b.")) return bad("Pick a project in step 1 first.");
   return withToken((t) => provisionCommunity(t, hub, project, dryRun));
+}
+
+export async function fillSample(hub: string, project: string, dryRun: boolean) {
+  if (!isProject(project) || !hub.startsWith("b.")) return bad("Pick a project in step 1 first.");
+  const origin = await siteOrigin();
+  return withToken((t) => populateCommunity(t, hub, project, origin, dryRun));
 }

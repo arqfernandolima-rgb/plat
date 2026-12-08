@@ -1,0 +1,361 @@
+{
+  "plan_code": "1474",
+  "plan_name": "Newlin",
+  "division": "HOU",
+  "collection": "Watermill",
+  "archetype": "A1",
+  "variant": "A1-45-3BR",
+  "revision": 2,
+  "product_type": "Single-family detached",
+  "stories": 1,
+  "beds": 3,
+  "baths_full": 2,
+  "baths_half": 0,
+  "garage": {
+    "bays": 2,
+    "load": "front",
+    "suite_bays": 0
+  },
+  "owner_suite": "main floor, rear corner",
+  "next_gen": false,
+  "flex_room": false,
+  "footprint_ft": {
+    "width": 36,
+    "depth": 53.92
+  },
+  "min_lot_width_ft": 45,
+  "lot_assumed": {
+    "width": 45,
+    "depth": 110
+  },
+  "setbacks_assumed_ft": {
+    "front": 20,
+    "side": 4,
+    "rear": 10
+  },
+  "foundation": "slab",
+  "plate_height_ft": 9,
+  "roof_pitch": "5:12 main, 8:12 front gables",
+  "overhang_in": 12,
+  "swing_drawn": "L",
+  "swings_available": [
+    "L",
+    "R"
+  ],
+  "public_reference": {
+    "name": "Newlin",
+    "community": "Grand Magnolia",
+    "beds": 3,
+    "baths": 2.0,
+    "garage": 2,
+    "sf": "1,474-1,538 (varies by community)",
+    "source": "Lennar"
+  },
+  "beds_max": null,
+  "status": "released",
+  "generated": true,
+  "generated_fields": [
+    "code"
+  ],
+  "geometry_source": "archetype A1 rules (generated, not traced)",
+  "revision_of_code": null,
+  "heated_sf": 1473,
+  "heated_sf_by_level": {
+    "1": 1473
+  },
+  "wet_rooms_sf": 150.0,
+  "garage_sf": 440,
+  "rooms": [
+    {
+      "id": "garage",
+      "name": "Garage",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 20,
+      "d_ft": 22,
+      "area_sf": 440.0
+    },
+    {
+      "id": "porch",
+      "name": "Porch",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 4,
+      "d_ft": 7,
+      "area_sf": 28.0
+    },
+    {
+      "id": "hall",
+      "name": "Hall",
+      "type": "service",
+      "level": 1,
+      "w_ft": 4,
+      "d_ft": 15.0,
+      "area_sf": 88.0
+    },
+    {
+      "id": "pantry",
+      "name": "Pantry",
+      "type": "service",
+      "level": 1,
+      "w_ft": 6,
+      "d_ft": 7,
+      "area_sf": 42.0
+    },
+    {
+      "id": "drop",
+      "name": "Drop Zone",
+      "type": "service",
+      "level": 1,
+      "w_ft": 8,
+      "d_ft": 7,
+      "area_sf": 56.0
+    },
+    {
+      "id": "laundry",
+      "name": "Laundry",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 6.0,
+      "d_ft": 7,
+      "area_sf": 42.0
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "type": "living",
+      "level": 1,
+      "w_ft": 14,
+      "d_ft": 10,
+      "area_sf": 140.0
+    },
+    {
+      "id": "dining",
+      "name": "Dining",
+      "type": "living",
+      "level": 1,
+      "w_ft": 10.0,
+      "d_ft": 10,
+      "area_sf": 100.0
+    },
+    {
+      "id": "family",
+      "name": "Family",
+      "type": "living",
+      "level": 1,
+      "w_ft": 24,
+      "d_ft": 14.92,
+      "area_sf": 358.0
+    },
+    {
+      "id": "bed2",
+      "name": "Bed 2",
+      "type": "secondary",
+      "level": 1,
+      "w_ft": 12.0,
+      "d_ft": 11.0,
+      "area_sf": 132.0
+    },
+    {
+      "id": "cl2",
+      "name": "Closet",
+      "type": "service",
+      "level": 1,
+      "w_ft": 12.0,
+      "d_ft": 2.0,
+      "area_sf": 24.0
+    },
+    {
+      "id": "bath2",
+      "name": "Bath 2",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 9,
+      "d_ft": 5.0,
+      "area_sf": 45.0
+    },
+    {
+      "id": "linen",
+      "name": "Linen",
+      "type": "service",
+      "level": 1,
+      "w_ft": 3.0,
+      "d_ft": 5.0,
+      "area_sf": 15.0
+    },
+    {
+      "id": "cl3",
+      "name": "Closet",
+      "type": "service",
+      "level": 1,
+      "w_ft": 12.0,
+      "d_ft": 2.0,
+      "area_sf": 24.0
+    },
+    {
+      "id": "bed3",
+      "name": "Bed 3",
+      "type": "secondary",
+      "level": 1,
+      "w_ft": 12.0,
+      "d_ft": 11.0,
+      "area_sf": 132.0
+    },
+    {
+      "id": "ownbath",
+      "name": "Owner's Bath",
+      "type": "wet",
+      "level": 1,
+      "w_ft": 7,
+      "d_ft": 9.0,
+      "area_sf": 63.0
+    },
+    {
+      "id": "wic",
+      "name": "WIC",
+      "type": "owner",
+      "level": 1,
+      "w_ft": 5.0,
+      "d_ft": 9.0,
+      "area_sf": 45.0
+    },
+    {
+      "id": "ownbed",
+      "name": "Owner's Bedroom",
+      "type": "owner",
+      "level": 1,
+      "w_ft": 12.0,
+      "d_ft": 13.92,
+      "area_sf": 167.0
+    },
+    {
+      "id": "patio",
+      "name": "Covered Patio",
+      "type": "uncond",
+      "level": 1,
+      "w_ft": 16.0,
+      "d_ft": 10.0,
+      "area_sf": 160.0
+    }
+  ],
+  "facades": [
+    {
+      "label": "P",
+      "style": "Traditional",
+      "description": "Brick front, louvered shutters, covered front porch, front gable over the garage",
+      "materials": [
+        "BRK-01",
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "SHT-01",
+        "SID-01",
+        "TRM-01",
+        "WIN-01"
+      ],
+      "model_space_origin_ft": [
+        150,
+        0
+      ]
+    },
+    {
+      "label": "Q",
+      "style": "Dutch gable",
+      "description": "Brick wainscot, lap siding above, shutters, Dutch-gable roof peak",
+      "materials": [
+        "BRK-01",
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "SHT-01",
+        "SID-01",
+        "TRM-01",
+        "WIN-01"
+      ],
+      "model_space_origin_ft": [
+        300,
+        0
+      ]
+    },
+    {
+      "label": "S",
+      "style": "Brick and stone",
+      "description": "Stone wainscot, brick above, shutters, Dutch-gable peak and a board-and-batten gable over the bedroom wing",
+      "materials": [
+        "BRK-01",
+        "DOR-01",
+        "GAR-01",
+        "POR-01",
+        "ROF-01",
+        "SHT-01",
+        "SID-02",
+        "STN-01",
+        "TRM-01",
+        "WIN-01"
+      ],
+      "model_space_origin_ft": [
+        450,
+        0
+      ]
+    }
+  ],
+  "options": [
+    {
+      "code": "OPT-PATIO-EXT",
+      "label": "Extended covered patio +6'",
+      "layer": "OPT-PATIO-EXT",
+      "sf_delta": 0
+    }
+  ],
+  "sheets": [
+    "A1.0 Floor Plan",
+    "A2.1 Elevation - Facade P",
+    "A2.2 Elevation - Facade Q",
+    "A2.3 Elevation - Facade S"
+  ],
+  "drawing_standard": {
+    "units": "inches",
+    "text_style": "PLAN-TEXT",
+    "text_heights_in": [
+      4.5,
+      6.0,
+      9.0
+    ],
+    "area_layer": "A-AREA",
+    "material_callout": "MATL multileader keynote, block MATL_TAG (CODE shown, DESC invisible) + legend",
+    "facade_layers": "FAC-<label>-ELEV / -MATL / -ANNO",
+    "option_layers": "OPT-<code>",
+    "presentation": {
+      "preset": "C",
+      "name": "Technical",
+      "plot_style": "PLAT-MONO.ctb"
+    }
+  },
+  "model_space": {
+    "plans": {
+      "1": [
+        0,
+        0
+      ]
+    },
+    "plan_extents_ft": {
+      "1": [
+        36,
+        53.92
+      ]
+    },
+    "elevation_tops_ft": [
+      20.07,
+      20.07,
+      20.07
+    ]
+  },
+  "community_model": {
+    "community": "Grand Magnolia",
+    "source_template": "1474 Newlin",
+    "source_revision": 2,
+    "adopted": "2026-10-05"
+  }
+}

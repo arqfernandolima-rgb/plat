@@ -1,0 +1,40 @@
+{
+  "lot": "Phase 1 / Block A / Lot 05",
+  "lot_key": "P1-A-05",
+  "address": "21118 Cypress Rail Lane",
+  "community": "Grand Magnolia",
+  "plan_code": "1707",
+  "plan_name": "Oxford",
+  "facade": "P",
+  "swing": "L",
+  "options": [],
+  "lot_width_ft": 45,
+  "lot_depth_ft": 110,
+  "setbacks_ft": {
+    "front": 20,
+    "side": 4,
+    "rear": 10
+  },
+  "heated_sf": 1707,
+  "under_roof_sf": 2335,
+  "coverage_pct": 47.2,
+  "materials": [
+    "BRK-01",
+    "DOR-01",
+    "GAR-01",
+    "POR-01",
+    "ROF-01",
+    "SHT-01",
+    "SID-01",
+    "TRM-01",
+    "WIN-01"
+  ],
+  "source_model": "GMAG_1707_Oxford.dxf v1",
+  "sheets": [
+    "A0.1 Plot Plan",
+    "A1.0 Floor Plan",
+    "A2.1 Elevation - Facade P"
+  ],
+  "date": "2026-11-10",
+  "generated": true
+}

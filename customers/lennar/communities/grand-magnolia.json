@@ -1,0 +1,28 @@
+{
+  "note": "Sample community for the Plat demo: the Watermill collection at Grand Magnolia (a real Lennar community in Magnolia, TX). Lots, streets and addresses are fictional. Four community models adopted from the template library; Phase 1 has six 45' lots on Cypress Rail Lane (Block A) and three 50' lots on Bluestem Hollow Court (Block B). No two neighboring lots repeat the same plan and facade.",
+  "community": {"name": "Grand Magnolia", "division": "HOU", "collection": "Watermill", "city": "Magnolia", "state": "TX",
+                "code": "GMAG", "acc_hub_id": "b.3e435edd-b0b3-48f2-94aa-836934311cd4",
+                "acc_project_id": "b.d9b2d97e-e136-453b-aa8a-d88d7db3beac"},
+  "models": [
+    {"plan_code": "1474", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-05"},
+    {"plan_code": "1707", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-05"},
+    {"plan_code": "1736", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-05"},
+    {"plan_code": "1860", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-19"}
+  ],
+  "blocks": {
+    "A": {"street": "Cypress Rail Lane", "lot_width": 45, "lot_depth": 110},
+    "B": {"street": "Bluestem Hollow Court", "lot_width": 50, "lot_depth": 120}
+  },
+  "setbacks_ft": {"front": 20, "side": 4, "rear": 10},
+  "lots": [
+    {"phase": "1", "block": "A", "lot": "01", "number": "21102", "plan_code": "1474", "facade": "P", "swing": "L", "options": [], "status": "closed", "sold": "2026-10-09"},
+    {"phase": "1", "block": "A", "lot": "02", "number": "21106", "plan_code": "1707", "facade": "Q", "swing": "R", "options": ["OPT-PATIO-EXT"], "status": "started", "sold": "2026-10-14"},
+    {"phase": "1", "block": "A", "lot": "03", "number": "21110", "plan_code": "1736", "facade": "S", "swing": "L", "options": [], "status": "started", "sold": "2026-10-22"},
+    {"phase": "1", "block": "A", "lot": "04", "number": "21114", "plan_code": "1474", "facade": "S", "swing": "R", "options": ["OPT-PATIO-EXT"], "status": "permitted", "sold": "2026-11-02"},
+    {"phase": "1", "block": "A", "lot": "05", "number": "21118", "plan_code": "1707", "facade": "P", "swing": "L", "options": [], "status": "permitted", "sold": "2026-11-09"},
+    {"phase": "1", "block": "A", "lot": "06", "number": "21122", "plan_code": "1736", "facade": "Q", "swing": "R", "options": ["OPT-PATIO-EXT"], "status": "plans_generated", "sold": "2026-11-24"},
+    {"phase": "1", "block": "B", "lot": "01", "number": "21203", "plan_code": "1860", "facade": "P", "swing": "L", "options": ["OPT-FLEX-BED"], "status": "started", "sold": "2026-10-28"},
+    {"phase": "1", "block": "B", "lot": "02", "number": "21207", "plan_code": "1860", "facade": "S", "swing": "R", "options": [], "status": "permitted", "sold": "2026-11-12"},
+    {"phase": "1", "block": "B", "lot": "03", "number": "21211", "plan_code": "1860", "facade": "Q", "swing": "L", "options": ["OPT-PATIO-EXT", "OPT-FLEX-BED"], "status": "plans_generated", "sold": "2026-12-01"}
+  ]
+}

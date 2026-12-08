@@ -20,35 +20,51 @@ def min_lot(W, townhome):
     return next((v for v in LOT_WIDTHS if v >= need - 1e-6), math.ceil(need / 5) * 5)
 
 
-def build(p, facades, builder, mats, out_dir, community=None, date="2026-12-07", revision=1):
-    out = pathlib.Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    lay, heated = layout.solve(p)
-    stories = len(lay.levels)
-    labels = [f["label"] for f in facades]
-    options = (["OPT-PATIO-EXT"] if lay.patio else []) + (["OPT-FLEX-BED"] if p.get("flex") else [])
-    doc = cad.setup_doc(builder, labels, options)
-    msp = doc.modelspace()
-    plans = {}
-    for n in sorted(lay.levels):
-        ox = 0 if n == 1 else L2_X
-        title = "FLOOR PLAN" if stories == 1 else ("FIRST FLOOR PLAN" if n == 1 else "SECOND FLOOR PLAN")
-        plans[n] = plan.draw_level(msp, lay, n, ox, 0, title)
-    if p.get("flex"):  # option: the flex room or study becomes a bedroom with a reach-in closet
+def plan_title(stories, n):
+    return "FLOOR PLAN" if stories == 1 else ("FIRST FLOOR PLAN" if n == 1 else "SECOND FLOOR PLAN")
+
+
+def option_layers(lay, p):
+    return (["OPT-PATIO-EXT"] if lay.patio else []) + (["OPT-FLEX-BED"] if p.get("flex") else [])
+
+
+def draw_options(msp, lay, p):
+    """Option content beyond the patio extension (which plan.draw_level draws)."""
+    if p.get("flex"):  # the flex room or study becomes a bedroom with a reach-in closet
         r = next(r for r in lay.levels[1] if r.id == "study")
         x0, y0, x1, y1 = r.rect
         msp.add_lwpolyline(cad.rect_pts((x0 + 0.5, y1 - 2.2, x1 - 0.5, y1 - 0.2)), close=True,
                            dxfattribs={"layer": "OPT-FLEX-BED", "linetype": "DASHED", "ltscale": 0.4})
         cad.text(msp, f"OPT: BED {p['beds'] + 1} W/ CLOSET", cad.P((x0 + x1) / 2, y0 + 2.0), cad.H_NOTE,
                  cad.TA.MIDDLE_CENTER, layer="OPT-FLEX-BED")
+
+
+def variant_of(p):
+    return sum(ord(ch) * (k + 1) for k, ch in enumerate(p["code"] + p["name"]))
+
+
+def build(p, facades, builder, mats, out_dir, community=None, date="2026-12-07", revision=1, model_of=None):
+    """Template package, or a community model when model_of = {"name", "code"} is given (title block COMMUNITY
+    filled, file name prefixed with the community code)."""
+    out = pathlib.Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    lay, heated = layout.solve(p)
+    stories = len(lay.levels)
+    labels = [f["label"] for f in facades]
+    options = option_layers(lay, p)
+    doc = cad.setup_doc(builder, labels, options)
+    msp = doc.modelspace()
+    plans = {}
+    for n in sorted(lay.levels):
+        plans[n] = plan.draw_level(msp, lay, n, 0 if n == 1 else L2_X, 0, plan_title(stories, n))
+    draw_options(msp, lay, p)
     facades_meta = []
     tops = []
     for i, f in enumerate(facades):
         ox = ELEV_X0 + i * ELEV_DX
         pitch = f.get("pitch", 5 / 12)
         note = f"Roof pitch {round(pitch * 12)}:12 U.N.O., 12\" overhang U.N.O."
-        variant = sum(ord(ch) * (k + 1) for k, ch in enumerate(p["code"] + p["name"]))
-        res = elevation.draw(msp, lay, plans, f, ox, mats, note, stories, variant=variant)
+        res = elevation.draw(msp, lay, plans, f, ox, mats, note, stories, variant=variant_of(p))
         tops.append(res["top"])
         facades_meta.append({"label": f["label"], "style": f["style"], "description": f["description"],
                              "materials": res["materials"], "model_space_origin_ft": [ox, 0]})
@@ -59,7 +75,8 @@ def build(p, facades, builder, mats, out_dir, community=None, date="2026-12-07",
     attribs = lambda facade, title, sheet: {
         "DIVISION": f"{div_name.upper()} ({p['division']})", "COLLECTION": p["collection"].upper(),
         "PLAN_NAME": p["name"].upper(), "PLAN_CODE": p["code"], "FACADE": facade, "SWING": "L",
-        "REVISION": f"{revision:02d}", "DATE": date, "SCALE": "1/4\" = 1'-0\"", "SHEET_TITLE": title, "SHEET": sheet}
+        "REVISION": f"{revision:02d}", "DATE": date, "SCALE": "1/4\" = 1'-0\"", "SHEET_TITLE": title, "SHEET": sheet,
+        **({"COMMUNITY": model_of["name"].upper()} if model_of else {})}
     sheets = []
     for n in sorted(lay.levels):
         ox = 0 if n == 1 else L2_X
@@ -77,6 +94,8 @@ def build(p, facades, builder, mats, out_dir, community=None, date="2026-12-07",
         sheets.append(name)
     doc.layouts.delete("Layout1")
     base = f"{p['code']}_{p['name'].replace(' ', '')}_L"
+    if model_of:
+        base = f"{model_of['code']}_{p['code']}_{p['name'].replace(' ', '')}"
     doc.saveas(out / f"{base}.dxf")
     cad.write_ctb(out / CTB_NAME)
 

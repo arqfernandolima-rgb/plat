@@ -3,8 +3,9 @@
 import { useEffect, useState, useTransition } from "react";
 import structure from "@/data/acc_folder_structure.json";
 import type { CheckResult } from "@/lib/aps/checks";
+import type { FileRow } from "@/lib/aps/populate";
 import type { TreeRow } from "@/lib/aps/provision";
-import { listFolders, provisionFolders, runS1, runS2, runS3 } from "./actions";
+import { fillSample, listFolders, provisionFolders, runS1, runS2, runS3 } from "./actions";
 
 type Project = { hub: string; hubName: string; id: string; name: string };
 type Folder = { id: string; name: string };
@@ -21,7 +22,9 @@ const button = "h-11 shrink-0 bg-ink px-5 font-medium text-paper hover:bg-graphi
 const small = "h-9 shrink-0 border border-ink px-3 text-sm hover:bg-trace";
 const field = "h-11 border border-ink bg-paper px-3";
 
-export function Checks() {
+type Sample = { community: string; project: string; folders: number; files: number; megabytes: number };
+
+export function Checks({ sample }: { sample: Sample }) {
   const [pending, start] = useTransition();
   const [running, setRunning] = useState("");
   const [match, setMatch] = useState("Plat");
@@ -32,6 +35,7 @@ export function Checks() {
   const [r2, setR2] = useState<CheckResult>();
   const [r3, setR3] = useState<CheckResult>();
   const [r5, setR5] = useState<CheckResult>();
+  const [r6, setR6] = useState<CheckResult>();
 
   useEffect(() => {
     // Restore the last selection after mount (browser storage doesn't exist during server rendering).
@@ -156,7 +160,55 @@ export function Checks() {
           </>
         ) : <p className="text-graphite">Pick a project in step 1.</p>}
       </Step>
+
+      <Step n={6} title={`Fill the ${sample.community} sample`} check="">
+        {project ? (
+          <>
+            <p>
+              Adds the sample community&apos;s plan models and sold lots to <span className="font-semibold">{project.name}</span>:
+              {" "}{sample.folders} folders under 03 - Plan Models and 04 - Lots, and {sample.files} files
+              ({sample.megabytes} MB) with their custom attributes. Files already in their folder aren&apos;t uploaded
+              again, only their attributes are checked, so it&apos;s safe to run again.
+            </p>
+            {project.id !== sample.project && (
+              <p className="mt-2 border-l-4 border-ink bg-trace px-4 py-3">
+                This sample belongs to another project ({sample.project}). Pick the {sample.community} project in step 1.
+              </p>
+            )}
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button type="button" className={small} disabled={pending || project.id !== sample.project}
+                onClick={() => go("sample-plan", async () => setR6(await fillSample(project.hub, project.id, true)))}>
+                {running === "sample-plan" ? "Checking the project" : "Check what's there"}
+              </button>
+              <button type="button" className={button} disabled={pending || project.id !== sample.project}
+                onClick={() => go("sample-fill", async () => setR6(await fillSample(project.hub, project.id, false)))}>
+                {running === "sample-fill" ? "Uploading, about a minute" : "Fill the sample"}
+              </button>
+            </div>
+            {r6 && <Outcome r={r6} />}
+            <FileList rows={r6?.summary.rows as FileRow[] | undefined} />
+          </>
+        ) : <p className="text-graphite">Pick a project in step 1.</p>}
+      </Step>
     </div>
+  );
+}
+
+/** Each sample file and what happened to it on the last run. */
+function FileList({ rows }: { rows?: FileRow[] }) {
+  if (!rows?.length) return null;
+  const label: Record<FileRow["state"], string> = {
+    uploaded: "Uploaded", exists: "Already there", fixed: "Attributes fixed", pending: "Not uploaded", failed: "Failed",
+  };
+  return (
+    <ul className="mt-6 border-t border-ink" aria-label="Sample files">
+      {rows.map((r) => (
+        <li key={r.path} className="grid grid-cols-[1fr_auto] gap-4 border-b border-poche/60 py-2 text-sm">
+          <span className="break-all">{r.path}{r.note && <span className="block text-graphite">{r.note}</span>}</span>
+          <span className={r.state === "failed" ? "font-semibold" : "text-graphite"}>{label[r.state]}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -209,7 +261,7 @@ function Step({ n, title, check, children }: { n: number; title: string; check: 
 }
 
 function Outcome({ r }: { r: CheckResult }) {
-  const rest = Object.fromEntries(Object.entries(r.summary).filter(([k]) => !["projects", "folders", "ids", "tree"].includes(k)));
+  const rest = Object.fromEntries(Object.entries(r.summary).filter(([k]) => !["projects", "folders", "ids", "tree", "rows"].includes(k) || (k === "folders" && !Array.isArray(r.summary.folders))));
   return (
     <div className="mt-4" aria-live="polite">
       <p className={r.ok ? "" : "font-semibold"}>{r.ok ? "Done." : `Didn't finish: ${r.error}`}</p>

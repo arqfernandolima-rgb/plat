@@ -14,7 +14,7 @@ const JSONAPI = "application/vnd.api+json";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** A folder created a moment ago may not be visible to the Docs API yet: retry briefly on 404, 409, 429 and 5xx. */
-async function retrying<T>(fn: () => Promise<T>, ok: (v: T) => boolean, tries = 5): Promise<T> {
+export async function retrying<T>(fn: () => Promise<T>, ok: (v: T) => boolean, tries = 5): Promise<T> {
   let v = await fn();
   for (let i = 1; i < tries && !ok(v); i++) {
     await sleep(500 * 2 ** (i - 1));
@@ -22,12 +22,12 @@ async function retrying<T>(fn: () => Promise<T>, ok: (v: T) => boolean, tries = 
   }
   return v;
 }
-const transient = (status: number) => [404, 409, 423, 429].includes(status) || status >= 500;
+export const transient = (status: number) => [404, 409, 423, 429].includes(status) || status >= 500;
 const defs = definitions as {
   definitions: { name: string; type: string; arrayValues?: string[] }[]; appliesTo: Record<string, string[]>;
 };
 
-async function childFolders(c: Client, project: string, parent: string): Promise<Map<string, string>> {
+export async function childFolders(c: Client, project: string, parent: string): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   let next: string | undefined = `/data/v1/projects/${enc(project)}/folders/${enc(parent)}/contents?filter[type]=folders&page[limit]=200`;
   while (next) {
@@ -38,7 +38,7 @@ async function childFolders(c: Client, project: string, parent: string): Promise
   return out;
 }
 
-async function createFolder(c: Client, project: string, parent: string, name: string) {
+export async function createFolder(c: Client, project: string, parent: string, name: string) {
   return c.api("POST", `/data/v1/projects/${enc(project)}/folders`, {
     jsonapi: { version: "1.0" },
     data: {

@@ -180,7 +180,8 @@ def title_block(doc, builder):
     for tag, label, row_h, h in (("PLAN_NAME", "PLAN", 0.85, 0.26), ("PLAN_CODE", "PLAN CODE", 0.62, 0.14),
                                  ("DIVISION", "DIVISION", 0.62, 0.14), ("COLLECTION", "COLLECTION", 0.62, 0.14),
                                  ("FACADE", "FACADE", 0.62, 0.14), ("SWING", "SWING", 0.62, 0.14),
-                                 ("REVISION", "REVISION", 0.62, 0.14), ("DATE", "DATE", 0.62, 0.14)):
+                                 ("REVISION", "REVISION", 0.62, 0.14), ("DATE", "DATE", 0.62, 0.14),
+                                 ("COMMUNITY", "COMMUNITY", 0.62, 0.14), ("LOT", "LOT", 0.62, 0.14)):
         y = field(tag, label, y, row_h, h)
     tb.add_line((32, 3.24), (35.5, 3.24), dxfattribs=hair)
     field("SCALE", "SCALE", 3.24, 0.62, 0.14)
@@ -271,16 +272,17 @@ def legend(msp, x0, y, codes, layer, descriptions, note):
     text(msp, "NOTE: " + note.upper(), P(x0, y - 0.4), H_NOTE, TA.MIDDLE_LEFT, color=8, layer=layer)
 
 
-def add_sheet(doc, name, attribs, center_model):
+def add_sheet(doc, name, attribs, center_model, scale=SCALE):
+    """ARCH D sheet with the title block and one viewport; scale is model inches per paper inch (48 = 1/4\")."""
     lay = doc.layouts.new(name)
     lay.page_setup(size=(36, 24), margins=(0, 0, 0, 0), units="inch")
     lay.set_plot_style(CTB_NAME)
     ref = lay.add_blockref("TB_ARCH_D", (0, 0), dxfattribs={"layer": "A-ANNO-TTLB"})
-    ref.add_auto_attribs(attribs)
+    ref.add_auto_attribs({"COMMUNITY": "-", "LOT": "-", **attribs})
     for att in ref.attribs:
         att.dxf.width = TEXT_W
     lay.add_viewport(center=(16.25, 12), size=(30.5, 22.0), view_center_point=P(*center_model),
-                     view_height=22.0 * SCALE, dxfattribs={"layer": "G-VPRT"})
+                     view_height=22.0 * scale, dxfattribs={"layer": "G-VPRT"})
     return lay
 
 

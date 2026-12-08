@@ -23,7 +23,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - **Storage:** ACC/Forma Docs. One template project (architects: View+Download, librarians: Edit) and one
   ACC project per community. Community folder tree: `acc/folder_structure.json` (00 Community ... 03 - Plan Models,
   04 - Lots/Phase/Block/Lot, ... 99 - Archive); Plat manages Plan Models and Lots and puts the custom attributes on
-  them. `/admin` step 5 creates the tree in a project (missing folders only, never renames or deletes).
+  them. `/admin` step 5 creates the tree in a project (missing folders only, never renames or deletes); step 6
+  fills the sample community project from `web/src/data/community_sample.json` (model and lot folders, uploads,
+  custom attributes; skips files already there, fixes their attributes, time-boxed to ~230 s per run).
   ACC owns files, versions, permissions, locks.
 - **Database:** Supabase Postgres (`db/`). Owns the plan model, lineage, search, renderings, audit findings.
   A curated set of fields is written through to ACC custom attributes (`attribute_map` table).
@@ -44,7 +46,10 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   + facade packages -> DXF package (plans per level, one elevation per facade, sheets), CTB and metadata sidecar.
   `layout.py` holds one slicing-tree layout per archetype (A1-A8) and solves the depth so heated area matches
   the program; `plan.py` draws walls, doors, auto windows, fixtures, tags, dims; `elevation.py` builds the front
-  elevation from the plan's front openings plus the facade spec (roof form, materials, trim). Builder-neutral:
+  elevation from the plan's front openings plus the facade spec (roof form, materials, trim). `lotplan.py` applies
+  a community model to one lot: swing R mirrors the layout (`layout.mirror`, text regenerated, not mirrored),
+  the buyer's options switch on, only the chosen facade is drawn, and an A0.1 plot plan (lot, setbacks, driveway,
+  walks, street, plot data table) is added. `package.build(model_of=...)` makes a community model. Builder-neutral:
   the builder name and data come from the customer catalog. `customers/lennar/prototype/beckman.py` is the
   hand-built reference for the drawing standard.
 
@@ -73,8 +78,13 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 ## Drawing standard (what the generator writes and the checker enforces)
 - Units inches (`INSUNITS=1`). One text style `PLAN-TEXT` (arial.ttf, width 0.9 set on every TEXT/ATTRIB,
   since entities carry their own width factor), three model heights at 1/4" = 1'-0": 4.5, 6, 9.
-- Layouts: `A1.0 Floor Plan`, `A2.n Elevation - Facade <label>`; title block block `TB_ARCH_D` with attributes
-  DIVISION, COLLECTION, PLAN_NAME, PLAN_CODE, FACADE, SWING, REVISION, DATE, SCALE, SHEET_TITLE, SHEET.
+- Layouts: `A1.0 Floor Plan`, `A2.n Elevation - Facade <label>`; lot plans add `A0.1 Plot Plan` (1/8" = 1'-0",
+  model space x 600 ft, layers `C-PROP`, `C-PROP-SETB`, `C-ROAD`, `C-ROAD-CNTR`, `C-WALK`, `C-ANNO`, `A-FOOT`,
+  dimstyle `PLOT-DIM`) and keep only `A2.1` for the chosen facade. Title block block `TB_ARCH_D` with attributes
+  DIVISION, COLLECTION, PLAN_NAME, PLAN_CODE, FACADE, SWING, REVISION, DATE, COMMUNITY, LOT, SCALE, SHEET_TITLE,
+  SHEET (COMMUNITY and LOT are "-" on templates).
+- File names: template `<code>_<Name>_L.dxf`; community model `<community code>_<code>_<Name>.dxf`; lot plan
+  `P<phase>-<block>-<lot>_<code>_<Name>_<facade>_<swing>.dxf` with `_plot-plan.pdf` and `_permit-set.pdf`.
 - Rooms: `ROOM_TAG` block (NAME, SIZE, AREA) plus a closed polyline on `A-AREA` (no-plot) with XDATA app
   `PLANLIB`: [zone id, zone type, area]. Room areas must sum to heated SF.
 - Materials: keynotes. Multileader style `MATL`, block content `MATL_TAG` with attributes CODE (shown) and DESC
@@ -100,9 +110,12 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `seed.sql`, `materials.json`, `fixtures/beckman/` (hand-built reference package), `prototype/` (scripts that
   built it), `make_seed.py` (regenerates `seed.sql` from Beckman + all sidecars, `db/003_attribute_map.sql` and
   `acc/attribute_definitions.json`). Rebuild order: `build_catalog.py`, `make_seed.py`, load the seed,
-  `db/snapshot.sh`.
+  `db/snapshot.sh`. `communities/grand-magnolia.json` is the sample community (4 models, 9 sold lots on two
+  fictional streets); `build_community.py` generates its models and lot plans into `communities/<slug>/`, PDFs,
+  `web/public/communities/<slug>/`, `web/src/data/community_sample.json` and `communities/<slug>.sql` (upserts for
+  community_models, lots, lot_plans and their generate_lot_plan jobs; load after `seed.sql`).
 - `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.
-- `web/` Next.js app: library (`/`) and plan detail (`/templates/<plan code>`).
+- `web/` Next.js app: library (`/`), plan detail (`/templates/<plan code>`), ACC setup (`/admin`).
 
 ## Conventions
 - TypeScript (Node 20+, native fetch) for spikes and web; C# for the plugin; Python for the generator.

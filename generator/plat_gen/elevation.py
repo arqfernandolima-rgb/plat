@@ -143,11 +143,18 @@ def draw(msp, lay, plans, fac, ox, mats, note, stories, code_win="WIN-01", varia
     apex = main.bounds[3]
     accents = []
     garages = sorted(boxes["garage"], key=lambda g: g.bounds[0])
+    garage_left = not (garages and porch) or garages[0].bounds[0] < porch[0]  # swing L: garage left of the porch
     if fac.get("accent") == "garage" and garages:
-        g0 = garages[0].bounds
-        accents.append((g0[0] - 2.5, g0[2] + 2.5) if stories == 1 else (-0.5, garages[0].bounds[2] + 2.5))
+        g = garages[0].bounds if garage_left else garages[-1].bounds
+        if stories == 1:
+            accents.append((g[0] - 2.5, g[2] + 2.5))
+        else:
+            accents.append((-0.5, g[2] + 2.5) if garage_left else (g[0] - 2.5, W + 0.5))
     if fac.get("accent") == "wing" and porch:
-        accents.append((porch[2] - 0.5, W + 0.5) if stories == 1 else (max(porch[0], W - 16) - 0.5, W + 0.5))
+        if stories == 1:
+            accents.append((porch[2] - 0.5, W + 0.5) if garage_left else (-0.5, porch[0] + 0.5))
+        else:
+            accents.append((max(porch[0], W - 16) - 0.5, W + 0.5) if garage_left else (-0.5, min(porch[2], 16) + 0.5))
     accent_polys = [gable(max(-OH, a), min(W + OH, b), et) for a, b in accents]
     roof = main
     face = Polygon()
@@ -165,8 +172,12 @@ def draw(msp, lay, plans, fac, ox, mats, note, stories, code_win="WIN-01", varia
     gable_inner = [g.buffer(-0.45, join_style=2) for g in accent_polys]
     pent = Polygon()
     if stories == 2 and porch and fac.get("pent", True):
-        x0 = -0.5 if fac.get("pent") == "wide" else porch[0] - 0.6
-        pent = box(x0, FF + 8.8, min(W + 0.8, porch[2] + 0.8), FF + 9.9)
+        if fac.get("pent") == "wide":  # across the porch and the garage
+            xs = [porch[0], porch[2]] + [v for g in garages for v in (g.bounds[0], g.bounds[2])]
+            x0, x1 = max(-0.5, min(xs) - 2.5), min(W + 0.8, max(xs) + 2.5)
+        else:
+            x0, x1 = porch[0] - 0.6, min(W + 0.8, porch[2] + 0.8)
+        pent = box(x0, FF + 8.8, x1, FF + 9.9)
     porch_roof_code = fac.get("porch_roof", roof_code)
 
     # wall materials

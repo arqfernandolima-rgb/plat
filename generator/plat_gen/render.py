@@ -26,11 +26,14 @@ def _ctb(path):
     return acadctb.load(str(path)) if path.is_file() else None
 
 
-def sheets(dxf, pdf, png_dir=None, dpi=60):
+def sheets(dxf, pdf, png_dir=None, dpi=60, only=None):
+    """Render paper-space layouts to one PDF; `only` limits it to layouts whose name starts with one of the prefixes."""
     src = pathlib.Path(dxf)
     doc = ezdxf.readfile(src)
     doc.layers.get("A-AREA").off()
     names = [lay.name for lay in doc.layouts if lay.name != "Model"]
+    if only:
+        names = [n for n in names if any(n.startswith(o) for o in only)]
     if png_dir:
         pathlib.Path(png_dir).mkdir(parents=True, exist_ok=True)
     with PdfPages(pdf) as pp:

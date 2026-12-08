@@ -15,3 +15,8 @@ web/node_modules/
 customers/*/library/**/*
 !customers/*/library/*/
 !customers/*/library/**/*.meta.json
+
+# generated community packages (only the metadata sidecars are committed)
+customers/*/communities/*/**/*
+!customers/*/communities/*/**/
+!customers/*/communities/*/**/*.meta.json

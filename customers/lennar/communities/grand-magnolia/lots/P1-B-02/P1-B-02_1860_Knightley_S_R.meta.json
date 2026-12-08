@@ -1,0 +1,41 @@
+{
+  "lot": "Phase 1 / Block B / Lot 02",
+  "lot_key": "P1-B-02",
+  "address": "21207 Bluestem Hollow Court",
+  "community": "Grand Magnolia",
+  "plan_code": "1860",
+  "plan_name": "Knightley",
+  "facade": "S",
+  "swing": "R",
+  "options": [],
+  "lot_width_ft": 50,
+  "lot_depth_ft": 120,
+  "setbacks_ft": {
+    "front": 20,
+    "side": 4,
+    "rear": 10
+  },
+  "heated_sf": 1858,
+  "under_roof_sf": 2493,
+  "coverage_pct": 41.6,
+  "materials": [
+    "BRK-01",
+    "DOR-01",
+    "GAR-01",
+    "POR-01",
+    "ROF-01",
+    "SHT-01",
+    "SID-02",
+    "STN-01",
+    "TRM-01",
+    "WIN-01"
+  ],
+  "source_model": "GMAG_1860_Knightley.dxf v1",
+  "sheets": [
+    "A0.1 Plot Plan",
+    "A1.0 Floor Plan",
+    "A2.1 Elevation - Facade S"
+  ],
+  "date": "2026-11-13",
+  "generated": true
+}

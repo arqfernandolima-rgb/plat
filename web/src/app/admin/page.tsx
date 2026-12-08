@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { sampleInfo } from "@/lib/aps/populate";
 import { readSession } from "@/lib/aps/session";
 import { Checks } from "./checks";
 
@@ -49,7 +50,7 @@ async function Status({ searchParams }: { searchParams: PageProps<"/admin">["sea
           </>
         )}
       </div>
-      {session && <Checks />}
+      {session && <Checks sample={sampleInfo} />}
     </>
   );
 }

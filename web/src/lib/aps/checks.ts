@@ -60,28 +60,33 @@ async function run(name: string, token: string, input: Record<string, unknown>, 
   } catch (e) {
     result = { ok: false, summary: {}, calls: c.calls, error: (e as Error).message };
   }
-  console.log(`[plat-check] ${JSON.stringify({ check: name, input, ok: result.ok, error: result.error, summary: result.summary, calls: result.calls })}`);
+  const { projects, ...logged } = result.summary as Record<string, unknown> & { projects?: { name: string; id: string }[] };
+  const shown = projects ? { ...logged, projects: projects.slice(0, 20).map((p) => `${p.name} (${p.id})`) } : logged;
+  console.log(`[plat-check] ${JSON.stringify({ check: name, input, ok: result.ok, error: result.error, summary: shown, calls: result.calls })}`);
   return result;
 }
 
 // ---------------------------------------------------------------- S1: hubs and projects
 export function s1(token: string, match: string) {
   return run("S1", token, { match }, async (c) => {
-    const hubs = await c.all("/project/v1/hubs");
+    const all = await c.all("/project/v1/hubs");
+    const hubs = all.filter((h) => h.id.startsWith("b.")); // ACC / BIM 360 hubs; "a." hubs are Fusion teams
+    const needle = match.trim().toLowerCase();
     const projects: { hub: string; hubName: string; id: string; name: string }[] = [];
     let total = 0;
     for (const h of hubs) {
       const ps = await c.all(`/project/v1/hubs/${enc(h.id)}/projects`);
       total += ps.length;
       for (const p of ps) {
-        if (!match || p.attributes.name.toLowerCase().includes(match.toLowerCase())) {
-          projects.push({ hub: h.id, hubName: h.attributes.name, id: p.id, name: p.attributes.name });
-        }
+        const name = String(p.attributes.name).trim();
+        if (!needle || name.toLowerCase().includes(needle)) projects.push({ hub: h.id, hubName: h.attributes.name, id: p.id, name });
       }
     }
+    projects.sort((a, b) => a.name.localeCompare(b.name));
     return {
       hubs: hubs.map((h) => ({ id: h.id, name: h.attributes.name, region: h.attributes.region })),
-      projectsTotal: total, projects: projects.slice(0, 200),
+      otherHubsSkipped: all.filter((h) => !h.id.startsWith("b.")).map((h) => h.attributes.name),
+      projectsInAccHubs: total, matching: projects.length, projects: projects.slice(0, 200),
     };
   });
 }

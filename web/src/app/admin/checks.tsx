@@ -22,7 +22,7 @@ const field = "h-11 border border-ink bg-paper px-3";
 export function Checks() {
   const [pending, start] = useTransition();
   const [running, setRunning] = useState("");
-  const [match, setMatch] = useState("");
+  const [match, setMatch] = useState("Plat");
   const [r1, setR1] = useState<CheckResult>();
   const [project, setProject] = useState<Project>();
   const [rf, setRf] = useState<CheckResult>();
@@ -53,8 +53,8 @@ export function Checks() {
       <Step n={1} title="Find the template project" check="S1">
         <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); go("s1", async () => setR1(await runS1(match))); }}>
           <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm text-graphite">
-            Project name contains (optional)
-            <input value={match} onChange={(e) => setMatch(e.target.value)} className={`${field} text-ink`} placeholder="Plat" />
+            Project name contains (leave empty to list every ACC project)
+            <input value={match} onChange={(e) => setMatch(e.target.value)} className={`${field} text-ink`} />
           </label>
           <button className={button} disabled={pending}>{running === "s1" ? "Listing projects" : "List projects"}</button>
         </form>

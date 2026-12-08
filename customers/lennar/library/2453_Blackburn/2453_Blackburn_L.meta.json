@@ -336,7 +336,7 @@
     {
       "label": "AI",
       "style": "Modern",
-      "description": "Low-pitched hip roof, stucco with bands and window surrounds",
+      "description": "Low-pitched hip roof, raised stucco entry parapet with a trim cap, stucco with bands and window surrounds",
       "materials": [
         "DOR-01",
         "GAR-01",
@@ -444,7 +444,7 @@
         "ROOF-SHINGLE": 3926.4
       },
       "AI": {
-        "CLAD-STUCCO": 1753.6,
+        "CLAD-STUCCO": 1787.3,
         "ROOF-SHINGLE": 3735.9
       }
     },

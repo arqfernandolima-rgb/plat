@@ -187,6 +187,16 @@ def draw(msp, lay, plans, fac, ox, mats, note, stories, code_win="WIN-01", varia
         dy = et + (apex - et) * 0.55
         dutch = roof.intersection(box(-5, dy, W + 5, apex + 5))
         roof = roof.difference(dutch)
+    # Raised entry parapet: flat-topped, in the field material with a trim cap, over [x0, x1] (swing-L feet, mirrored
+    # with the swing), `rise` feet above the top of the eave; the roof behind it is hidden.
+    tower, cap = Polygon(), Polygon()
+    if fac.get("tower"):
+        x0, x1, rise = fac["tower"]
+        if not garage_left:
+            x0, x1 = W - x1, W - x0
+        tower = box(x0, eb, x1, et + rise)
+        cap = box(x0 - 0.3, et + rise - 0.6, x1 + 0.3, et + rise)
+        roof = roof.difference(tower.union(cap))
     gable_inner = [g.buffer(-0.45, join_style=2) for g in accent_polys]
     pent = Polygon()
     if stories == 2 and porch and fac.get("pent", True):
@@ -217,6 +227,8 @@ def draw(msp, lay, plans, fac, ox, mats, note, stories, code_win="WIN-01", varia
     if split:
         regions.append((fw.difference(box(-1, -1, W + 1, split)), upper))
     regions.append((roof, roof_code))
+    if not tower.is_empty:
+        regions += [(tower.difference(cap), fac["field"]), (cap, "TRM-02")]
     if not pent.is_empty:
         regions.append((pent, porch_roof_code))
     regions += [(g, fac.get("gable_fill", fac["field"])) for g in gable_inner]
@@ -239,7 +251,10 @@ def draw(msp, lay, plans, fac, ox, mats, note, stories, code_win="WIN-01", varia
             outline(msp, g, L("ELEV"), ox)
     if not pent.is_empty:
         outline(msp, pent, "A-ROOF", ox)
-    outline(msp, box(-OH, eb, W + OH, et), L("ELEV"), ox)
+    outline(msp, box(-OH, eb, W + OH, et).difference(tower), L("ELEV"), ox)
+    for g in (tower.difference(cap), cap):
+        if not g.is_empty:
+            outline(msp, g, L("ELEV"), ox)
     if fac.get("wainscot"):
         wh = fac["wainscot"][1]
         for seg in polygons(box(0, wh - 0.01, W, wh + 0.01).difference(openings).difference(slab).difference(col_u)):

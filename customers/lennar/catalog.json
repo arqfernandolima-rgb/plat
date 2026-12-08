@@ -437,6 +437,15 @@
           "style": "Gable front",
           "description": "Stucco with lap-siding front gables over the two-car garage and the entry, hip roof behind",
           "redrawn_from": "approved rendering, 2026-12-08"
+        },
+        "AI": {
+          "tower": [
+            29.0,
+            38.5,
+            3.0
+          ],
+          "description": "Low-pitched hip roof, raised stucco entry parapet with a trim cap, stucco with bands and window surrounds",
+          "redrawn_from": "approved rendering, 2026-12-08"
         }
       }
     },

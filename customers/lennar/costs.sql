@@ -628,7 +628,7 @@ select t.id, v.facade, v.opt, v.item, v.qty from (values
   ('TPA', '2453', 1, 'E', '', 'CLAD-STUCCO', 1753.6),
   ('TPA', '2453', 1, 'E', '', 'CLAD-SIDING', 126.5),
   ('TPA', '2453', 1, 'E', '', 'ROOF-SHINGLE', 3926.4),
-  ('TPA', '2453', 1, 'AI', '', 'CLAD-STUCCO', 1753.6),
+  ('TPA', '2453', 1, 'AI', '', 'CLAD-STUCCO', 1787.3),
   ('TPA', '2453', 1, 'AI', '', 'ROOF-SHINGLE', 3735.9),
   ('TPA', '2453', 1, '', 'OPT-PATIO-EXT', 'FLATWORK', 72.0),
   ('TPA', '2453', 1, '', 'OPT-PATIO-EXT', 'ROOF-STRUCT', 97.5),

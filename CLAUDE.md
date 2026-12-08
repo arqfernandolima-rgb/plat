@@ -34,14 +34,21 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `plan_similarity`, `review_decisions`, `plan_tasks`), cost (`cost_items`, `unit_costs`, `template_quantities`,
   view `v_cost_parts`), and the read views `v_library` (usage, health, findings, decisions, tasks, similar, cost),
   `v_communities`, `v_activity`. `review_decide()` records Complete / Keep both / Merge / Retire; it runs only
-  with the secret key (role check inside) and changes Plat records only, never ACC files.
+  with the secret key (role check inside) and changes Plat records only, never ACC files. `007_renderings.sql`
+  adds AI renderings: columns on `renderings` (variant, image_url, check_result, scene ...), the public storage
+  bucket `renderings`, `v_renderings`, and `rendering_decide()` (approve/reject; one approved rendering per facade;
+  rescores REND-FACADES as 15 points spread over the plan's facades; posts to the feed).
 - **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Pages: Home feed (`/`: key numbers,
   what changed, active projects, needs review, library health), Plan Library (`/plans`, search with location,
   price and health filters), plan detail (`/plans/<code>`: cost to build per facade/option, takeoff CSV, built in,
-  library health with decisions), review queue (`/plans/review`), Communities (`/communities`, `/communities/<slug>`
-  with site plan and lot table), ACC setup (`/admin`). `/templates/<code>` redirects to `/plans/<code>`. Data comes
+  library health with decisions), review queue (`/plans/review`), renderings (`/plans/renderings`: generate queue,
+  automatic check, approve/reject, bulk approve of what passed), Communities (`/communities`, `/communities/<slug>`
+  with site plan and lot table), ACC setup (`/admin`). The plan page shows every facade side by side (approved
+  rendering, else the elevation) with its style and cost range, no tabs; cost to build is one table with a column
+  per facade; library cards use the approved rendering. `/templates/<code>` redirects to `/plans/<code>`. Data comes
   from `v_library`, `v_communities` and `v_activity` when `SUPABASE_URL` and a key are set (the publishable key is
-  enough: RLS allows reading the catalog only; recording review decisions needs `SUPABASE_SECRET_KEY`), otherwise
+  enough: RLS allows reading the catalog only; review and rendering decisions need `SUPABASE_SECRET_KEY` or
+  `SUPABASE_SERVICE_ROLE_KEY`), otherwise
   the bundled snapshots `web/src/data/{library,communities,activity}.json`. Data reads are cached
   (`"use cache"`, tag `plat-data`, minutes) and a decision calls `updateTag`. Drawings are static files in `web/public/library/<code>/`
   until ACC is wired in (`customers/lennar/build_catalog.py` publishes them; `prototype/web_assets.py` did Beckman).
@@ -51,6 +58,17 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   (`APS_CALLBACK_URL`, must be registered on the APS app); tokens sit in an AES-GCM encrypted HTTP-only cookie
   keyed from `APS_CLIENT_SECRET` (POC; background jobs will need server-side storage). `/admin` runs the
   Phase 0 checks S1-S3 with the signed-in user's token and logs each run as `[plat-check]` in Vercel's logs.
+- **Renderings:** `web/src/lib/render.ts`, Gemini (`GEMINI_KEY`, model `gemini-3.1-flash-image`, v1beta
+  `generationConfig.imageConfig`; the documented v1 `responseFormat.image` shape was refused with a 400). The facade's
+  elevation drawing sets the house; a style reference from the builder's public listing images
+  (`web/src/data/rendering_refs.json`, copied from `customers/<builder>/rendering_refs.json`; URLs only, never stored
+  or republished) sets camera, light and landscaping; plans without their own exterior use the reference for their
+  story count. Prompt guardrails: same stories, roof, openings and garage as the drawing, only the facade's listed
+  materials, regional landscaping, a touch of life (person, dog, bike) never on the driveway or over doors and
+  windows, no text, logos or cars at the garage. A second Gemini call checks the image against the drawing (stories,
+  garage doors, front windows, roof, materials, blocking) and redoes it once on a fail. Generating needs an Autodesk
+  sign-in and stops at 120 a day; 429/500/503 are retried. A key on Google's free tier gets 429 "limit: 0" for image
+  models: billing must be on. Archive copies (legacy imports) are not rendered until their review decision.
 - **AutoCAD plugin:** AutoCAD 2025/2026, .NET 8 (`plugin/`, not started). WebView2 palette hosts the web app.
   UI-free core library shared with Automation API for AutoCAD (engine 25_x, also .NET 8).
 - **Generator:** Python + ezdxf (`generator/plat_gen/`). Plan program (beds, baths, garage, SF, flex, next gen)
@@ -116,8 +134,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 ## Repo layout
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
   `003_attribute_map.sql`, `004_library_view.sql` (web read model), `005_rls.sql` (row level security),
-  `006_app.sql` (app areas, see Architecture). Then a customer seed. Supabase project `plat` (ref
-  `nunifwhnaadjiqrrjbxr`) has 001, 003-006 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
+  `006_app.sql` (app areas, see Architecture), `007_renderings.sql`. Then a customer seed. Supabase project `plat` (ref
+  `nunifwhnaadjiqrrjbxr`) has 001, 003-007 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
   costs, health, activity). `examples.sql` has
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
   `snapshot.sh` exports `v_library`, `v_communities` and `v_activity` to the web app's bundled snapshots.
@@ -140,11 +158,11 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `costs.sql` (cost items, `unit_costs.json` simulated Houston prices with division factors, quantities),
   `health.sql` (audit run: checks, similarity, findings) and `activity.sql` (Home feed history).
   Rebuild order: `build_catalog.py`, `make_seed.py`, `build_community.py`, `build_directory.py`,
-  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `seed.sql`,
+  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `seed.sql`,
   `communities/grand-magnolia.sql`, `communities/directory.sql`, `costs.sql`, `health.sql`, `activity.sql`, then
   `db/snapshot.sh`. All of them are idempotent and can be re-run.
 - `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.
-- `web/` Next.js app: Home (`/`), Plan Library (`/plans`, `/plans/<code>`, `/plans/review`), Communities
+- `web/` Next.js app: Home (`/`), Plan Library (`/plans`, `/plans/<code>`, `/plans/review`, `/plans/renderings`), Communities
   (`/communities`, `/communities/<slug>`), ACC setup (`/admin`). Shared UI bits in `src/app/ui.tsx`, data access
   and search in `src/lib/library.ts`.
 

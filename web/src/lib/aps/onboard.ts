@@ -89,7 +89,10 @@ export function formaOptions(token: string) {
         const r = await c.api("GET", `/construction/admin/v1/accounts/${bare(h.id)}/projects?filter[classification]=template`
           + `&filter[name]=${enc(term)}&filterTextMatch=contains&fields=name,classification,status&limit=50`);
         if (!r.ok) { error = `Templates: ${r.status}`; continue; }
-        for (const p of r.json.results ?? []) if (p.status !== "archived") found.set(p.id, p.name);
+        // The name filter matches loosely (any word), so check the whole phrase here.
+        for (const p of r.json.results ?? []) {
+          if (p.status !== "archived" && String(p.name).toLowerCase().includes(term)) found.set(p.id, p.name);
+        }
       }
       const templates = [...found].map(([id, name]) => ({ id, name }))
         .sort((a, b) => Number(b.name.toLowerCase().includes(TEMPLATE_MATCH)) - Number(a.name.toLowerCase().includes(TEMPLATE_MATCH)) || a.name.localeCompare(b.name));

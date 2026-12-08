@@ -54,7 +54,9 @@ export async function provisionFolders(hub: string, project: string, dryRun: boo
 export async function fillSample(hub: string, project: string, dryRun: boolean) {
   if (!isProject(project) || !hub.startsWith("b.")) return bad("Pick a project in step 1 first.");
   const origin = await siteOrigin();
-  return withToken((t) => populateCommunity(t, hub, project, origin, dryRun));
+  const r = await withToken((t) => populateCommunity(t, hub, project, origin, dryRun));
+  if (r.ok) updateTag(DATA_TAG); // the community page links to the files it just recorded
+  return r;
 }
 
 export async function publishPlanLibrary(hub: string, project: string, dryRun: boolean) {

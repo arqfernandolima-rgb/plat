@@ -169,8 +169,8 @@ function LotTable({ lots }: { lots: Lot[] }) {
     <div className="mt-8 overflow-x-auto">
       <table className="w-full min-w-[60rem] table-fixed text-left">
         <colgroup>
-          <col className="w-[7%]" /><col className="w-[19%]" /><col className="w-[17%]" /><col className="w-[14%]" />
-          <col className="w-[15%]" /><col className="w-[10%]" /><col className="w-[18%]" />
+          <col className="w-[6%]" /><col className="w-[21%]" /><col className="w-[15%]" /><col className="w-[14%]" />
+          <col className="w-[15%]" /><col className="w-[11%]" /><col className="w-[18%]" />
         </colgroup>
         <thead className="text-sm text-graphite">
           <tr className="border-b border-ink">

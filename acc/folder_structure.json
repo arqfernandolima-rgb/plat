@@ -1,0 +1,30 @@
+{
+  "note": "Folder structure of a community project under Project Files. Builder-neutral. Provisioning creates what is missing and never renames or deletes. Folders with a role are managed by Plat: it creates one folder per adopted plan under models and Phase > Block > Lot folders under lots. Folders with attributes get the custom attribute definitions whose applies_to includes that scope (attribute_map). ACC custom attributes on a folder also apply to its subfolders.",
+  "root": "Project Files",
+  "folders": [
+    {"name": "00 - Community", "purpose": "Community overview, team contacts, HOA and design guidelines, sales and marketing material",
+     "children": [{"name": "Contacts and Team"}, {"name": "HOA and Design Guidelines"}, {"name": "Sales and Marketing"}]},
+    {"name": "01 - Land and Entitlements", "purpose": "Recorded plat, zoning and approvals, the lot table",
+     "children": [{"name": "Recorded Plat"}, {"name": "Zoning and Approvals"}, {"name": "Lot Table"}]},
+    {"name": "02 - Site and Civil", "purpose": "Civil set, grading and drainage, utilities, landscape and amenities",
+     "children": [{"name": "Civil Drawings"}, {"name": "Grading and Drainage"}, {"name": "Utilities"}, {"name": "Landscape and Amenities"}]},
+    {"name": "03 - Plan Models", "role": "models", "attributes": "community_model",
+     "purpose": "Community models adopted from the template library, one folder per plan, named <plan code> <plan name>"},
+    {"name": "04 - Lots", "role": "lots", "attributes": "lot_plan",
+     "purpose": "Lot-specific plans in Phase > Block > Lot folders, created when a lot sells"},
+    {"name": "05 - Permits and Inspections", "purpose": "Master permits and inspection reports",
+     "children": [{"name": "Master Permits"}, {"name": "Inspection Reports"}]},
+    {"name": "06 - Specifications and Options", "purpose": "Spec level, option catalog and design selections for this community",
+     "children": [{"name": "Spec Level"}, {"name": "Option Catalog"}, {"name": "Design Selections"}]},
+    {"name": "07 - Purchasing and Trades", "purpose": "Scopes of work, trade contracts and insurance certificates",
+     "children": [{"name": "Scopes of Work"}, {"name": "Trade Contracts and Insurance"}]},
+    {"name": "08 - Construction", "purpose": "Schedules, quality checklists and site photos that live outside the Build tools",
+     "children": [{"name": "Schedules"}, {"name": "Quality Checklists"}, {"name": "Site Photos"}]},
+    {"name": "09 - Warranty and Closeout", "purpose": "Homeowner manuals and warranty claims",
+     "children": [{"name": "Homeowner Manuals"}, {"name": "Warranty Claims"}]},
+    {"name": "99 - Archive", "purpose": "Superseded files moved out of the working folders"}
+  ],
+  "model_folder": {"name": "{plan_code} {plan_name}"},
+  "lot_folder": {"path": ["Phase {phase}", "Block {block}", "Lot {lot}"],
+                 "children": ["Plot Plan", "Permit Set", "Engineering", "Selections"]}
+}

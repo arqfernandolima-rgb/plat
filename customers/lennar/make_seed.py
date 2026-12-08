@@ -192,8 +192,11 @@ for f, n, t, ap, vals, stable in ATTRS:
     defs.append(d)
 os.makedirs(ROOT / "acc", exist_ok=True)
 payload = {"note": "One POST per definition to /bim360/docs/v1/projects/{projectId}/folders/{folderId}/custom-attribute-definitions. "
-                   "Definitions can't be edited via API, so dropdowns only carry stable vocabularies.",
-           "definitions": defs}
+                   "Definitions can't be edited via API, so dropdowns only carry stable vocabularies. appliesTo (not sent to ACC) "
+                   "says which kinds of files carry each attribute; folders in acc/folder_structure.json pick by kind.",
+           "definitions": defs, "appliesTo": {n: ap for _, n, _, ap, _, _ in ATTRS}}
 for target in ("acc/attribute_definitions.json", "web/src/data/acc_attribute_definitions.json"):  # web copy: the app's ACC checks
     json.dump(payload, open(ROOT / target, "w"), indent=2)
+# the web app can't import from outside web/ on Vercel, so it gets a copy of the (builder-neutral) folder structure too
+(ROOT / "web/src/data/acc_folder_structure.json").write_text((ROOT / "acc/folder_structure.json").read_text())
 print(len(L), "seed lines;", len(AM), "attribute map lines;", len(defs), "attribute definitions")

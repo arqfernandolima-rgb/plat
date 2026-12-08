@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import structure from "@/data/acc_folder_structure.json";
 import type { CheckResult } from "@/lib/aps/checks";
-import { listFolders, runS1, runS2, runS3 } from "./actions";
+import type { TreeRow } from "@/lib/aps/provision";
+import { listFolders, provisionFolders, runS1, runS2, runS3 } from "./actions";
 
 type Project = { hub: string; hubName: string; id: string; name: string };
 type Folder = { id: string; name: string };
@@ -29,6 +31,7 @@ export function Checks() {
   const [folder, setFolder] = useState("");
   const [r2, setR2] = useState<CheckResult>();
   const [r3, setR3] = useState<CheckResult>();
+  const [r5, setR5] = useState<CheckResult>();
 
   useEffect(() => {
     // Restore the last selection after mount (browser storage doesn't exist during server rendering).
@@ -129,7 +132,67 @@ export function Checks() {
         </button>
         {r3 && <Outcome r={r3} />}
       </Step>
+
+      <Step n={5} title="Set up the community folders" check="">
+        {project ? (
+          <>
+            <p>
+              Creates this folder structure under Project Files in <span className="font-semibold">{project.name}</span>,
+              plus the custom attributes on 03 - Plan Models and 04 - Lots. Only missing folders are created; nothing
+              is renamed or deleted, so it&apos;s safe to run again.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button type="button" className={small} disabled={pending}
+                onClick={() => go("plan", async () => setR5(await provisionFolders(project.hub, project.id, true)))}>
+                {running === "plan" ? "Checking the project" : "Check what's there"}
+              </button>
+              <button type="button" className={button} disabled={pending}
+                onClick={() => go("create", async () => setR5(await provisionFolders(project.hub, project.id, false)))}>
+                {running === "create" ? "Creating folders" : "Create missing folders"}
+              </button>
+            </div>
+            {r5 && <Outcome r={r5} />}
+            <FolderTree rows={r5?.summary.tree as TreeRow[] | undefined} dryRun={Boolean(r5?.summary.dryRun)} />
+          </>
+        ) : <p className="text-graphite">Pick a project in step 1.</p>}
+      </Step>
     </div>
+  );
+}
+
+type Node = { name: string; purpose?: string; role?: string; children?: Node[] };
+
+/** The planned tree; after a run, each folder shows whether it was already there or got created. */
+function FolderTree({ rows, dryRun }: { rows?: TreeRow[]; dryRun: boolean }) {
+  const state = new Map((rows ?? []).map((r) => [r.path, r.state]));
+  const label: Record<TreeRow["state"], string> = {
+    exists: "Already there", created: "Created", missing: dryRun ? "Will be created" : "Missing", failed: "Failed",
+  };
+  const flat: { path: string; name: string; depth: number; node: Node }[] = [];
+  const walk = (nodes: Node[], prefix: string, depth: number) => nodes.forEach((n) => {
+    const path = prefix ? `${prefix} / ${n.name}` : n.name;
+    flat.push({ path, name: n.name, depth, node: n });
+    if (n.children) walk(n.children, path, depth + 1);
+  });
+  walk(structure.folders as Node[], "", 0);
+  return (
+    <ul className="mt-6 border-t border-ink" aria-label="Folder structure">
+      <li className="border-b border-poche/60 py-2 font-semibold">{structure.root}</li>
+      {flat.map(({ path, name, depth, node }) => {
+        const s = state.get(path);
+        return (
+          <li key={path} className="grid grid-cols-[1fr_auto] gap-4 border-b border-poche/60 py-2"
+            style={{ paddingLeft: `${(depth + 1) * 1.25}rem` }}>
+            <span>
+              <span className={depth === 0 ? "font-semibold" : ""}>{name}</span>
+              {node.role && <span className="ml-2 bg-npblue px-1.5 py-0.5 text-sm">Managed by Plat</span>}
+              {depth === 0 && node.purpose && <span className="block text-sm text-graphite">{node.purpose}</span>}
+            </span>
+            <span className={`text-sm ${s === "failed" ? "font-semibold" : "text-graphite"}`}>{s ? label[s] : ""}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -146,7 +209,7 @@ function Step({ n, title, check, children }: { n: number; title: string; check: 
 }
 
 function Outcome({ r }: { r: CheckResult }) {
-  const rest = Object.fromEntries(Object.entries(r.summary).filter(([k]) => !["projects", "folders", "ids"].includes(k)));
+  const rest = Object.fromEntries(Object.entries(r.summary).filter(([k]) => !["projects", "folders", "ids", "tree"].includes(k)));
   return (
     <div className="mt-4" aria-live="polite">
       <p className={r.ok ? "" : "font-semibold"}>{r.ok ? "Done." : `Didn't finish: ${r.error}`}</p>

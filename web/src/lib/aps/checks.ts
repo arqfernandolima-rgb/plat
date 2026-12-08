@@ -10,11 +10,11 @@ import { APS } from "./session";
 export type Call = { method: string; path: string; status: number; ms: number; error?: unknown };
 export type CheckResult = { ok: boolean; summary: Record<string, unknown>; calls: Call[]; error?: string };
 
-const bare = (id: string) => id.replace(/^b\./, "");
-const enc = encodeURIComponent;
+export const bare = (id: string) => id.replace(/^b\./, "");
+export const enc = encodeURIComponent;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-class Client {
+export class Client {
   calls: Call[] = [];
   constructor(private token: string) {}
 
@@ -52,7 +52,7 @@ class Client {
   }
 }
 
-async function run(name: string, token: string, input: Record<string, unknown>, body: (c: Client) => Promise<Record<string, unknown>>): Promise<CheckResult> {
+export async function run(name: string, token: string, input: Record<string, unknown>, body: (c: Client) => Promise<Record<string, unknown>>): Promise<CheckResult> {
   const c = new Client(token);
   let result: CheckResult;
   try {
@@ -109,10 +109,10 @@ export function folders(token: string, hub: string, project: string) {
 }
 
 // ---------------------------------------------------------------- S2: attribute definitions
-const defsPath = (project: string, folder: string) =>
+export const defsPath = (project: string, folder: string) =>
   `/bim360/docs/v1/projects/${bare(project)}/folders/${enc(folder)}/custom-attribute-definitions`;
 
-async function listDefs(c: Client, project: string, folder: string): Promise<any[]> {
+export async function listDefs(c: Client, project: string, folder: string): Promise<any[]> {
   const out: any[] = [];
   for (let offset = 0; ; offset += 200) {
     const j = await c.must("GET", `${defsPath(project, folder)}?limit=200&offset=${offset}`);

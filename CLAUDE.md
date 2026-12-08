@@ -21,7 +21,10 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 
 ## Architecture
 - **Storage:** ACC/Forma Docs. One template project (architects: View+Download, librarians: Edit) and one
-  ACC project per community (folders `01_Models/`, `02_Lots/<lot>/`). ACC owns files, versions, permissions, locks.
+  ACC project per community. Community folder tree: `acc/folder_structure.json` (00 Community ... 03 - Plan Models,
+  04 - Lots/Phase/Block/Lot, ... 99 - Archive); Plat manages Plan Models and Lots and puts the custom attributes on
+  them. `/admin` step 5 creates the tree in a project (missing folders only, never renames or deletes).
+  ACC owns files, versions, permissions, locks.
 - **Database:** Supabase Postgres (`db/`). Owns the plan model, lineage, search, renderings, audit findings.
   A curated set of fields is written through to ACC custom attributes (`attribute_map` table).
 - **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Template library (search + plan
@@ -85,7 +88,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   customer seed. Supabase project `plat` (ref `nunifwhnaadjiqrrjbxr`) has 001, 003-005 and the Lennar seed. `examples.sql` has
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
   `snapshot.sh` exports `v_library` to the web app's bundled snapshot.
-- `acc/attribute_definitions.json` POST payloads for the 18 ACC custom attributes.
+- `acc/attribute_definitions.json` POST payloads for the 18 ACC custom attributes (+ `appliesTo` per attribute);
+  `acc/folder_structure.json` the community project folder tree. `make_seed.py` copies both into `web/src/data/`.
 - `generator/plat_gen/` the generator (see Architecture); `generator/archetypes/` archetype spec notes (A1).
 - `customers/lennar/` Lennar demo dataset: `catalog.json` (22 public plan names and specs + facade packages per
   division), `build_catalog.py` (generates every plan into `library/<code>_<Name>/`, renders sheets PDF and web

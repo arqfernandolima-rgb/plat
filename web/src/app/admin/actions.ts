@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { type CheckResult, folders, s1, s2, s3 } from "@/lib/aps/checks";
+import { provisionCommunity } from "@/lib/aps/provision";
 import { accessToken } from "@/lib/aps/session";
 
 async function withToken(fn: (token: string) => Promise<CheckResult>): Promise<CheckResult> {
@@ -35,4 +36,9 @@ export async function runS3(project: string, folder: string) {
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   return withToken((t) => s3(t, project, folder, origin));
+}
+
+export async function provisionFolders(hub: string, project: string, dryRun: boolean) {
+  if (!isProject(project) || !hub.startsWith("b.")) return bad("Pick a project in step 1 first.");
+  return withToken((t) => provisionCommunity(t, hub, project, dryRun));
 }

@@ -1,5 +1,5 @@
 {
-  "note": "One POST per definition to /bim360/docs/v1/projects/{projectId}/folders/{folderId}/custom-attribute-definitions. Definitions can't be edited via API, so dropdowns only carry stable vocabularies.",
+  "note": "One POST per definition to /bim360/docs/v1/projects/{projectId}/folders/{folderId}/custom-attribute-definitions. Definitions can't be edited via API, so dropdowns only carry stable vocabularies. appliesTo (not sent to ACC) says which kinds of files carry each attribute; folders in acc/folder_structure.json pick by kind.",
   "definitions": [
     {
       "name": "Plan Code",
@@ -139,5 +139,85 @@
       "name": "Lot",
       "type": "string"
     }
-  ]
+  ],
+  "appliesTo": {
+    "Plan Code": [
+      "template",
+      "community_model",
+      "lot_plan"
+    ],
+    "Plan Name": [
+      "template",
+      "community_model",
+      "lot_plan"
+    ],
+    "Division": [
+      "template",
+      "community_model",
+      "lot_plan"
+    ],
+    "Collection": [
+      "template",
+      "community_model",
+      "lot_plan"
+    ],
+    "Archetype": [
+      "template",
+      "community_model"
+    ],
+    "Status": [
+      "template",
+      "community_model"
+    ],
+    "Product Type": [
+      "template",
+      "community_model",
+      "lot_plan"
+    ],
+    "Stories": [
+      "template",
+      "community_model",
+      "lot_plan"
+    ],
+    "Beds": [
+      "template",
+      "community_model",
+      "lot_plan"
+    ],
+    "Baths": [
+      "template",
+      "community_model",
+      "lot_plan"
+    ],
+    "Garage": [
+      "template",
+      "community_model",
+      "lot_plan"
+    ],
+    "Heated SF": [
+      "template",
+      "community_model",
+      "lot_plan"
+    ],
+    "Min Lot Width": [
+      "template",
+      "community_model"
+    ],
+    "Swing": [
+      "lot_plan"
+    ],
+    "Facade": [
+      "lot_plan"
+    ],
+    "Source Template": [
+      "community_model"
+    ],
+    "Source Version": [
+      "community_model",
+      "lot_plan"
+    ],
+    "Lot": [
+      "lot_plan"
+    ]
+  }
 }

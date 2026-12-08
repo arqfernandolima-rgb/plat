@@ -277,7 +277,14 @@
       "source": "Lennar",
       "generated": [],
       "revision": 2,
-      "status": "released"
+      "status": "released",
+      "facade_overrides": {
+        "E": {
+          "gable_fill": "SID-01",
+          "description": "Stucco with horizontal bands and window surrounds, shutters, Dutch-gable roof with a lap-siding gable",
+          "redrawn_from": "approved rendering, 2026-12-08"
+        }
+      }
     },
     {
       "name": "Concord",

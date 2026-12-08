@@ -1272,13 +1272,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/L006/L006_Jefferson_L_sheets.pdf",
-        "bytes": 663954
+        "bytes": 671730
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/L006/L006_Jefferson_L.dxf",
-        "bytes": 372216
+        "bytes": 372844
       },
       {
         "label": "Plot style (CTB)",

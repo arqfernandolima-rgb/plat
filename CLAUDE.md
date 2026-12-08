@@ -21,12 +21,23 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 6. When a template or community model changes, everything built from it is flagged. Nothing auto-updates.
 
 ## Architecture
-- **Storage:** ACC/Forma Docs. One template project (architects: View+Download, librarians: Edit) and one
-  ACC project per community. Community folder tree: `acc/folder_structure.json` (00 Community ... 03 - Plan Models,
+- **Storage:** ACC/Forma Docs. One plan library project, "Plat - Plan Library" (architects: View+Download,
+  librarians: Edit), and one ACC project per community. Community folder tree: `acc/folder_structure.json` (00 Community ... 03 - Plan Models,
   04 - Lots/Phase/Block/Lot, ... 99 - Archive); Plat manages Plan Models and Lots and puts the custom attributes on
   them. `/admin` step 5 creates the tree in a project (missing folders only, never renames or deletes); step 6
   fills the sample community project from `web/src/data/community_sample.json` (model and lot folders, uploads,
   custom attributes; skips files already there, fixes their attributes, time-boxed to ~230 s per run).
+  Plan library tree: `acc/library_structure.json` (00 - Library Standards: CTB and Materials.csv; 01 - Templates /
+  <Division> / <code> <Name> with the template DXF, sheets PDF and CTB plus a Renderings folder for the approved
+  renderings; 90 - Legacy Imports for archive copies; 99 - Retired). `/admin` step 7 (`lib/aps/library.ts`) publishes
+  the live library there: only on a project whose name contains "Plan Library" (`LIBRARY_PROJECT_MATCH`), creates
+  missing folders, the attribute definitions on 01, 90 and 99 (kinds template and rendering in `attribute_map`), uploads
+  with attributes (template files: Plan Code ... Min Lot Width plus Facades, Revision and Plat Link, a link back to the
+  plan page; renderings: Plan Code, Plan Name, Division, Facade, Style, Plat Link), fixes attributes on files already
+  there, and uploads a new version when a file changed (storage size for drawings; another approved rendering). Each
+  run records folders and files (version, Forma web link) through `forma_record()` into `acc_folders` and `acc_files`
+  (`templates.dwg_file_id`, `renderings.image_file_id`) plus a `jobs` row; the plan page links to the plan folder,
+  drawing, sheets and renderings in Forma (`v_forma`), and library cards say "In Forma". Time-boxed like step 6.
   ACC owns files, versions, permissions, locks.
 - **Database:** Supabase Postgres (`db/`). Owns the plan model, lineage, search, renderings, audit findings.
   A curated set of fields is written through to ACC custom attributes (`attribute_map` table). `006_app.sql`
@@ -143,13 +154,15 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 ## Repo layout
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
   `003_attribute_map.sql`, `004_library_view.sql` (web read model), `005_rls.sql` (row level security),
-  `006_app.sql` (app areas, see Architecture), `007_renderings.sql`. Then a customer seed. Supabase project `plat` (ref
-  `nunifwhnaadjiqrrjbxr`) has 001, 003-007 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
+  `006_app.sql` (app areas, see Architecture), `007_renderings.sql`, `008_forma.sql` (Forma links: `acc_folders`,
+  `acc_files` columns, `forma_record()`, `v_forma`, new attributes). Then a customer seed. Supabase project `plat` (ref
+  `nunifwhnaadjiqrrjbxr`) has 001, 003-008 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
   costs, health, activity). `examples.sql` has
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
   `snapshot.sh` exports `v_library`, `v_communities` and `v_activity` to the web app's bundled snapshots.
-- `acc/attribute_definitions.json` POST payloads for the 18 ACC custom attributes (+ `appliesTo` per attribute);
-  `acc/folder_structure.json` the community project folder tree. `make_seed.py` copies both into `web/src/data/`.
+- `acc/attribute_definitions.json` POST payloads for the 22 ACC custom attributes (+ `appliesTo` per attribute: template,
+  community_model, lot_plan, rendering); `acc/folder_structure.json` the community project folder tree;
+  `acc/library_structure.json` the plan library project tree. `make_seed.py` copies all three into `web/src/data/`.
 - `generator/plat_gen/` the generator (see Architecture); `generator/archetypes/` archetype spec notes (A1).
 - `customers/lennar/` Lennar demo dataset: `catalog.json` (22 public plan names and specs + facade packages per
   division; a plan's `facade_overrides` changes a division facade for that plan only, e.g. Atlanta D and E, Blackburn E,
@@ -169,7 +182,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `costs.sql` (cost items, `unit_costs.json` simulated Houston prices with division factors, quantities),
   `health.sql` (audit run: checks, similarity, findings) and `activity.sql` (Home feed history).
   Rebuild order: `build_catalog.py`, `make_seed.py`, `build_community.py`, `build_directory.py`,
-  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `seed.sql`,
+  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `seed.sql`,
   `communities/grand-magnolia.sql`, `communities/directory.sql`, `costs.sql`, `health.sql`, `activity.sql`, then
   `db/snapshot.sh`. All of them are idempotent and can be re-run.
 - `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.

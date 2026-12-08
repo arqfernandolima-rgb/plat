@@ -58,9 +58,9 @@ MAT_SRC = {
 }
 ALL = ["template", "community_model", "lot_plan"]
 ATTRS = [  # field, ACC name, type, applies_to, dropdown values, stable vocab
-    ("plan_code", "Plan Code", "string", ALL, None, True),
-    ("plan_name", "Plan Name", "string", ALL, None, True),
-    ("division", "Division", "string", ALL, None, False),
+    ("plan_code", "Plan Code", "string", ALL + ["rendering"], None, True),
+    ("plan_name", "Plan Name", "string", ALL + ["rendering"], None, True),
+    ("division", "Division", "string", ALL + ["rendering"], None, False),
     ("collection", "Collection", "string", ALL, None, False),
     ("archetype", "Archetype", "array", ["template", "community_model"], [f"A{i}" for i in range(1, 9)], True),
     ("status", "Status", "array", ["template", "community_model"], ["Draft", "In Review", "Released", "Retired"], True),
@@ -72,10 +72,15 @@ ATTRS = [  # field, ACC name, type, applies_to, dropdown values, stable vocab
     ("heated_sf", "Heated SF", "string", ALL, None, True),
     ("min_lot_width", "Min Lot Width", "array", ["template", "community_model"], ["20", "24", "30", "35", "40", "45", "50", "55", "60", "65", "70"], True),
     ("swing", "Swing", "array", ["lot_plan"], ["L", "R"], True),
-    ("facade", "Facade", "string", ["lot_plan"], None, False),
+    ("facade", "Facade", "string", ["lot_plan", "rendering"], None, False),
     ("source_template", "Source Template", "string", ["community_model"], None, True),
     ("source_version", "Source Version", "string", ["community_model", "lot_plan"], None, True),
     ("lot", "Lot", "string", ["lot_plan"], None, True),
+    # plan library project (template drawings and their approved renderings)
+    ("facades", "Facades", "string", ["template"], None, False),
+    ("revision", "Revision", "string", ["template"], None, True),
+    ("style", "Style", "string", ["rendering"], None, False),
+    ("plat_link", "Plat Link", "string", ["template", "rendering"], None, True),
 ]
 
 L = ["-- Lennar demo dataset for Plat (run after db/001-003). Public Lennar names; generated geometry.", "begin;", ""]
@@ -224,4 +229,5 @@ for target in ("acc/attribute_definitions.json", "web/src/data/acc_attribute_def
     json.dump(payload, open(ROOT / target, "w"), indent=2)
 # the web app can't import from outside web/ on Vercel, so it gets a copy of the (builder-neutral) folder structure too
 (ROOT / "web/src/data/acc_folder_structure.json").write_text((ROOT / "acc/folder_structure.json").read_text())
+(ROOT / "web/src/data/acc_library_structure.json").write_text((ROOT / "acc/library_structure.json").read_text())
 print(len(L), "seed lines;", len(AM), "attribute map lines;", len(defs), "attribute definitions")

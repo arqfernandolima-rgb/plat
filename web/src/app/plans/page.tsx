@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
-  type Query, type Template, assetsFor, baths, beds, costRange, feet, garage, getApprovedRenderings, getLibrary, moneyRange, needsReview,
+  type Query, type Template, assetsFor, baths, beds, costRange, feet, garage, getApprovedRenderings, getForma, getLibrary, moneyRange, needsReview,
   parseQuery, search, sf, stories, statusLabel,
 } from "@/lib/library";
 import { link, ReviewTag, Score } from "../ui";
@@ -30,6 +30,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/plans">["se
   const query = parseQuery(await searchParams);
   const { templates, source } = await getLibrary();
   const renderings = await getApprovedRenderings();
+  const forma = await getForma();
   const hits = search(templates, query);
   const filtered = Boolean(query.q || query.beds || query.stories || query.sf || query.lot || query.state || query.price || query.health);
   const review = templates.filter(needsReview).length;
@@ -50,7 +51,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/plans">["se
       </div>
       {hits.length ? (
         <ul className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
-          {hits.map((t) => <Card key={t.id} t={t} renderings={renderings[t.plan_code] ?? {}} />)}
+          {hits.map((t) => <Card key={t.id} t={t} renderings={renderings[t.plan_code] ?? {}} inForma={Boolean(forma[t.plan_code])} />)}
         </ul>
       ) : (
         <div className="mt-10 max-w-xl">
@@ -110,7 +111,7 @@ function SearchForm({ query, states }: { query: Query; states: string[] }) {
   );
 }
 
-function Card({ t, renderings }: { t: Template; renderings: Record<string, string> }) {
+function Card({ t, renderings, inForma }: { t: Template; renderings: Record<string, string>; inForma: boolean }) {
   const assets = assetsFor(t.plan_code);
   const first = t.facades.map((f) => assets.elevations[f.label]).find(Boolean);
   const rendering = t.facades.map((f) => renderings[f.label]).find(Boolean);
@@ -133,6 +134,7 @@ function Card({ t, renderings }: { t: Template; renderings: Record<string, strin
           ) : (
             <p className="absolute inset-0 grid place-items-center text-sm text-graphite">No drawings yet</p>
           )}
+          {inForma && <span className="absolute left-0 top-0 bg-paper/90 px-2 py-0.5 text-xs text-ink">In Forma</span>}
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-3">
           <h2 className="condensed text-3xl font-semibold tracking-tight group-hover:underline group-hover:decoration-npblue group-hover:decoration-4 group-hover:underline-offset-4">

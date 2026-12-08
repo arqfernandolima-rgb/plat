@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import definitions from "@/data/acc_attribute_definitions.json";
 import structure from "@/data/acc_folder_structure.json";
+import library from "@/data/acc_library_structure.json";
 import type { CheckResult } from "@/lib/aps/checks";
+import type { LibraryRow } from "@/lib/aps/library";
 import type { FileRow } from "@/lib/aps/populate";
 import type { TreeRow } from "@/lib/aps/provision";
-import { fillSample, listFolders, provisionFolders, runS1, runS2, runS3 } from "./actions";
+import { fillSample, listFolders, provisionFolders, publishPlanLibrary, runS1, runS2, runS3 } from "./actions";
 
 type Project = { hub: string; hubName: string; id: string; name: string };
 type Folder = { id: string; name: string };
 const STORE = "plat-acc-checks";
+const definitionCount = definitions.definitions.length;
 
 function load(): { project?: Project; folder?: string } {
   try { return JSON.parse(localStorage.getItem(STORE) ?? "{}"); } catch { return {}; }
@@ -36,6 +40,7 @@ export function Checks({ sample }: { sample: Sample }) {
   const [r3, setR3] = useState<CheckResult>();
   const [r5, setR5] = useState<CheckResult>();
   const [r6, setR6] = useState<CheckResult>();
+  const [r7, setR7] = useState<CheckResult>();
 
   useEffect(() => {
     // Restore the last selection after mount (browser storage doesn't exist during server rendering).
@@ -115,7 +120,7 @@ export function Checks({ sample }: { sample: Sample }) {
         ) : <p className="text-graphite">Pick a project in step 1.</p>}
       </Step>
 
-      <Step n={3} title="Create the 18 custom attributes" check="S2">
+      <Step n={3} title={`Create the ${definitionCount} custom attributes`} check="S2">
         <p className="text-graphite">Creates the attribute definitions on the test folder, then tries a duplicate name and a dropdown edit.</p>
         <button type="button" className={`${button} mt-3`} disabled={pending || !ready}
           onClick={() => go("s2", async () => setR2(await runS2(project!.id, folder)))}>
@@ -190,18 +195,51 @@ export function Checks({ sample }: { sample: Sample }) {
           </>
         ) : <p className="text-graphite">Pick a project in step 1.</p>}
       </Step>
+
+      <Step n={7} title="Publish the plan library to Forma" check="">
+        {project ? (
+          <>
+            <p>
+              Puts every plan in the library into <span className="font-semibold">{project.name}</span>: a folder per
+              division and plan under {library.folders.map((f) => f.name).filter((n) => /Templates|Legacy/.test(n)).join(" and ")},
+              with the template drawing, sheets and plot style, a Renderings folder with the approved renderings, and the
+              custom attributes on every file. Library standards go in {library.folders[0].name}. A file that changed
+              since the last run gets a new version; nothing is renamed or deleted, so it&apos;s safe to run again.
+              Large runs stop after about four minutes: run again to finish.
+            </p>
+            {!project.name.toLowerCase().includes("plan library") && (
+              <p className="mt-2 border-l-4 border-ink bg-trace px-4 py-3">
+                This only runs on the plan library project (its name contains &quot;Plan Library&quot;). Pick it in step 1.
+              </p>
+            )}
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button type="button" className={small} disabled={pending}
+                onClick={() => go("library-plan", async () => setR7(await publishPlanLibrary(project.hub, project.id, true)))}>
+                {running === "library-plan" ? "Checking the project" : "Check what's there"}
+              </button>
+              <button type="button" className={button} disabled={pending || !project.name.toLowerCase().includes("plan library")}
+                onClick={() => go("library-publish", async () => setR7(await publishPlanLibrary(project.hub, project.id, false)))}>
+                {running === "library-publish" ? "Publishing, up to four minutes" : "Publish the library"}
+              </button>
+            </div>
+            {r7 && <Outcome r={r7} />}
+            <FileList rows={r7?.summary.rows as LibraryRow[] | undefined} />
+          </>
+        ) : <p className="text-graphite">Pick a project in step 1.</p>}
+      </Step>
     </div>
   );
 }
 
-/** Each sample file and what happened to it on the last run. */
-function FileList({ rows }: { rows?: FileRow[] }) {
+/** Each file and what happened to it on the last run. */
+function FileList({ rows }: { rows?: (FileRow | LibraryRow)[] }) {
   if (!rows?.length) return null;
-  const label: Record<FileRow["state"], string> = {
-    uploaded: "Uploaded", exists: "Already there", fixed: "Attributes fixed", pending: "Not uploaded", failed: "Failed",
+  const label: Record<LibraryRow["state"], string> = {
+    uploaded: "Uploaded", versioned: "New version", exists: "Already there", fixed: "Attributes fixed", pending: "Not uploaded",
+    failed: "Failed",
   };
   return (
-    <ul className="mt-6 border-t border-ink" aria-label="Sample files">
+    <ul className="mt-6 border-t border-ink" aria-label="Files">
       {rows.map((r) => (
         <li key={r.path} className="grid grid-cols-[1fr_auto] gap-4 border-b border-poche/60 py-2 text-sm">
           <span className="break-all">{r.path}{r.note && <span className="block text-graphite">{r.note}</span>}</span>

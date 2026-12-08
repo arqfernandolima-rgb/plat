@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  type Template, assetsFor, baths, beds, costRange, day, feet, garage, getApprovedRenderings, getLibrary, getTemplate, keeps, moneyRange, openIssues,
+  type Template, assetsFor, baths, beds, costRange, day, feet, garage, getApprovedRenderings, getForma, getLibrary, getTemplate, keeps, moneyRange, openIssues,
   sf, statusLabel, stories,
 } from "@/lib/library";
 import { link, Score, SectionTitle } from "../../ui";
@@ -26,6 +26,7 @@ const feetIn = (v: number) => {
   const inches = Math.round(v * 12);
   return `${Math.floor(inches / 12)}'-${inches % 12}"`;
 };
+const FORMA_ROLE: Record<string, string> = { plan_dwg: "Drawing (DXF)", sheets_pdf: "Sheets (PDF)", other: "Plot style (CTB)" };
 const kb = (n: number) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.round(n / 1e3)} KB`);
 const AREA: Record<string, string> = {
   drawings: "Drawings", standard: "Drawing standard", metadata: "Metadata", renderings: "Renderings", cost: "Cost",
@@ -36,6 +37,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
   if (!t) notFound();
   const assets = assetsFor(t.plan_code);
   const renderings = (await getApprovedRenderings())[t.plan_code] ?? {};
+  const forma = (await getForma())[t.plan_code];
   const footprint = t.footprint_ft.w && t.footprint_ft.d ? `${feetIn(Number(t.footprint_ft.w))} x ${feetIn(Number(t.footprint_ft.d))}` : "–";
   const cost = costRange(t);
   const schedule: [string, React.ReactNode][] = [
@@ -78,7 +80,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">
       <Link href="/plans" className={`text-sm text-graphite ${link}`}>Plan Library</Link>
       <div className="mt-6">{titleBlock}</div>
-      <StyleStrip t={t} elevations={assets.elevations} renderings={renderings} />
+      <StyleStrip t={t} elevations={assets.elevations} renderings={renderings} forma={forma?.renderings ?? {}} />
       <div className="mt-14 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
           <section aria-labelledby="plan">
@@ -179,6 +181,29 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
               </div>
             ))}
           </dl>
+
+          <h2 className="condensed mt-8 text-xl font-semibold">In Forma</h2>
+          {forma?.folder?.url ? (
+            <>
+              <a href={forma.folder.url} target="_blank" rel="noreferrer"
+                className="mt-2 flex h-11 w-full items-center justify-center bg-ink px-4 font-medium text-paper hover:bg-graphite">
+                Open the plan folder in Forma
+              </a>
+              <ul className="mt-3 border-t border-ink">
+                {forma.files.map((f) => (
+                  <li key={f.name} className="border-b border-poche/60">
+                    <a href={f.url ?? forma.folder!.url!} target="_blank" rel="noreferrer" className="flex justify-between gap-3 py-2 hover:bg-trace">
+                      <span className="underline decoration-npblue decoration-2 underline-offset-4">{FORMA_ROLE[f.role] ?? f.name}</span>
+                      <span className="text-graphite">version {f.version}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 break-words text-sm text-graphite">{forma.folder.path}</p>
+            </>
+          ) : (
+            <p className="mt-2 border-t border-ink pt-2 text-graphite">Not in the plan library project yet. Publishing it is step 7 of ACC setup.</p>
+          )}
 
           <h2 className="condensed mt-8 text-xl font-semibold">Files</h2>
           <ul className="mt-2 border-t border-ink">

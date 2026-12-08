@@ -160,6 +160,30 @@ export async function getApprovedRenderings(): Promise<Record<string, Record<str
   return out;
 }
 
+export type FormaFile = { role: "plan_dwg" | "sheets_pdf" | "other"; name: string; url: string | null; version: number };
+export type Forma = {
+  folder: { url: string | null; path: string } | null;
+  files: FormaFile[];
+  renderings: Record<string, { url: string | null; version: number }>;
+};
+
+/** Where each plan lives in the plan library project in Forma (ACC Docs), by plan code; empty until published. */
+export async function getForma(): Promise<Record<string, Forma>> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(DATA_TAG);
+  if (!supabase()) return {};
+  try {
+    const out: Record<string, Forma> = {};
+    for (const r of await rows<Forma & { plan_code: string }>("v_forma?select=plan_code,folder,files,renderings")) {
+      if (r.folder || r.files.length) out[r.plan_code] = { folder: r.folder, files: r.files, renderings: r.renderings };
+    }
+    return out;
+  } catch {
+    return {}; // a database without db/008_forma.sql yet
+  }
+}
+
 export async function getLibrary(): Promise<{ templates: Template[]; source: "database" | "snapshot" }> {
   "use cache";
   cacheLife("minutes");

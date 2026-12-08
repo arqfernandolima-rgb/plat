@@ -138,23 +138,42 @@
     {
       "name": "Lot",
       "type": "string"
+    },
+    {
+      "name": "Facades",
+      "type": "string"
+    },
+    {
+      "name": "Revision",
+      "type": "string"
+    },
+    {
+      "name": "Style",
+      "type": "string"
+    },
+    {
+      "name": "Plat Link",
+      "type": "string"
     }
   ],
   "appliesTo": {
     "Plan Code": [
       "template",
       "community_model",
-      "lot_plan"
+      "lot_plan",
+      "rendering"
     ],
     "Plan Name": [
       "template",
       "community_model",
-      "lot_plan"
+      "lot_plan",
+      "rendering"
     ],
     "Division": [
       "template",
       "community_model",
-      "lot_plan"
+      "lot_plan",
+      "rendering"
     ],
     "Collection": [
       "template",
@@ -207,7 +226,8 @@
       "lot_plan"
     ],
     "Facade": [
-      "lot_plan"
+      "lot_plan",
+      "rendering"
     ],
     "Source Template": [
       "community_model"
@@ -218,6 +238,19 @@
     ],
     "Lot": [
       "lot_plan"
+    ],
+    "Facades": [
+      "template"
+    ],
+    "Revision": [
+      "template"
+    ],
+    "Style": [
+      "rendering"
+    ],
+    "Plat Link": [
+      "template",
+      "rendering"
     ]
   }
 }

@@ -1,8 +1,8 @@
 -- Plat - ACC custom attribute write-through map (builder-neutral). Run after 001_schema.sql.
 begin;
-insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('plan_code', 'Plan Code', 'string', array['template', 'community_model', 'lot_plan']::text[], null, true);
-insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('plan_name', 'Plan Name', 'string', array['template', 'community_model', 'lot_plan']::text[], null, true);
-insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('division', 'Division', 'string', array['template', 'community_model', 'lot_plan']::text[], null, false);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('plan_code', 'Plan Code', 'string', array['template', 'community_model', 'lot_plan', 'rendering']::text[], null, true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('plan_name', 'Plan Name', 'string', array['template', 'community_model', 'lot_plan', 'rendering']::text[], null, true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('division', 'Division', 'string', array['template', 'community_model', 'lot_plan', 'rendering']::text[], null, false);
 insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('collection', 'Collection', 'string', array['template', 'community_model', 'lot_plan']::text[], null, false);
 insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('archetype', 'Archetype', 'array', array['template', 'community_model']::text[], array['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8']::text[], true);
 insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('status', 'Status', 'array', array['template', 'community_model']::text[], array['Draft', 'In Review', 'Released', 'Retired']::text[], true);
@@ -14,8 +14,12 @@ insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values
 insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('heated_sf', 'Heated SF', 'string', array['template', 'community_model', 'lot_plan']::text[], null, true);
 insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('min_lot_width', 'Min Lot Width', 'array', array['template', 'community_model']::text[], array['20', '24', '30', '35', '40', '45', '50', '55', '60', '65', '70']::text[], true);
 insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('swing', 'Swing', 'array', array['lot_plan']::text[], array['L', 'R']::text[], true);
-insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('facade', 'Facade', 'string', array['lot_plan']::text[], null, false);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('facade', 'Facade', 'string', array['lot_plan', 'rendering']::text[], null, false);
 insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('source_template', 'Source Template', 'string', array['community_model']::text[], null, true);
 insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('source_version', 'Source Version', 'string', array['community_model', 'lot_plan']::text[], null, true);
 insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('lot', 'Lot', 'string', array['lot_plan']::text[], null, true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('facades', 'Facades', 'string', array['template']::text[], null, false);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('revision', 'Revision', 'string', array['template']::text[], null, true);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('style', 'Style', 'string', array['rendering']::text[], null, false);
+insert into attribute_map (field, acc_name, acc_type, applies_to, allowed_values, stable_vocab) values ('plat_link', 'Plat Link', 'string', array['template', 'rendering']::text[], null, true);
 commit;

@@ -12,8 +12,8 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-10 sm:px-6">
       <h1 className="condensed text-5xl font-semibold tracking-tight">ACC connection</h1>
       <p className="mt-3 max-w-2xl text-lg text-graphite">
-        Checks the Autodesk platform behavior Plat depends on and sets up community projects, against your hub, with
-        your Autodesk sign-in. Use a throwaway folder for the checks: they create attributes and upload a test file.
+        Checks the Autodesk platform behavior Plat depends on, sets up community projects and publishes the plan
+        library to Forma, against your hub, with your Autodesk sign-in. Use a throwaway folder for the checks: they create attributes and upload a test file.
       </p>
       <Suspense fallback={<p className="mt-8 text-graphite">Checking your sign-in.</p>}>
         <Status searchParams={searchParams} />

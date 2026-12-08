@@ -5,8 +5,9 @@ const k = (n: number) => `$${Math.round(n / 1000).toLocaleString("en-US")}k`;
 
 /** Every facade side by side: the approved rendering (or the elevation drawing until there is one), the style and
  * what it costs to build. One view, no tabs. */
-export function StyleStrip({ t, elevations, renderings }: {
+export function StyleStrip({ t, elevations, renderings, forma }: {
   t: Template; elevations: Record<string, Picture>; renderings: Record<string, string>;
+  forma: Record<string, { url: string | null; version: number }>;
 }) {
   if (!t.facades.length) return <p className="text-graphite">No facades yet.</p>;
   const cols = t.facades.length >= 3 ? "lg:grid-cols-3" : t.facades.length === 2 ? "lg:grid-cols-2" : "";
@@ -49,6 +50,12 @@ export function StyleStrip({ t, elevations, renderings }: {
                 )}
               </div>
               {f.description && <p className="mt-2 text-graphite">{f.description}.</p>}
+              {rendering && forma[f.label]?.url && (
+                <a href={forma[f.label].url!} target="_blank" rel="noreferrer"
+                  className="mt-2 inline-block text-sm underline decoration-npblue decoration-2 underline-offset-4">
+                  Rendering in Forma, version {forma[f.label].version}
+                </a>
+              )}
               <details className="mt-2 text-sm">
                 <summary className="cursor-pointer text-graphite hover:text-ink">
                   {f.materials.length} materials{rendering && pic ? " and the elevation drawing" : ""}

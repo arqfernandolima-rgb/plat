@@ -1,10 +1,13 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { type CheckResult, folders, s1, s2, s3 } from "@/lib/aps/checks";
+import { publishLibrary } from "@/lib/aps/library";
 import { populateCommunity } from "@/lib/aps/populate";
 import { provisionCommunity } from "@/lib/aps/provision";
 import { accessToken } from "@/lib/aps/session";
+import { DATA_TAG } from "@/lib/library";
 
 async function withToken(fn: (token: string) => Promise<CheckResult>): Promise<CheckResult> {
   try {
@@ -52,4 +55,12 @@ export async function fillSample(hub: string, project: string, dryRun: boolean) 
   if (!isProject(project) || !hub.startsWith("b.")) return bad("Pick a project in step 1 first.");
   const origin = await siteOrigin();
   return withToken((t) => populateCommunity(t, hub, project, origin, dryRun));
+}
+
+export async function publishPlanLibrary(hub: string, project: string, dryRun: boolean) {
+  if (!isProject(project) || !hub.startsWith("b.")) return bad("Pick a project in step 1 first.");
+  const origin = await siteOrigin();
+  const r = await withToken((t) => publishLibrary(t, hub, project, origin, dryRun));
+  if (!dryRun && r.ok) updateTag(DATA_TAG); // plan pages pick up the new Forma links
+  return r;
 }

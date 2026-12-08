@@ -28,7 +28,7 @@ export function Generator({ plans, pilot, photoPlans, done, missing }: {
     setRunning(true);
     const queue = rows.flatMap((r, i) => (r.state === "done" ? [] : [i]));
     let stop = false;
-    // Two at a time: about half the wait, and well inside the image model's rate limits.
+    // Four at a time: a quarter of the wait, still well inside the image model's rate limits (429s are retried).
     const worker = async () => {
       while (!stop && queue.length) {
         const i = queue.shift()!;
@@ -43,7 +43,7 @@ export function Generator({ plans, pilot, photoPlans, done, missing }: {
         router.refresh();
       }
     };
-    await Promise.all([worker(), worker()]);
+    await Promise.all([worker(), worker(), worker(), worker()]);
     setRunning(false);
   }
   const queueMissing = () => setRows((rs) => {

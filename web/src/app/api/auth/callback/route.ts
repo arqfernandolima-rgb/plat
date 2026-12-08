@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
-  SESSION_COOKIE, STATE_COOKIE, callbackUrl, cookieOptions, seal, tokenRequest, userName,
+  RETURN_COOKIE, SESSION_COOKIE, STATE_COOKIE, callbackUrl, cookieOptions, seal, tokenRequest, userName,
 } from "@/lib/aps/session";
 
 export async function GET(request: NextRequest) {
   const p = request.nextUrl.searchParams;
   const back = (problem?: string) => {
-    const url = new URL("/admin", request.nextUrl.origin);
+    const next = request.cookies.get(RETURN_COOKIE)?.value;
+    const url = new URL(!problem && next?.startsWith("/") && !next.startsWith("//") ? next : "/admin", request.nextUrl.origin);
     if (problem) url.searchParams.set("auth_error", problem);
     return url;
   };
@@ -24,6 +25,7 @@ export async function GET(request: NextRequest) {
     const res = NextResponse.redirect(back());
     res.cookies.set(SESSION_COOKIE, seal(session), cookieOptions);
     res.cookies.delete(STATE_COOKIE);
+    res.cookies.delete(RETURN_COOKIE);
     return res;
   } catch (e) {
     return NextResponse.redirect(back((e as Error).message));

@@ -202,7 +202,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
               <p className="mt-2 break-words text-sm text-graphite">{forma.folder.path}</p>
             </>
           ) : (
-            <p className="mt-2 border-t border-ink pt-2 text-graphite">Not in the plan library project yet. Publishing it is step 7 of ACC setup.</p>
+            <p className="mt-2 border-t border-ink pt-2 text-graphite">Not in the plan library project yet. Publishing it is step 7 of Forma setup.</p>
           )}
 
           <h2 className="condensed mt-8 text-xl font-semibold">Files</h2>
@@ -256,7 +256,7 @@ function Usage({ t }: { t: Template }) {
                 <td className="py-2">{u.city}, {u.state} <span className="text-graphite">{u.metro}</span></td>
                 <td className="hidden py-2 text-graphite sm:table-cell">{u.collection ?? "–"}</td>
                 <td className="py-2 text-right text-sm">
-                  {u.acc ? <span className="bg-npblue px-1.5 py-0.5">ACC project{u.lots ? `, ${u.lots} lots` : ""}</span>
+                  {u.acc ? <span className="bg-npblue px-1.5 py-0.5">In Forma{u.lots ? `, ${u.lots} lots` : ""}</span>
                     : <span className="text-graphite">Directory</span>}
                 </td>
               </tr>

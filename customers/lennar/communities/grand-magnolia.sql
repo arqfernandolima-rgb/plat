@@ -4,6 +4,8 @@ begin;
 update communities set acc_hub_id = 'b.3e435edd-b0b3-48f2-94aa-836934311cd4', acc_project_id = 'b.d9b2d97e-e136-453b-aa8a-d88d7db3beac', provisioned_at = coalesce(provisioned_at, '2026-12-05') where id = (select co.id from communities co join divisions d on d.id = co.division_id where d.code = 'HOU' and co.name = 'Grand Magnolia');
 -- directory fields (db/006_app.sql); comment them out on a database without them
 update communities set code = 'GMAG', source = 'plat', status = 'active', metro = 'Houston', created_at = '2026-10-01' where id = (select co.id from communities co join divisions d on d.id = co.division_id where d.code = 'HOU' and co.name = 'Grand Magnolia');
+-- onboarding and snapshot fields (db/009_onboarding.sql)
+update communities set address_line = '21100 Cypress Rail Lane', postal_code = '77354', timezone = 'America/Chicago', lots_planned = 48, forma_url = 'https://acc.autodesk.com/docs/files/projects/d9b2d97e-e136-453b-aa8a-d88d7db3beac', onboarded_at = coalesce(onboarded_at, '2026-10-01') where id = (select co.id from communities co join divisions d on d.id = co.division_id where d.code = 'HOU' and co.name = 'Grand Magnolia');
 insert into community_models (community_id, template_id, source_version_urn, source_version_number, model_name, status, heated_sf, customizations, created_at, collection)
 select (select co.id from communities co join divisions d on d.id = co.division_id where d.code = 'HOU' and co.name = 'Grand Magnolia'), t.id, 'plat:library/1474@rev2', 2, '1474 Newlin', 'released', 1473, '{"title_block_community": "Grand Magnolia"}'::jsonb, '2026-10-05T14:00:00-05:00', 'Watermill'
 from templates t join divisions d on d.id = t.division_id where d.code = 'HOU' and t.plan_code = '1474'

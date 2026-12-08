@@ -95,7 +95,7 @@ export type Assets = {
 export type CommunityModel = {
   plan_code: string; plan_name: string; model_name: string; collection: string | null; status: string; url: string | null;
   source_version: number; template_revision: number; adopted: string; heated_sf: number; beds: number; stories: number;
-  template_status: string; lots: number;
+  template_status: string; lots: number; forma_url?: string | null; library_version?: number | null;
 };
 export type Lot = {
   phase: string; block: string; lot: string; address: string | null; status: string; sold_at: string | null;
@@ -106,6 +106,9 @@ export type Community = {
   id: string; slug: string; name: string; code: string | null; city: string | null; state: string | null; metro: string | null;
   source: "plat" | "public_listing" | "sample"; status: string; listing_url: string | null;
   division: { code: string; name: string }; acc_project_id: string | null; provisioned_at: string | null; created_at: string;
+  address_line?: string | null; postal_code?: string | null; latitude?: number | null; longitude?: number | null;
+  timezone?: string | null; lots_planned?: number | null; picture_url?: string | null; forma_url?: string | null;
+  onboarded_at?: string | null; onboarding_stage?: string | null;
   models: CommunityModel[]; lots: Lot[];
 };
 export type Activity = {
@@ -218,6 +221,13 @@ export async function getActivity(limit = 60): Promise<Activity[]> {
   if (!supabase()) return (activitySnapshot as unknown as Activity[]).slice(0, limit);
   return rows<Activity>(`v_activity?select=at,kind,title,detail,actor,href,plan_code,plan_name,community_slug,community&order=at.desc&limit=${limit}`);
 }
+
+/** Onboarding started in the wizard but not finished. */
+export const inProgress = (c: Community) => Boolean(c.onboarding_stage && !c.onboarded_at);
+/** Has its own Forma project and is run through Plat. */
+export const inForma = (c: Community) => Boolean(c.acc_project_id && !inProgress(c));
+export const formaUrl = (c: Community) =>
+  c.forma_url ?? (c.acc_project_id ? `https://acc.autodesk.com/docs/files/projects/${c.acc_project_id.replace(/^b\./, "")}` : null);
 
 export function assetsFor(code: string): Assets {
   return (assetManifest as Record<string, Assets>)[code] ?? { elevations: {}, files: [] };

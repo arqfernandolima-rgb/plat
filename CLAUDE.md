@@ -49,13 +49,31 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   with the secret key (role check inside) and changes Plat records only, never ACC files. `007_renderings.sql`
   adds AI renderings: columns on `renderings` (variant, image_url, check_result, scene ...), the public storage
   bucket `renderings`, `v_renderings`, and `rendering_decide()` (approve/reject; one approved rendering per facade;
-  rescores REND-FACADES as 15 points spread over the plan's facades; posts to the feed).
+  rescores REND-FACADES as 15 points spread over the plan's facades; posts to the feed). `009_onboarding.sql` adds
+  community location and onboarding columns (address, ZIP, lat/lng, timezone, lots planned, picture, Forma link,
+  `onboarding` jsonb with stage, picked models and a log), `acc_files.community_model_id`, and `community_onboard()`
+  (secret key only; actions save, project, stage, models, picture, done).
+- **Community onboarding:** `/communities/new` (wizard: community and address, models picked from the plan library,
+  hub and project template, then a run). Each step is its own server action the browser drives, so none runs past
+  the 300 s limit and a stopped run continues where it left off (`?from=<slug>` reopens it; every step reuses what
+  exists): save in Plat -> create the Forma project with the Admin API (from a template project whose name contains
+  "Community Template" when the hub has one, else blank; address, timezone, job number = community code; the signed-in
+  user added as project admin) -> poll until the project is active with Project Files -> folders and custom attributes
+  (`provisionCommunity`, same as `/admin` step 5) -> copy each model's drawing and sheets from Plat - Plan Library
+  into `03 - Plan Models/<code> <Name>/` as `<CODE>_<plan>_<Name>.dxf` and `_sheets.pdf`, attributes written and read
+  back, Source Version = the library file version (so `v_stale_community_models` flags a newer library file) -> a
+  made-up aerial picture (`lib/community-picture.ts`, Gemini from up to three of the models' approved renderings,
+  stored in the renderings bucket under `communities/`, labeled an illustration wherever it shows) -> done (activity
+  "onboarded into Forma"). Code in `lib/aps/onboard.ts`; shared Data Management helpers in `lib/aps/files.ts`.
 - **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Pages: Home feed (`/`: key numbers,
   what changed, active projects, needs review, library health), Plan Library (`/plans`, search with location,
   price and health filters), plan detail (`/plans/<code>`: cost to build per facade/option, takeoff CSV, built in,
   library health with decisions), review queue (`/plans/review`), renderings (`/plans/renderings`: generate queue,
-  automatic check, approve/reject, bulk approve of what passed), Communities (`/communities`, `/communities/<slug>`
-  with site plan and lot table; no links out to the builder's public listings), ACC setup (`/admin`). The plan page shows every facade side by side (approved
+  automatic check, approve/reject, bulk approve of what passed), Communities (`/communities`: In Forma cards with the
+  community picture, homesites sold of planned, models and the Forma link, then the directory with Onboard links;
+  `/communities/<slug>` with picture, snapshot, site plan and lot table; no links out to the builder's public
+  listings), onboarding (`/communities/new`), Forma setup (`/admin`). UI copy says Forma; code, tables and IDs keep
+  `acc`. The plan page shows every facade side by side (approved
   rendering, else the elevation) with its style and cost range, no tabs; cost to build is one table with a column
   per facade; library cards use the approved rendering. `/templates/<code>` redirects to `/plans/<code>`. Data comes
   from `v_library`, `v_communities` and `v_activity` when `SUPABASE_URL` and a key are set (the publishable key is
@@ -67,7 +85,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `web/src/data/assets.json` lists per plan: elevation images, `plans` (one image per level), files, `front` (ground
   floor openings left to right; `build_catalog.py --front-only` refreshes it).
   The backend holds APS 3-legged tokens. The browser and the plugin never see APS tokens; the plugin only
-  receives presigned S3 URLs. Sign-in: `/api/auth/login` -> Autodesk -> `/api/auth/callback`
+  receives presigned S3 URLs. Sign-in: `/api/auth/login[?next=/path]` -> Autodesk -> `/api/auth/callback` (back to
+  `next`, default `/admin`)
   (`APS_CALLBACK_URL`, must be registered on the APS app); tokens sit in an AES-GCM encrypted HTTP-only cookie
   keyed from `APS_CLIENT_SECRET` (POC; background jobs will need server-side storage). `/admin` runs the
   Phase 0 checks S1-S3 with the signed-in user's token and logs each run as `[plat-check]` in Vercel's logs.
@@ -160,8 +179,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
   `003_attribute_map.sql`, `004_library_view.sql` (web read model), `005_rls.sql` (row level security),
   `006_app.sql` (app areas, see Architecture), `007_renderings.sql`, `008_forma.sql` (Forma links: `acc_folders`,
-  `acc_files` columns, `forma_record()`, `v_forma`, new attributes). Then a customer seed. Supabase project `plat` (ref
-  `nunifwhnaadjiqrrjbxr`) has 001, 003-008 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
+  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding).
+  Then a customer seed. Supabase project `plat` (ref
+  `nunifwhnaadjiqrrjbxr`) has 001, 003-009 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
   costs, health, activity). `examples.sql` has
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
   `snapshot.sh` exports `v_library`, `v_communities` and `v_activity` to the web app's bundled snapshots.
@@ -187,12 +207,12 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `costs.sql` (cost items, `unit_costs.json` simulated Houston prices with division factors, quantities),
   `health.sql` (audit run: checks, similarity, findings) and `activity.sql` (Home feed history).
   Rebuild order: `build_catalog.py`, `make_seed.py`, `build_community.py`, `build_directory.py`,
-  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `seed.sql`,
+  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `seed.sql`,
   `communities/grand-magnolia.sql`, `communities/directory.sql`, `costs.sql`, `health.sql`, `activity.sql`, then
   `db/snapshot.sh`. All of them are idempotent and can be re-run.
 - `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.
 - `web/` Next.js app: Home (`/`), Plan Library (`/plans`, `/plans/<code>`, `/plans/review`, `/plans/renderings`), Communities
-  (`/communities`, `/communities/<slug>`), ACC setup (`/admin`). Shared UI bits in `src/app/ui.tsx`, data access
+  (`/communities`, `/communities/<slug>`, `/communities/new`), Forma setup (`/admin`). Shared UI bits in `src/app/ui.tsx`, data access
   and search in `src/lib/library.ts`.
 
 ## Conventions

@@ -65,7 +65,7 @@ export function Checks({ sample }: { sample: Sample }) {
       <Step n={1} title="Find the template project" check="S1">
         <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); go("s1", async () => setR1(await runS1(match))); }}>
           <label className="flex min-w-64 flex-1 flex-col gap-1 text-sm text-graphite">
-            Project name contains (leave empty to list every ACC project)
+            Project name contains (leave empty to list every Forma project)
             <input value={match} onChange={(e) => setMatch(e.target.value)} className={`${field} text-ink`} />
           </label>
           <button className={button} disabled={pending}>{running === "s1" ? "Listing projects" : "List projects"}</button>
@@ -90,7 +90,7 @@ export function Checks({ sample }: { sample: Sample }) {
           <>
             <p>Template project: <span className="font-semibold">{project.name}</span></p>
             <p className="text-sm text-graphite">
-              Create an empty folder under Project Files in ACC first (for example _plat-spike), then list the folders.
+              Create an empty folder under Project Files in Forma first (for example _plat-spike), then list the folders.
             </p>
             <div className="mt-3 flex flex-wrap gap-3">
               <button type="button" className={button} disabled={pending}
@@ -112,7 +112,7 @@ export function Checks({ sample }: { sample: Sample }) {
               </ul>
             )}
             <label className="mt-4 flex flex-col gap-1 text-sm text-graphite">
-              Or paste a folder URN (from the folderUrn part of the ACC address bar)
+              Or paste a folder URN (from the folderUrn part of the Forma address bar)
               <input value={folder} onChange={(e) => setFolder(e.target.value.trim())} className={`${field} text-ink`}
                 placeholder="urn:adsk.wipprod:fs.folder:co.…" />
             </label>
@@ -132,7 +132,7 @@ export function Checks({ sample }: { sample: Sample }) {
       <Step n={4} title="Upload the Beckman DXF and tag it" check="S3">
         <p className="text-graphite">
           Uploads the drawing, writes its attributes right away, reads them back, then uploads a second version.
-          For the required-attribute test, mark an attribute required on another folder in ACC, select that folder in
+          For the required-attribute test, mark an attribute required on another folder in Forma, select that folder in
           step 2 and run this again.
         </p>
         <button type="button" className={`${button} mt-3`} disabled={pending || !ready}

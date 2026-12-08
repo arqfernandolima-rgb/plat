@@ -4,10 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import sample from "@/data/community_sample.json";
 import {
-  type Community, type Lot, type Template, assetsFor, costRange, day, getCommunities, getCommunity, getLibrary,
-  lotStatusLabel, money, moneyRange, sf,
+  type Community, type Lot, type Template, assetsFor, costRange, day, formaUrl, getApprovedRenderings, getCommunities,
+  getCommunity, getLibrary, inForma, inProgress, lotStatusLabel, money, moneyRange, sf,
 } from "@/lib/library";
-import { link, LotBar } from "../../ui";
+import { link, LotBar, LotMeter } from "../../ui";
+import { PictureButton } from "../picture-button";
 
 export async function generateStaticParams() {
   return (await getCommunities()).map((c) => ({ slug: c.slug }));
@@ -19,33 +20,77 @@ export async function generateMetadata({ params }: PageProps<"/communities/[slug
 }
 
 type SampleLot = (typeof sample.lots)[number];
-const bare = (id: string) => id.replace(/^b\./, "");
 
 export default async function CommunityPage({ params }: PageProps<"/communities/[slug]">) {
   const c = await getCommunity((await params).slug);
   if (!c) notFound();
-  const { templates } = await getLibrary();
+  const [{ templates }, renderings] = await Promise.all([getLibrary(), getApprovedRenderings()]);
   const plans = new Map(templates.map((t) => [t.plan_code, t]));
   const site = sample.slug === c.slug ? sample : null;
+  const live = inForma(c);
+  const url = formaUrl(c);
+  const adopted = c.source === "plat" || live;
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">
       <Link href="/communities" className={`text-sm text-graphite ${link}`}>Communities</Link>
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-6 border-b border-ink pb-4">
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-6 pb-4">
         <div>
           <p className="text-graphite">{[c.metro, c.division.name !== c.metro ? `${c.division.name} division` : null].filter(Boolean).join(", ")}</p>
           <h1 className="condensed mt-1 text-6xl font-semibold leading-none tracking-tight">{c.name}</h1>
           <p className="condensed mt-2 text-xl">{c.city}, {c.state}{c.code && <span className="text-graphite">, code {c.code}</span>}</p>
         </div>
-        <div className="flex flex-col items-end gap-2 text-sm">
-          {c.acc_project_id ? (
-            <a href={`https://acc.autodesk.com/docs/files/projects/${bare(c.acc_project_id)}`} target="_blank" rel="noreferrer"
-              className="bg-npblue px-2 py-1 text-ink underline-offset-4 hover:underline">ACC project</a>
-          ) : <span className="text-graphite">No ACC project yet</span>}
+        <div className="flex flex-col items-end gap-2">
+          {live && url ? (
+            <a href={url} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center bg-ink px-5 font-medium text-paper hover:bg-graphite">
+              Open in Forma
+            </a>
+          ) : (
+            <Link href={`/communities/new?from=${c.slug}`} className="inline-flex h-11 items-center bg-ink px-5 font-medium text-paper hover:bg-graphite">
+              {inProgress(c) ? "Continue onboarding" : "Onboard into Forma"}
+            </Link>
+          )}
         </div>
       </div>
 
+      {live && (
+        <section aria-label="At a glance" className="border border-ink">
+          {c.picture_url && (
+            <figure className="relative aspect-video border-b border-ink sm:aspect-[21/9]">
+              <Image src={c.picture_url} alt={`Illustration of ${c.name}: houses in the community's models along a street`} fill priority
+                sizes="(min-width: 1280px) 1248px, 100vw" className="object-cover" />
+              <figcaption className="absolute bottom-0 left-0 bg-paper/90 px-2 py-0.5 text-xs">
+                Illustration made up from the models&apos; approved renderings, not the site plan
+              </figcaption>
+            </figure>
+          )}
+          <dl className="grid sm:grid-cols-2 lg:grid-cols-4">
+            <Cell label="Homesites"><LotMeter c={c} /></Cell>
+            <Cell label="Models">
+              <span className="condensed text-2xl font-semibold">{c.models.length}</span>
+              <span className="block text-sm text-graphite">{c.models.map((m) => m.plan_name).join(", ")}</span>
+            </Cell>
+            <Cell label="Address">
+              {c.address_line ?? "No street address yet"}
+              <span className="block text-sm text-graphite">{[c.city && `${c.city}, ${c.state ?? ""}`, c.postal_code].filter(Boolean).join(" ")}</span>
+            </Cell>
+            <Cell label="Forma project">
+              {url ? <a href={url} target="_blank" rel="noreferrer" className={link}>Project Files</a> : "Not linked"}
+              <span className="block text-sm text-graphite">
+                {c.onboarded_at ? `Onboarded ${day(c.onboarded_at)}` : c.provisioned_at ? `Set up ${day(c.provisioned_at)}` : ""}
+              </span>
+            </Cell>
+          </dl>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink px-4 py-3">
+            <p className="text-sm text-graphite">
+              {c.picture_url ? "The picture is made up for this page; houses and landscaping change with every new one." : "No picture yet."}
+            </p>
+            <PictureButton slug={c.slug} has={Boolean(c.picture_url)} />
+          </div>
+        </section>
+      )}
+
       {c.lots.length > 0 && (
-        <section className="mt-10" aria-labelledby="lots">
+        <section className="mt-12" aria-labelledby="lots">
           <h2 id="lots" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
             Lots <span className="font-normal text-graphite">{c.lots.length} sold in Phase 1</span>
           </h2>
@@ -57,24 +102,31 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
 
       <section className="mt-14" aria-labelledby="models">
         <h2 id="models" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
-          {c.source === "plat" ? "Plan models" : "Library plans offered here"} <span className="font-normal text-graphite">{c.models.length}</span>
+          {adopted ? "Plan models" : "Library plans offered here"} <span className="font-normal text-graphite">{c.models.length}</span>
         </h2>
-        {c.source !== "plat" && (
+        {!adopted && (
           <p className="mt-3 max-w-2xl text-graphite">
-            Setting the community up in ACC would adopt these plans as its models.
+            Onboarding the community into Forma adopts these plans as its models.
           </p>
         )}
         <ul className="mt-6 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {c.models.map((m) => {
             const t = plans.get(m.plan_code);
+            const rendering = t?.facades.map((f) => renderings[m.plan_code]?.[f.label]).find(Boolean);
             const pic = t ? t.facades.map((f) => assetsFor(t.plan_code).elevations[f.label]).find(Boolean) : undefined;
             const cost = t ? costRange(t) : null;
-            const stale = c.source === "plat" && t && m.source_version < m.template_revision;
+            // Models copied by the onboarding wizard record the plan library file version they came from; older ones the revision.
+            const byFile = Boolean(m.forma_url) && m.library_version != null;
+            const behind = byFile ? m.source_version < m.library_version! : adopted && t && m.source_version < m.template_revision;
             return (
               <li key={m.plan_code}>
                 <Link href={`/plans/${m.plan_code}`} className="group block">
-                  <div className="aspect-[2/1] border border-poche bg-paper p-1 group-hover:border-ink">
-                    {pic && <Image src={pic.src} width={pic.w} height={pic.h} alt={`${m.plan_name} front elevation`} className="h-full w-full object-contain" />}
+                  <div className="relative aspect-[3/2] overflow-hidden border border-poche bg-paper group-hover:border-ink">
+                    {rendering ? (
+                      <Image src={rendering} alt={`${m.plan_name}, AI rendering`} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                    ) : pic && (
+                      <Image src={pic.src} width={pic.w} height={pic.h} alt={`${m.plan_name} front elevation`} className="h-full w-full object-contain p-1" />
+                    )}
                   </div>
                   <p className="condensed mt-2 text-2xl font-semibold group-hover:underline group-hover:decoration-npblue group-hover:decoration-4 group-hover:underline-offset-4">
                     {m.plan_name} <span className="text-lg font-normal text-graphite">{m.plan_code}</span>
@@ -82,16 +134,26 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
                 </Link>
                 <p className="text-graphite">{m.beds} beds, {sf(m.heated_sf)} sf{cost ? `, ${moneyRange(cost)}` : ""}</p>
                 <p className="text-sm text-graphite">
-                  {c.source === "plat" ? `Adopted ${day(m.adopted)} from revision ${m.source_version}${m.lots ? `, ${m.lots} lots` : ""}`
+                  {adopted ? `Adopted ${day(m.adopted)} from ${byFile ? `library file version ${m.source_version}` : `revision ${m.source_version}`}${m.lots ? `, ${m.lots} lots` : ""}`
                     : m.collection ? `${m.collection} collection` : ""}
-                  {stale && <span className="ml-2 bg-npblue px-1.5 py-0.5 text-ink">Template revised</span>}
+                  {behind && <span className="ml-2 bg-npblue px-1.5 py-0.5 text-ink">Template revised</span>}
                 </p>
+                {m.forma_url && <a href={m.forma_url} target="_blank" rel="noreferrer" className={`text-sm ${link}`}>Model in Forma</a>}
               </li>
             );
           })}
         </ul>
       </section>
     </main>
+  );
+}
+
+function Cell({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="border-b border-poche p-4 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 lg:border-b-0 lg:[&:nth-child(2n)]:border-r lg:last:border-r-0">
+      <dt className="text-sm text-graphite">{label}</dt>
+      <dd className="mt-1">{children}</dd>
+    </div>
   );
 }
 

@@ -1,8 +1,9 @@
 {
-  "note": "Sample community for the Plat demo: the Watermill collection at Grand Magnolia (a real Lennar community in Magnolia, TX). Lots, streets and addresses are fictional. Four community models adopted from the template library; Phase 1 has six 45' lots on Cypress Rail Lane (Block A) and three 50' lots on Bluestem Hollow Court (Block B). No two neighboring lots repeat the same plan and facade.",
+  "note": "Sample community for the Plat demo: the Watermill collection at Grand Magnolia (a real Lennar community in Magnolia, TX). Lots, streets and addresses are fictional. Four community models adopted from the template library; Phase 1 has six 45' lots on Cypress Rail Lane (Block A) and three 50' lots on Bluestem Hollow Court (Block B). No two neighboring lots repeat the same plan and facade. The entrance address and the 48 lots planned over four phases are made up too.",
   "community": {"name": "Grand Magnolia", "division": "HOU", "collection": "Watermill", "city": "Magnolia", "state": "TX",
                 "code": "GMAG", "metro": "Houston", "created": "2026-10-01", "acc_hub_id": "b.3e435edd-b0b3-48f2-94aa-836934311cd4",
-                "acc_project_id": "b.d9b2d97e-e136-453b-aa8a-d88d7db3beac"},
+                "acc_project_id": "b.d9b2d97e-e136-453b-aa8a-d88d7db3beac", "address_line": "21100 Cypress Rail Lane",
+                "postal_code": "77354", "timezone": "America/Chicago", "lots_planned": 48},
   "models": [
     {"plan_code": "1474", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-05"},
     {"plan_code": "1707", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-05"},

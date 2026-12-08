@@ -36,7 +36,7 @@ async function Overview() {
   const numbers: [string, string, string, string?][] = [
     ["Plans in the library", String(templates.length), `${templates.filter((t) => t.status === "released").length} released`, "/plans"],
     ["Need review", String(review.length), "duplicates and gaps", "/plans/review"],
-    ["Communities", String(communities.length), `${states.size} states, ${projects.length} in ACC`, "/communities"],
+    ["Communities", String(communities.length), `${states.size} states, ${projects.length} in Forma`, "/communities"],
     ["Lots sold, last 30 days", String(recent), `${lots.length} sold in all`, projects[0] ? `/communities/${projects[0].slug}` : undefined],
   ];
   return (

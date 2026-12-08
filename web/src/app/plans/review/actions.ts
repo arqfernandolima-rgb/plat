@@ -16,7 +16,7 @@ export async function decide(_prev: DecideState, form: FormData): Promise<Decide
   if (!/^[A-Z0-9]{3,8}$/i.test(plan) || !DECISIONS.includes(decision)) return { ok: false, message: "Pick a decision first." };
   if ((decision === "keep_both" || decision === "merge") && !other) return { ok: false, message: "Pick the other plan." };
   const session = await readSession();
-  if (!session) return { ok: false, message: "Sign in with Autodesk (ACC setup page) to record decisions." };
+  if (!session) return { ok: false, message: "Sign in with Autodesk (Forma setup page) to record decisions." };
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {

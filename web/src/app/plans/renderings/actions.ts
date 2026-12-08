@@ -11,7 +11,7 @@ export async function generate(plan: string, facade: string, variant: Variant): 
     return { ok: false, message: "Pick a plan and a facade." };
   }
   const session = await readSession();
-  if (!session) return { ok: false, message: "Sign in with Autodesk (ACC setup page) to generate renderings." };
+  if (!session) return { ok: false, message: "Sign in with Autodesk (Forma setup page) to generate renderings." };
   return renderFacade(plan, facade, variant);
 }
 
@@ -24,7 +24,7 @@ export async function decideRendering(_prev: DecideRenderingState, form: FormDat
   const note = String(form.get("note") ?? "").trim().slice(0, 300) || null;
   if (!/^[0-9a-f-]{36}$/.test(id) || !["approve", "reject"].includes(decision)) return { ok: false, message: "Pick approve or reject." };
   const session = await readSession();
-  if (!session) return { ok: false, message: "Sign in with Autodesk (ACC setup page) to approve renderings." };
+  if (!session) return { ok: false, message: "Sign in with Autodesk (Forma setup page) to approve renderings." };
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return { ok: false, message: "Approving needs the Supabase secret key on the server." };
@@ -48,7 +48,7 @@ export async function decideRendering(_prev: DecideRenderingState, form: FormDat
  * facade's existing approved rendering. */
 export async function approvePassed(): Promise<{ ok: boolean; message: string }> {
   const session = await readSession();
-  if (!session) return { ok: false, message: "Sign in with Autodesk (ACC setup page) to approve renderings." };
+  if (!session) return { ok: false, message: "Sign in with Autodesk (Forma setup page) to approve renderings." };
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return { ok: false, message: "Approving needs the Supabase secret key on the server." };
@@ -81,6 +81,6 @@ export async function approvePassed(): Promise<{ ok: boolean; message: string }>
 export async function recheck(id: string) {
   if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, message: "No such rendering." };
   const session = await readSession();
-  if (!session) return { ok: false, message: "Sign in with Autodesk (ACC setup page) to run the check." };
+  if (!session) return { ok: false, message: "Sign in with Autodesk (Forma setup page) to run the check." };
   return recheckRendering(id);
 }

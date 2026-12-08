@@ -167,7 +167,12 @@ def write_sql(com, model_meta, lot_meta):
            f" provisioned_at = coalesce(provisioned_at, '2026-12-05') where id = {cid};",
            "-- directory fields (db/006_app.sql); comment them out on a database without them",
            f"update communities set code = {q(c['code'])}, source = 'plat', status = 'active', metro = {q(c.get('metro', ''))},"
-           f" created_at = {q(c.get('created', '2026-10-01'))} where id = {cid};"]
+           f" created_at = {q(c.get('created', '2026-10-01'))} where id = {cid};",
+           "-- onboarding and snapshot fields (db/009_onboarding.sql)",
+           f"update communities set address_line = {q(c.get('address_line', ''))}, postal_code = {q(c.get('postal_code', ''))},"
+           f" timezone = {q(c.get('timezone', ''))}, lots_planned = {int(c.get('lots_planned') or len(com['lots']))},"
+           f" forma_url = 'https://acc.autodesk.com/docs/files/projects/{c['acc_project_id'].removeprefix('b.')}',"
+           f" onboarded_at = coalesce(onboarded_at, {q(c.get('created', '2026-10-01'))}) where id = {cid};"]
     for m in com["models"]:
         p = PLANS[m["plan_code"]]
         meta = model_meta[m["plan_code"]]

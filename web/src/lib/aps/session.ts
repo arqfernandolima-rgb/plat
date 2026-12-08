@@ -9,6 +9,7 @@ export const APS = "https://developer.api.autodesk.com";
 export const SCOPES = "data:read data:write data:create account:read account:write user-profile:read";
 export const SESSION_COOKIE = "plat_aps";
 export const STATE_COOKIE = "plat_aps_state";
+export const RETURN_COOKIE = "plat_aps_next";
 const SESSION_DAYS = 14; // APS refresh tokens last 15 days
 
 export type Session = { access_token: string; refresh_token: string; expires_at: number; user?: string };

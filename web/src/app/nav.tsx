@@ -24,7 +24,7 @@ export function Nav() {
       })}
       <Link href="/admin" aria-current={path.startsWith("/admin") ? "page" : undefined}
         className={`ml-auto ${path.startsWith("/admin") ? "underline decoration-npblue decoration-4 underline-offset-8" : "text-graphite hover:text-ink"}`}>
-        ACC setup
+        Forma setup
       </Link>
     </nav>
   );

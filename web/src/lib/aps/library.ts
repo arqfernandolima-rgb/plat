@@ -11,7 +11,8 @@ import "server-only";
 import definitions from "@/data/acc_attribute_definitions.json";
 import structure from "@/data/acc_library_structure.json";
 import { assetsFor, getLibrary, type Template } from "@/lib/library";
-import { bare, type Client, defsPath, enc, listDefs, run } from "./checks";
+import { bare, defsPath, enc, listDefs, run } from "./checks";
+import { type Item, type Listing, listFolder, uploadBytes, webUrl } from "./files";
 import { createFolder, retrying, transient } from "./provision";
 
 export type LibraryRow = {
@@ -24,15 +25,11 @@ type Want = {
   path: string[]; name: string; role: Role; attrs: Record<string, string>; plan?: string;
   src?: string; bytes?: number; content?: Buffer; renderingId?: string; renderingItem?: string | null;
 };
-type Item = { item: string; version: string; versionNumber: number; size: number | null; web: string | null };
-type Listing = { folders: Map<string, { id: string; web: string | null }>; items: Map<string, Item> };
 type Node = { name: string; role?: string; attributes?: string[]; purpose?: string };
 
-const JSONAPI = "application/vnd.api+json";
 const TIME_BOX_MS = 230_000; // stop starting uploads here; the admin page allows 300 s
 const LANES = 3;
 const MATCH = (process.env.LIBRARY_PROJECT_MATCH || "Plan Library").toLowerCase();
-const ext = (type: string) => ({ type, version: "1.0" });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const defs = definitions as {
@@ -57,7 +54,7 @@ function clean(values: Record<string, string>, refused: Set<string>) {
   }));
 }
 
-function templateAttrs(t: Template, link: string, refused: Set<string>) {
+export function templateAttrs(t: Template, link: string, refused: Set<string>) {
   return clean({
     "Plan Code": t.plan_code, "Plan Name": t.plan_name, Division: t.division.code, Collection: t.collection ?? "",
     Archetype: t.archetype ?? "", Status: STATUS[t.status] ?? "", "Product Type": PRODUCT[t.product_type] ?? "",
@@ -147,35 +144,6 @@ async function record(payload: Record<string, unknown>) {
     method: "POST", headers: d.headers, body: JSON.stringify({ p: payload }), cache: "no-store",
   });
   return res.ok ? { recorded: true, ...(await res.json()) } : { recorded: false, why: `Supabase ${res.status}: ${(await res.text()).slice(0, 200)}` };
-}
-
-// ---------------------------------------------------------------- ACC helpers
-const webUrl = (project: string, folder: string, item?: string) =>
-  `https://acc.autodesk.com/docs/files/projects/${bare(project)}?folderUrn=${enc(folder)}` +
-  `${item ? `&entityId=${enc(item)}` : ""}&viewModel=detail&moduleId=folders`;
-
-/** Child folders and items of a folder, with each item's tip version (number, size) and Forma web links. */
-async function listFolder(c: Client, project: string, folder: string): Promise<Listing> {
-  const folders = new Map<string, { id: string; web: string | null }>();
-  const items = new Map<string, Item>();
-  let next: string | undefined = `/data/v1/projects/${enc(project)}/folders/${enc(folder)}/contents?page[limit]=200`;
-  while (next) {
-    const j: any = await c.must("GET", next);
-    const versions = new Map<string, any>((j.included ?? []).filter((x: any) => x.type === "versions").map((v: any) => [v.id, v]));
-    for (const d of j.data ?? []) {
-      const name = String(d.attributes.displayName ?? d.attributes.name).trim();
-      const web = d.links?.webView?.href ?? null;
-      if (d.type === "folders") folders.set(name, { id: d.id, web: web ?? webUrl(project, d.id) });
-      else if (d.type === "items") {
-        const tip = d.relationships?.tip?.data?.id;
-        const v = versions.get(tip);
-        items.set(name, { item: d.id, version: tip, versionNumber: Number(v?.attributes?.versionNumber ?? 1),
-          size: v?.attributes?.storageSize ?? null, web: web ?? webUrl(project, folder, d.id) });
-      }
-    }
-    next = j.links?.next?.href;
-  }
-  return { folders, items };
 }
 
 export function publishLibrary(token: string, hub: string, project: string, origin: string, dryRun: boolean) {
@@ -308,19 +276,6 @@ export function publishLibrary(token: string, hub: string, project: string, orig
     }
     if (dryRun) queue.forEach((q) => { q.row.note = q.it ? "changed: will get a new version" : "will be uploaded"; });
 
-    // Data Management answered 429 "Quota limit exceeded" after about 130 new items in under three minutes (three lanes):
-    // wait and retry while the time box allows, else leave the file for the next run.
-    const patient = async (method: string, path: string, payload: unknown, contentType?: string) => {
-      for (let i = 1; ; i++) {
-        const r = await c.api(method, path, payload, contentType);
-        if (r.ok) return r.json;
-        const wait = 10_000 * i;
-        if (r.status !== 429 || i > 3 || Date.now() - t0 + wait > TIME_BOX_MS + 30_000) {
-          throw new Error(`${method} ${path.slice(0, 80)} returned ${r.status}: ${JSON.stringify(r.json).slice(0, 200)}`);
-        }
-        await sleep(wait);
-      }
-    };
     const upload = async (q: { w: Want; folder: string; it?: Item }) => {
       let bytes = q.w.content;
       if (!bytes) {
@@ -328,33 +283,7 @@ export function publishLibrary(token: string, hub: string, project: string, orig
         if (!res.ok) throw new Error(`couldn't read ${q.w.src} (${res.status})`);
         bytes = Buffer.from(await res.arrayBuffer());
       }
-      const storage = await patient("POST", `/data/v1/projects/${enc(project)}/storage`, {
-        jsonapi: { version: "1.0" },
-        data: { type: "objects", attributes: { name: q.w.name }, relationships: { target: { data: { type: "folders", id: q.folder } } } },
-      }, JSONAPI);
-      const urn: string = storage.data.id;
-      const [bucket, key] = urn.split("os.object:")[1].split(/\/(.+)/);
-      const signed = await c.must("GET", `/oss/v2/buckets/${bucket}/objects/${enc(key)}/signeds3upload?minutesExpiration=30`);
-      const put = await fetch(signed.urls[0], { method: "PUT", body: new Uint8Array(bytes) });
-      c.calls.push({ method: "PUT", path: "(signed S3 url)", status: put.status, ms: 0 });
-      if (!put.ok) throw new Error(`S3 upload failed (${put.status}).`);
-      await c.must("POST", `/oss/v2/buckets/${bucket}/objects/${enc(key)}/signeds3upload`, { uploadKey: signed.uploadKey });
-      if (q.it) {
-        const v = await patient("POST", `/data/v1/projects/${enc(project)}/versions`, {
-          jsonapi: { version: "1.0" },
-          data: { type: "versions", attributes: { name: q.w.name, extension: ext("versions:autodesk.bim360:File") },
-            relationships: { item: { data: { type: "items", id: q.it.item } }, storage: { data: { type: "objects", id: urn } } } },
-        }, JSONAPI);
-        return v.data.id as string;
-      }
-      const r = await patient("POST", `/data/v1/projects/${enc(project)}/items`, {
-        jsonapi: { version: "1.0" },
-        data: { type: "items", attributes: { displayName: q.w.name, extension: ext("items:autodesk.bim360:File") },
-          relationships: { tip: { data: { type: "versions", id: "1" } }, parent: { data: { type: "folders", id: q.folder } } } },
-        included: [{ type: "versions", id: "1", attributes: { name: q.w.name, extension: ext("versions:autodesk.bim360:File") },
-          relationships: { storage: { data: { type: "objects", id: urn } } } }],
-      }, JSONAPI);
-      return r.included[0].id as string;
+      return uploadBytes(c, project, q.folder, q.w.name, bytes, { item: q.it?.item, deadline: t0 + TIME_BOX_MS + 30_000 });
     };
 
     const fresh: { w: Want; version: string; row: LibraryRow }[] = [];

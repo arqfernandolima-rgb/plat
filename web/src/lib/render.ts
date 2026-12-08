@@ -48,7 +48,7 @@ export function sceneFor(code: string, label: string) {
   return SCENES[h % SCENES.length];
 }
 
-function region(state: string | null) {
+export function region(state: string | null) {
   switch (state) {
     case "FL": return "a new Florida community: St. Augustine grass, a sabal palm or two, crepe myrtles and low tropical shrubs";
     case "TX": return "a new Texas community: St. Augustine grass, young live oaks and crepe myrtles, low boxwood and liriope";
@@ -179,7 +179,7 @@ class GeminiError extends Error {
   }
 }
 
-async function gemini(model: string, parts: unknown[], modalities: string[], image?: { aspectRatio: string; imageSize: string }) {
+export async function gemini(model: string, parts: unknown[], modalities: string[], image?: { aspectRatio: string; imageSize: string }) {
   const key = process.env.GEMINI_KEY || process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_KEY is not set on the server");
   const call = (version: string, generationConfig: Record<string, unknown>) =>
@@ -214,7 +214,7 @@ async function gemini(model: string, parts: unknown[], modalities: string[], ima
   return { images, text, reason: reason as string | undefined };
 }
 
-async function fetchImage(url: string): Promise<Inline | null> {
+export async function fetchImage(url: string): Promise<Inline | null> {
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36", Accept: "image/*" },

@@ -10,7 +10,7 @@
 import "server-only";
 import definitions from "@/data/acc_attribute_definitions.json";
 import structure from "@/data/acc_library_structure.json";
-import { assetsFor, getLibrary, type Template } from "@/lib/library";
+import { assetsFor, getLibrary, getTemplateFresh, type Template } from "@/lib/library";
 import { takeoffName, takeoffWorkbook } from "@/lib/takeoff";
 import { bare, defsPath, enc, listDefs, run } from "./checks";
 import { type Item, type Listing, listFolder, uploadBytes, webUrl } from "./files";
@@ -75,9 +75,10 @@ const csv = (rows: string[][]) => rows.map((r) => r.map((v) => /[",\n]/.test(v) 
 
 /** Everything the library project should hold, from the live library (Supabase) and this site's static files. */
 async function wanted(origin: string, refused: Set<string>, only?: string): Promise<Want[]> {
-  const { templates: all } = await getLibrary();
-  // one plan (just added) or the whole library; the standards (CTB, Materials.csv) only with the whole library
-  const templates = only ? all.filter((t) => t.plan_code === only) : all;
+  // one plan (just added, so read past the cache) or the whole library; the standards (CTB, Materials.csv) only
+  // with the whole library
+  const one = only ? await getTemplateFresh(only) : undefined;
+  const templates = only ? (one ? [one] : []) : (await getLibrary()).templates;
   const { approved, linked } = await approvedRenderings();
   const out: Want[] = [];
   let ctb: Want | undefined;

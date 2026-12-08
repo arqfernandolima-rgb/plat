@@ -205,6 +205,13 @@ export async function getTemplate(code: string) {
   return templates.find((t) => t.plan_code === code);
 }
 
+/** One plan straight from the database, past the cache: a plan added a moment ago may not be in getLibrary() yet. */
+export async function getTemplateFresh(code: string): Promise<Template | undefined> {
+  if (!supabase()) return getTemplate(code);
+  const [r] = await rows<{ doc: Template }>(`v_library?select=doc&plan_code=eq.${encodeURIComponent(code)}&status=neq.retired`);
+  return r?.doc;
+}
+
 export async function getCommunities(): Promise<Community[]> {
   "use cache";
   cacheLife("minutes");

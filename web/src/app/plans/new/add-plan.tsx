@@ -134,10 +134,17 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
     const r = await addPlan(fd).catch((e: Error) => ({ ok: false, message: e.message }) as Awaited<ReturnType<typeof addPlan>>);
     if (!r.ok || !r.code) { set(1, { status: "failed", message: r.message }); return; }
     set(1, { status: "done", message: r.route === "library" ? `In the library, first score ${r.score} of 100.` : `Waiting in Needs review, first score ${r.score} of 100.` });
-    set(2, { status: "running" });
-    const pub = await publishAdded(r.code).catch((e: Error) => ({ ok: false, message: e.message, url: null }));
-    set(2, { status: pub.ok ? "done" : "failed", message: pub.ok ? pub.message : `${pub.message} Publish it later from Forma setup, step 7.` });
-    setResult({ code: r.code, route: r.route ?? "review", forma: pub.url ?? null });
+    setResult({ code: r.code, route: r.route ?? "review", forma: null });
+    await publish(r.code, list);
+  }
+
+  /** Publishes the added plan to the plan library project; also the retry when Forma didn't answer. */
+  async function publish(code: string, list = stages ?? []) {
+    const set = (s: Partial<Stage>) => { list[2] = { ...list[2], ...s }; setStages([...list]); };
+    set({ status: "running", message: undefined });
+    const pub = await publishAdded(code).catch((e: Error) => ({ ok: false, message: e.message, url: null }));
+    set({ status: pub.ok ? "done" : "failed", message: pub.ok ? pub.message : `${pub.message} Try again, or publish it later from Forma setup, step 7.` });
+    if (pub.url) setResult((r) => (r ? { ...r, forma: pub.url ?? null } : r));
   }
 
   const reset = () => { setA(null); setForm(null); setStages(null); setResult(null); setDxf(null); setPdf(null); setError(""); };
@@ -194,6 +201,9 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
             <Link href={`/plans/${result.code}`} className={`${button} inline-flex items-center`}>Open the plan</Link>
             {result.route === "review" && <Link href="/plans/review" className={linkCls}>Needs review</Link>}
             {result.forma && <a href={result.forma} target="_blank" rel="noreferrer" className={linkCls}>Plan folder in Forma</a>}
+            {stages[2]?.status === "failed" && (
+              <button type="button" className={quiet} onClick={() => publish(result.code)}>Publish to Forma again</button>
+            )}
             <button type="button" onClick={reset} className={linkCls}>Add another plan</button>
           </div>
         )}

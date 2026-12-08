@@ -1,0 +1,16 @@
+{
+  "note": "Simulated installed unit costs for the demo (direct construction cost, before land, overhead and margin). Houston values; other divisions apply a factor. Replace with the builder's estimating data.",
+  "as_of": "2026-12",
+  "basis": "simulated",
+  "houston": {
+    "SLAB": [5.6, 6.8], "FLATWORK": [5.0, 6.2], "FRAME-EXT": [4.4, 5.4], "FRAME-INT": [2.0, 2.6],
+    "FRAME-FLOOR": [6.5, 8.0], "ROOF-STRUCT": [3.3, 4.1], "ROOF-SHINGLE": [2.2, 2.8], "ROOF-TILE": [4.6, 5.8],
+    "ROOF-METAL": [9.5, 12.0], "CLAD-BRICK": [8.5, 11.0], "CLAD-STONE": [18.0, 24.0], "CLAD-SIDING": [4.8, 6.2],
+    "CLAD-BB": [5.4, 6.9], "CLAD-STUCCO": [6.2, 7.8], "INSULATION": [1.1, 1.4], "WINDOW": [310, 420],
+    "DOOR-EXT": [750, 1150], "DOOR-INT": [180, 240], "GARAGE-DOOR": [1250, 1650], "DRYWALL": [1.6, 2.05],
+    "PAINT-INT": [0.9, 1.2], "FLOORING": [3.1, 4.2], "TRIM": [1.7, 2.2], "KITCHEN": [9500, 12800],
+    "BATH-FULL": [4200, 5600], "BATH-HALF": [1800, 2400], "LAUNDRY": [650, 900], "PLUMBING": [2.3, 2.9],
+    "ELECTRICAL": [3.1, 3.9], "HVAC": [1850, 2350]
+  },
+  "division_factor": {"HOU": 1.0, "TPA": 1.07, "CLT": 0.98}
+}

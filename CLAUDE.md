@@ -13,7 +13,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 
 ## Demo story
 1. A messy plan library is audited (inconsistent drawings, duplicates across divisions, missing metadata).
-2. It becomes a searchable template library with metadata and AI renderings.
+2. It becomes a searchable plan library with metadata, cost ranges, where-used communities and AI renderings;
+   duplicates and incomplete plans go to a review queue to be completed, kept, merged or retired.
 3. An architect finds a template (keyword or plain language), opens it in AutoCAD, saves it into a community project.
 4. A lot sells; a lot-specific plan is generated automatically (swing, facade, options, lot number).
 5. Construction work (RFIs, punch lists, photos) is tied to that lot through ACC Locations.
@@ -28,11 +29,21 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   custom attributes; skips files already there, fixes their attributes, time-boxed to ~230 s per run).
   ACC owns files, versions, permissions, locks.
 - **Database:** Supabase Postgres (`db/`). Owns the plan model, lineage, search, renderings, audit findings.
-  A curated set of fields is written through to ACC custom attributes (`attribute_map` table).
-- **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Template library (search + plan
-  detail) reading `v_library` from Supabase when `SUPABASE_URL` and a key are set (the publishable key is enough:
-  RLS allows reading the library catalog only), otherwise
-  the bundled snapshot `web/src/data/library.json`. Drawings are static files in `web/public/library/<code>/`
+  A curated set of fields is written through to ACC custom attributes (`attribute_map` table). `006_app.sql`
+  adds the app areas: community directory columns, `activity` (Home feed), library health (`plan_checks`,
+  `plan_similarity`, `review_decisions`, `plan_tasks`), cost (`cost_items`, `unit_costs`, `template_quantities`,
+  view `v_cost_parts`), and the read views `v_library` (usage, health, findings, decisions, tasks, similar, cost),
+  `v_communities`, `v_activity`. `review_decide()` records Complete / Keep both / Merge / Retire; it runs only
+  with the secret key (role check inside) and changes Plat records only, never ACC files.
+- **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Pages: Home feed (`/`: key numbers,
+  what changed, active projects, needs review, library health), Plan Library (`/plans`, search with location,
+  price and health filters), plan detail (`/plans/<code>`: cost to build per facade/option, takeoff CSV, built in,
+  library health with decisions), review queue (`/plans/review`), Communities (`/communities`, `/communities/<slug>`
+  with site plan and lot table), ACC setup (`/admin`). `/templates/<code>` redirects to `/plans/<code>`. Data comes
+  from `v_library`, `v_communities` and `v_activity` when `SUPABASE_URL` and a key are set (the publishable key is
+  enough: RLS allows reading the catalog only; recording review decisions needs `SUPABASE_SECRET_KEY`), otherwise
+  the bundled snapshots `web/src/data/{library,communities,activity}.json`. Data reads are cached
+  (`"use cache"`, tag `plat-data`, minutes) and a decision calls `updateTag`. Drawings are static files in `web/public/library/<code>/`
   until ACC is wired in (`customers/lennar/build_catalog.py` publishes them; `prototype/web_assets.py` did Beckman).
   `web/src/data/assets.json` lists per plan: elevation images, `plans` (one image per level), files.
   The backend holds APS 3-legged tokens. The browser and the plugin never see APS tokens; the plugin only
@@ -51,7 +62,14 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   the buyer's options switch on, only the chosen facade is drawn, and an A0.1 plot plan (lot, setbacks, driveway,
   walks, street, plot data table) is added. `package.build(model_of=...)` makes a community model. Builder-neutral:
   the builder name and data come from the customer catalog. `customers/lennar/prototype/beckman.py` is the
-  hand-built reference for the drawing standard.
+  hand-built reference for the drawing standard. `takeoff.py` measures quantities from the geometry (base house,
+  per-facade cladding and roofing from the elevation areas, per option) into the meta sidecar; prices come from
+  `unit_costs` in the database. `audit.py` runs the completeness checks (100 points: drawings 30, standard 25,
+  metadata 20, renderings 15, cost 10; bands >=85 complete, 60-84 gaps, <60 incomplete) and the similarity score
+  (plan part: footprint, area, program, rooms; exterior part: elevation image correlation, mirror-invariant, and
+  materials). A possible duplicate is plan part >= 0.92; a look-alike exterior is elevation >= 0.90; recorded
+  revisions are not flagged. `entropy.py` injects legacy defects (old layers, missing facade, blank title fields,
+  loose material text, wrong stated area, no sheets/CTB/source) so the audit has something real to find.
 
 ## Platform facts the design depends on (do not work around them silently)
 - File custom attribute types: string (max 255 chars), date, array (dropdown, max 400 values x 32 chars).
@@ -97,10 +115,12 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 
 ## Repo layout
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
-  `003_attribute_map.sql`, `004_library_view.sql` (web read model), `005_rls.sql` (row level security). Then a
-  customer seed. Supabase project `plat` (ref `nunifwhnaadjiqrrjbxr`) has 001, 003-005 and the Lennar seed. `examples.sql` has
+  `003_attribute_map.sql`, `004_library_view.sql` (web read model), `005_rls.sql` (row level security),
+  `006_app.sql` (app areas, see Architecture). Then a customer seed. Supabase project `plat` (ref
+  `nunifwhnaadjiqrrjbxr`) has 001, 003-006 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
+  costs, health, activity). `examples.sql` has
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
-  `snapshot.sh` exports `v_library` to the web app's bundled snapshot.
+  `snapshot.sh` exports `v_library`, `v_communities` and `v_activity` to the web app's bundled snapshots.
 - `acc/attribute_definitions.json` POST payloads for the 18 ACC custom attributes (+ `appliesTo` per attribute);
   `acc/folder_structure.json` the community project folder tree. `make_seed.py` copies both into `web/src/data/`.
 - `generator/plat_gen/` the generator (see Architecture); `generator/archetypes/` archetype spec notes (A1).
@@ -109,13 +129,24 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   images, updates `web/public/library/` and `assets.json`; only the `*.meta.json` sidecars are committed),
   `seed.sql`, `materials.json`, `fixtures/beckman/` (hand-built reference package), `prototype/` (scripts that
   built it), `make_seed.py` (regenerates `seed.sql` from Beckman + all sidecars, `db/003_attribute_map.sql` and
-  `acc/attribute_definitions.json`). Rebuild order: `build_catalog.py`, `make_seed.py`, load the seed,
-  `db/snapshot.sh`. `communities/grand-magnolia.json` is the sample community (4 models, 9 sold lots on two
+  `acc/attribute_definitions.json`) and `legacy.sql` (adds the three archive copies Hartwell, Wexford and Ashby to a
+  database seeded before they existed; a fresh `seed.sql` already has them).
+  `communities/grand-magnolia.json` is the sample community (4 models, 9 sold lots on two
   fictional streets); `build_community.py` generates its models and lot plans into `communities/<slug>/`, PDFs,
   `web/public/communities/<slug>/`, `web/src/data/community_sample.json` and `communities/<slug>.sql` (upserts for
-  community_models, lots, lot_plans and their generate_lot_plan jobs; load after `seed.sql`).
+  community, community_models, lots, lot_plans and their generate_lot_plan jobs).
+  `build_directory.py` turns `communities/listing_urls.txt` (public listing URLs) into `communities/directory.json`
+  and `directory.sql` (59 communities in 5 states and the plans offered in each). `build_app_data.py` writes
+  `costs.sql` (cost items, `unit_costs.json` simulated Houston prices with division factors, quantities),
+  `health.sql` (audit run: checks, similarity, findings) and `activity.sql` (Home feed history).
+  Rebuild order: `build_catalog.py`, `make_seed.py`, `build_community.py`, `build_directory.py`,
+  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `seed.sql`,
+  `communities/grand-magnolia.sql`, `communities/directory.sql`, `costs.sql`, `health.sql`, `activity.sql`, then
+  `db/snapshot.sh`. All of them are idempotent and can be re-run.
 - `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.
-- `web/` Next.js app: library (`/`), plan detail (`/templates/<plan code>`), ACC setup (`/admin`).
+- `web/` Next.js app: Home (`/`), Plan Library (`/plans`, `/plans/<code>`, `/plans/review`), Communities
+  (`/communities`, `/communities/<slug>`), ACC setup (`/admin`). Shared UI bits in `src/app/ui.tsx`, data access
+  and search in `src/lib/library.ts`.
 
 ## Conventions
 - TypeScript (Node 20+, native fetch) for spikes and web; C# for the plugin; Python for the generator.

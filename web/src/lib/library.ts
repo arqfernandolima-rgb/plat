@@ -1,18 +1,51 @@
-// Library data: templates from Supabase (v_library) when the server has credentials, otherwise the bundled
-// snapshot exported from the same view (db/snapshot.sh). Both return the same document shape.
-import { cacheLife } from "next/cache";
+// App data: plans (v_library), communities (v_communities) and the activity feed (v_activity) from Supabase when
+// the server has credentials, otherwise the bundled snapshots exported from the same views (db/snapshot.sh).
+// Both return the same document shapes.
+import { cacheLife, cacheTag } from "next/cache";
+import activitySnapshot from "@/data/activity.json";
 import assetManifest from "@/data/assets.json";
+import communitySnapshot from "@/data/communities.json";
 import snapshot from "@/data/library.json";
+
+export const DATA_TAG = "plat-data";
 
 export type Material = { code: string; description: string; category: string };
 export type Facade = { label: string; style: string; description: string | null; materials: Material[] };
 export type Room = { id: string; name: string; type: string; level: number; w_ft: number | null; d_ft: number | null; area_sf: number };
+export type Usage = {
+  community: string; slug: string; city: string | null; state: string | null; metro: string | null;
+  source: "plat" | "public_listing" | "sample"; collection: string | null; url: string | null; acc: boolean; lots: number;
+};
+export type Check = { code: string; area: string; label: string; missing: number; detail: string | null };
+export type Health = {
+  score: number; band: "complete" | "gaps" | "incomplete";
+  areas: { area: string; points: number; earned: number }[]; missing: Check[]; checked_at: string;
+};
+export type Finding = {
+  rule: string; severity: "info" | "warn" | "fail"; message: string; created_at: string;
+  details: { other_code?: string; other_name?: string; other_division?: string; score?: number;
+             parts?: Record<string, number>; missing?: string[] };
+};
+export type Decision = { decision: "complete" | "keep_both" | "merge" | "retire"; note: string | null; by: string | null; at: string; other: string | null };
+export type Task = { label: string; owner: string | null; due: string | null; status: "open" | "done" };
+export type Similar = { code: string; name: string; division: string; score: number; parts: Record<string, number> };
+export type CostLine = {
+  item: string; description: string; unit: string; category: string; facade: string; option: string;
+  qty: number; low: number; high: number;
+};
+export type Cost = {
+  basis: string; unit_costs: string;
+  facades: { label: string; low: number; high: number }[];
+  options: { code: string; low: number; high: number }[];
+  lines: CostLine[];
+};
 export type Template = {
   id: string;
   plan_code: string;
   plan_name: string;
   revision: number;
   status: "draft" | "in_review" | "released" | "retired";
+  updated_at?: string;
   division: { code: string; name: string; state: string | null };
   collection: string | null;
   archetype: string | null;
@@ -35,11 +68,20 @@ export type Template = {
   plate_height_ft: number | null;
   roof_pitch: string | null;
   swings: string[];
-  public_reference: { url?: string; community?: string } | null;
+  public_reference: { url?: string; community?: string; source?: string } | null;
   search_text: string | null;
+  legacy?: boolean;
+  revision_of?: string | null;
   rooms: Room[];
   facades: Facade[];
   options: { code: string; label: string; layer: string; sf_delta: number }[];
+  usage?: Usage[];
+  health?: Health | null;
+  findings?: Finding[];
+  decisions?: Decision[];
+  tasks?: Task[];
+  similar?: Similar[];
+  cost?: Cost | null;
 };
 export type Picture = { src: string; w: number; h: number };
 export type PlanPicture = Picture & { level: number; label: string };
@@ -49,20 +91,51 @@ export type Assets = {
   plans?: PlanPicture[];
   files: { label: string; kind: string; href: string; bytes: number }[];
 };
+export type CommunityModel = {
+  plan_code: string; plan_name: string; model_name: string; collection: string | null; status: string; url: string | null;
+  source_version: number; template_revision: number; adopted: string; heated_sf: number; beds: number; stories: number;
+  template_status: string; lots: number;
+};
+export type Lot = {
+  phase: string; block: string; lot: string; address: string | null; status: string; sold_at: string | null;
+  plan_code: string | null; plan_name: string | null; facade: string | null; swing: string | null; options: string[] | null;
+  generated_at: string | null;
+};
+export type Community = {
+  id: string; slug: string; name: string; code: string | null; city: string | null; state: string | null; metro: string | null;
+  source: "plat" | "public_listing" | "sample"; status: string; listing_url: string | null;
+  division: { code: string; name: string }; acc_project_id: string | null; provisioned_at: string | null; created_at: string;
+  models: CommunityModel[]; lots: Lot[];
+};
+export type Activity = {
+  at: string; kind: string; title: string; detail: string | null; actor: string | null; href: string | null;
+  plan_code: string | null; plan_name: string | null; community_slug: string | null; community: string | null;
+};
+
+function supabase(): { url: string; headers: Record<string, string> } | null {
+  const url = process.env.SUPABASE_URL;
+  // The publishable key is enough: RLS lets it read the catalog, communities and health data, nothing else.
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return null;
+  // New-style keys (sb_publishable_..., sb_secret_...) go in the apikey header only; legacy JWT keys also as Bearer.
+  const headers: Record<string, string> = key.startsWith("sb_") ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
+  return { url, headers };
+}
+
+async function rows<T>(path: string): Promise<T[]> {
+  const db = supabase()!;
+  const res = await fetch(`${db.url}/rest/v1/${path}`, { headers: db.headers });
+  if (!res.ok) throw new Error(`Query ${path.split("?")[0]} failed: Supabase returned ${res.status}`);
+  return (await res.json()) as T[];
+}
 
 export async function getLibrary(): Promise<{ templates: Template[]; source: "database" | "snapshot" }> {
   "use cache";
   cacheLife("minutes");
-  const url = process.env.SUPABASE_URL;
-  // The publishable key is enough: RLS lets it read the library catalog and nothing else (db/005_rls.sql).
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return { templates: snapshot as Template[], source: "snapshot" };
-  // New-style keys (sb_publishable_..., sb_secret_...) go in the apikey header only; legacy JWT keys also as Bearer.
-  const headers: Record<string, string> = key.startsWith("sb_") ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
-  const res = await fetch(`${url}/rest/v1/v_library?select=doc&status=neq.retired&order=plan_name`, { headers });
-  if (!res.ok) throw new Error(`Library query failed: Supabase returned ${res.status}`);
-  const rows = (await res.json()) as { doc: Template }[];
-  return { templates: rows.map((r) => r.doc), source: "database" };
+  cacheTag(DATA_TAG);
+  if (!supabase()) return { templates: snapshot as unknown as Template[], source: "snapshot" };
+  const docs = await rows<{ doc: Template }>("v_library?select=doc&status=neq.retired&order=plan_name");
+  return { templates: docs.map((r) => r.doc), source: "database" };
 }
 
 export async function getTemplate(code: string) {
@@ -70,17 +143,69 @@ export async function getTemplate(code: string) {
   return templates.find((t) => t.plan_code === code);
 }
 
+export async function getCommunities(): Promise<Community[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(DATA_TAG);
+  if (!supabase()) return communitySnapshot as unknown as Community[];
+  const docs = await rows<{ doc: Community }>("v_communities?select=doc&order=name");
+  return docs.map((r) => r.doc);
+}
+
+export async function getCommunity(slug: string) {
+  return (await getCommunities()).find((c) => c.slug === slug);
+}
+
+export async function getActivity(limit = 60): Promise<Activity[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(DATA_TAG);
+  if (!supabase()) return (activitySnapshot as unknown as Activity[]).slice(0, limit);
+  return rows<Activity>(`v_activity?select=at,kind,title,detail,actor,href,plan_code,plan_name,community_slug,community&order=at.desc&limit=${limit}`);
+}
+
 export function assetsFor(code: string): Assets {
   return (assetManifest as Record<string, Assets>)[code] ?? { elevations: {}, files: [] };
 }
 
+// ---------------------------------------------------------------- review
+/** Findings that ask for a decision: duplicates and completeness gaps, not yet answered by a later decision. */
+export function openIssues(t: Template): Finding[] {
+  // "Complete" answers the completeness findings raised before it; duplicates are answered by keep, merge or retire,
+  // which close their findings in the database.
+  const completed = Math.max(0, ...(t.decisions ?? []).filter((d) => d.decision === "complete").map((d) => Date.parse(d.at)));
+  return (t.findings ?? []).filter((f) => f.severity !== "info"
+    && !((f.rule === "GAPS" || f.rule === "INCOMPLETE") && Date.parse(f.created_at) <= completed));
+}
+export const needsReview = (t: Template) => openIssues(t).length > 0;
+
+/** In a merge, the plan to keep is the one more communities use, then the more complete one, then the released one. */
+export function keeps(a: Template, b: Template) {
+  const rank = (t: Template) => [t.usage?.length ?? 0, t.health?.score ?? 0, t.status === "released" ? 1 : 0, t.legacy ? 0 : 1];
+  const ra = rank(a), rb = rank(b);
+  for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] > rb[i];
+  return a.plan_code < b.plan_code;
+}
+
+// ---------------------------------------------------------------- cost
+export function costRange(t: Template): { low: number; high: number } | null {
+  const f = t.cost?.facades ?? [];
+  if (!f.length) return null;
+  return { low: Math.min(...f.map((x) => x.low)), high: Math.max(...f.map((x) => x.high)) };
+}
+export const money = (n: number) => `$${Math.round(n / 1000).toLocaleString("en-US")}k`;
+export const moneyRange = (r: { low: number; high: number }) => `${money(r.low)}–${money(r.high)}`;
+
 // ---------------------------------------------------------------- search
-export type Query = { q: string; beds?: number; stories?: number; sf?: number; lot?: number };
+export type Query = { q: string; beds?: number; stories?: number; sf?: number; lot?: number; state?: string; price?: number; health?: string };
 
 export function parseQuery(sp: Record<string, string | string[] | undefined>): Query {
   const one = (k: string) => (Array.isArray(sp[k]) ? sp[k][0] : sp[k]) ?? "";
   const num = (k: string) => (Number(one(k)) > 0 ? Number(one(k)) : undefined);
-  return { q: one("q").trim(), beds: num("beds"), stories: num("stories"), sf: num("sf"), lot: num("lot") };
+  return {
+    q: one("q").trim(), beds: num("beds"), stories: num("stories"), sf: num("sf"), lot: num("lot"),
+    state: one("state") || undefined, price: num("price"), health: one("health") || undefined,
+  };
 }
 
 /** Structured filters plus keyword match; every word has to appear somewhere in the plan's text. */
@@ -91,8 +216,16 @@ export function search(templates: Template[], query: Query): Template[] {
     if (query.stories && Number(t.stories) !== query.stories) return false;
     if (query.sf && t.heated_sf > query.sf) return false;
     if (query.lot && (t.min_lot_width_ft ?? 0) > query.lot) return false;
+    if (query.state && !(t.usage ?? []).some((u) => u.state === query.state)) return false;
+    if (query.price) {
+      const r = costRange(t);
+      if (!r || r.low > query.price) return false;
+    }
+    if (query.health === "review" && !needsReview(t)) return false;
+    if (query.health && query.health !== "review" && t.health?.band !== query.health) return false;
     if (!words.length) return true;
     const hay = [t.plan_name, t.plan_code, t.collection, t.division.name, t.division.code, t.search_text,
+      ...(t.usage ?? []).flatMap((u) => [u.community, u.city, u.state, u.metro]),
       ...t.facades.flatMap((f) => [f.label, f.style, ...f.materials.flatMap((m) => [m.code, m.description])])]
       .join(" ").toLowerCase();
     return words.every((w) => hay.includes(w));
@@ -109,3 +242,10 @@ export const stories = (t: Template) => (Number(t.stories) === 1 ? "1 story" : `
 export const statusLabel: Record<Template["status"], string> = {
   draft: "Draft", in_review: "In review", released: "Released", retired: "Retired",
 };
+export const lotStatusLabel: Record<string, string> = {
+  available: "Available", sold: "Sold", plans_generated: "Plans generated", permitted: "Permitted",
+  started: "Under construction", closed: "Closed",
+};
+export const LOT_STATUSES = ["sold", "plans_generated", "permitted", "started", "closed"];
+export const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" });
+export const shortDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });

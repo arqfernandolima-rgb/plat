@@ -7,7 +7,7 @@ import json
 import math
 import pathlib
 
-from . import cad, elevation, layout, plan
+from . import cad, elevation, layout, plan, takeoff
 from .cad import CTB_NAME, H_TITLE
 
 ELEV_X0, ELEV_DX = 150, 150      # model-space spacing keeps each viewport (~122 ft wide) clear of its neighbors
@@ -60,11 +60,13 @@ def build(p, facades, builder, mats, out_dir, community=None, date="2026-12-07",
     draw_options(msp, lay, p)
     facades_meta = []
     tops = []
+    elevs = {}
     for i, f in enumerate(facades):
         ox = ELEV_X0 + i * ELEV_DX
         pitch = f.get("pitch", 5 / 12)
         note = f"Roof pitch {round(pitch * 12)}:12 U.N.O., 12\" overhang U.N.O."
         res = elevation.draw(msp, lay, plans, f, ox, mats, note, stories, variant=variant_of(p))
+        elevs[f["label"]] = res
         tops.append(res["top"])
         facades_meta.append({"label": f["label"], "style": f["style"], "description": f["description"],
                              "materials": res["materials"], "model_space_origin_ft": [ox, 0]})
@@ -117,6 +119,7 @@ def build(p, facades, builder, mats, out_dir, community=None, date="2026-12-07",
     if p.get("flex"):
         options_meta.append({"code": "OPT-FLEX-BED", "label": f"Bedroom {p['beds'] + 1} in place of the flex room",
                              "layer": "OPT-FLEX-BED", "sf_delta": 0})
+    base_q = takeoff.base(lay, plans, p)
     meta = {
         "plan_code": p["code"], "plan_name": p["name"], "division": p["division"], "collection": p["collection"],
         "archetype": p["archetype"], "variant": f"{p['archetype']}-{lot}-{p['beds']}BR", "revision": revision,
@@ -139,6 +142,7 @@ def build(p, facades, builder, mats, out_dir, community=None, date="2026-12-07",
         "revision_of_code": p.get("revision_of"),
         "heated_sf": heated_sf, "heated_sf_by_level": {str(n): round(plans[n]["heated"]) for n in plans},
         "wet_rooms_sf": wet, "garage_sf": garage_sf,
+        "room_tags": len(msp.query('INSERT[name=="ROOM_TAG"]')),
         "rooms": [r for r in rooms if r["type"] != "uncond" or r["id"] in ("garage", "garage2", "porch", "patio")],
         "facades": facades_meta, "options": options_meta, "sheets": sheets,
         "drawing_standard": {"units": "inches", "text_style": "PLAN-TEXT", "text_heights_in": list(cad.H_NOTE for _ in [0]) + [cad.H_LABEL, H_TITLE],
@@ -149,6 +153,9 @@ def build(p, facades, builder, mats, out_dir, community=None, date="2026-12-07",
         "model_space": {"plans": {str(n): [0 if n == 1 else L2_X, 0] for n in plans},
                         "plan_extents_ft": {str(n): [W, round(lay.depth[n], 2)] for n in plans},
                         "elevation_tops_ft": [round(t, 2) for t in tops]},
+        "takeoff": {"base": base_q, "facades": {lb: takeoff.facade(lay, f, elevs[lb], base_q)
+                                                for lb, f in ((f["label"], f) for f in facades)},
+                    "options": takeoff.options(lay, p)},
     }
     json.dump(meta, open(out / f"{base}.meta.json", "w"), indent=2)
     return out / f"{base}.dxf", meta

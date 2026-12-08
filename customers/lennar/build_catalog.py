@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "generator"))
 
 from PIL import Image  # noqa: E402
 
-from plat_gen import package, render  # noqa: E402
+from plat_gen import entropy, package, render  # noqa: E402
 
 CAT = json.load(open(HERE / "catalog.json"))
 MATS = json.load(open(HERE / "materials.json"))
@@ -37,8 +37,19 @@ def build_one(args):
     div = CAT["divisions"][p["division"]]
     prog = {**p, "division_name": div["name"]}
     out = LIB / f"{p['code']}_{p['name'].replace(' ', '')}"
+    for old in out.glob("*"):  # a rebuild starts clean, so a dropped file (no sheets, no CTB) stays dropped
+        old.unlink()
     dxf, meta = package.build(prog, CAT["facades"][p["division"]], CAT["builder"], MATS, out, div["community"],
                               revision=p.get("revision", 1))
+    defects = p.get("defects", [])
+    if p.get("legacy"):
+        meta.update({"legacy": True, "copy_of": p["copy_of"], "legacy_note": p["legacy_note"]})
+        json.dump(meta, open(dxf.with_suffix(".meta.json"), "w"), indent=2)
+    if defects:  # make the package look like the legacy or unfinished drawing it stands for
+        meta = entropy.apply(dxf, dxf.with_suffix(".meta.json"), defects)
+    if "no_ctb" in defects:
+        (out / "PLAT-MONO.ctb").unlink(missing_ok=True)
+    drawn = {s.split("Facade ")[-1] for s in meta["sheets"] if " Elevation - Facade " in s}
     entry = None
     if do_render:
         code = p["code"]
@@ -47,12 +58,17 @@ def build_one(args):
         url = f"/library/{code}"
         base = dxf.stem
         pdf = out / f"{base}_sheets.pdf"
-        render.sheets(dxf, pdf)
+        if "no_sheets" not in defects:
+            render.sheets(dxf, pdf)
         entry = {"elevations": {}, "plans": [], "files": []}
+        for stale in web.glob("*"):
+            stale.unlink()
         W = meta["footprint_ft"]["width"]
         hide_anno = [f"FAC-{f['label']}-ANNO" for f in meta["facades"]]
         doc = None
         for i, f in enumerate(meta["facades"]):
+            if f["label"] not in drawn:
+                continue
             ox = f["model_space_origin_ft"][0]
             apex = meta["model_space"]["elevation_tops_ft"][i] - 2.4
             png = out / f"{base[:-2]}_{f['label']}_render-input.png"
@@ -72,6 +88,8 @@ def build_one(args):
             entry["plans"].append({"level": int(lv), "label": label, "src": f"{url}/{dst.name}", **size(dst)})
         for src, label, kind in ((pdf, "Sheets (PDF)", "pdf"), (dxf, "Drawing (DXF)", "dxf"),
                                  (out / "PLAT-MONO.ctb", "Plot style (CTB)", "ctb")):
+            if not src.exists():
+                continue
             shutil.copyfile(src, web / src.name)
             entry["files"].append({"label": label, "kind": kind, "href": f"{url}/{src.name}",
                                    "bytes": (web / src.name).stat().st_size})

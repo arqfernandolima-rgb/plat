@@ -125,7 +125,7 @@ def search_text(m):
     if any(r["id"] == "game" for r in m["rooms"]):
         extra.append("game room")
     baths = m["baths_full"] + 0.5 * m["baths_half"]
-    return (f"{m['plan_name']} {m['plan_code']} {m['collection']} {DIV_NAMES[m['division']]} {story} "
+    return (f"{m['plan_name']} {m['plan_code']} {m['collection'] or ''} {DIV_NAMES[m['division']]} {story} "
             f"{m['beds']} bedroom {baths:g} bath {GARAGE_WORDS.get(m['garage']['bays'], '')} front-load garage "
             f"owner's suite {m['owner_suite']} {ARCH_NAMES[m['archetype']]} {' '.join(extra)} {styles} {mat_words}")
 
@@ -135,14 +135,19 @@ def tsel(m):
             f"and t.plan_code = {q(m['plan_code'])} and t.revision = {m['revision']})")
 
 
-metas = [meta] + [json.load(open(p)) for p in sorted((HERE / "library").glob("*/*.meta.json"))]
-metas.sort(key=lambda m: (m.get("revision_of_code") is not None, m["division"], m["plan_name"]))
-for m in metas:
+def template_sql(m, guard=False):
+    """Insert statements for one plan. guard=True makes them skip what is already there (incremental loads)."""
+    L = []
     status = m.get("status", "released")
     product = "townhome" if m["product_type"] == "Townhome" else "single_family"
     extra = {"wet_rooms_sf": m["wet_rooms_sf"], "variant": m["variant"], "generated": True,
              "generated_fields": m.get("generated_fields", []), "heated_sf_by_level": m.get("heated_sf_by_level"),
              "garage_suite_bays": m["garage"].get("suite_bays", 0)}
+    for k in ("legacy", "copy_of", "legacy_note", "defects", "heated_sf_drawn"):
+        if m.get(k) is not None:
+            extra[k] = m[k]
+    t = tsel(m)
+    exists = lambda table, col="template_id": f" and not exists (select 1 from {table} x where x.{col} = {t})" if guard else ""
     rev_of = "null"
     if m.get("revision_of_code"):
         rev_of = (f"(select t.id from templates t join divisions d on d.id = t.division_id where d.code = {q(m['division'])} "
@@ -158,26 +163,46 @@ for m in metas:
         f" {m['heated_sf']}, {m['footprint_ft']['width']}, {m['footprint_ft']['depth']}, {m['min_lot_width_ft']}, {q(m['foundation'])},"
         f" {q(m['owner_suite'])}, {q(bool(m.get('next_gen')))}, {q(bool(m.get('flex_room')))}, {m['plate_height_ft']}, {q(m['roof_pitch'])},"
         f" {q('{' + ','.join(m['swings_available']) + '}')}::swing[], {rev_of}, {q(m['public_reference'])}, {q(extra)}, {q(search_text(m))}\n"
-        f"from divisions d join collections c on c.division_id = d.id and c.name = {q(m['collection'])} where d.code = {q(m['division'])};")
-    t = tsel(m)
+        f"from divisions d left join collections c on c.division_id = d.id and c.name = {q(m['collection'])} where d.code = {q(m['division'])}"
+        + (f" and not exists (select 1 from templates x where x.division_id = d.id and x.plan_code = {q(m['plan_code'])}"
+           f" and x.revision = {m['revision']})" if guard else "") + ";")
     L.append("insert into template_rooms (template_id, room_id, name, room_type, level, w_ft, d_ft, area_sf)\n"
              f"select {t}, v.* from (values " + ", ".join(
                  f"({q(r['id'])}, {q(r['name'])}, {q(r['type'])}, {r.get('level', 1)}, {r['w_ft']}, {r['d_ft']}, {r['area_sf']})"
-                 for r in m["rooms"]) + ") v;")
+                 for r in m["rooms"]) + ") v where true" + exists("template_rooms") + ";")
     layouts = {s.split(" Elevation - Facade ")[-1]: s for s in m["sheets"] if " Elevation - Facade " in s}
     L.append("insert into facades (template_id, label, style, description, layout_name)\n"
              f"select {t}, v.* from (values " + ", ".join(
                  f"({q(f['label'])}, {q(f['style'])}, {q(f['description'])}, {q(layouts.get(f['label']))})"
-                 for f in m["facades"]) + ") v;")
+                 for f in m["facades"]) + ") v where true" + exists("facades") + ";")
     L.append("insert into facade_materials (facade_id, material_code)\n"
              f"select f.id, v.code from facades f join (values " + ", ".join(
                  f"({q(f['label'])}, {q(c)})" for f in m["facades"] for c in f["materials"]) +
-             f") v(label, code) on v.label = f.label where f.template_id = {t};")
+             f") v(label, code) on v.label = f.label where f.template_id = {t}"
+             + (" and not exists (select 1 from facade_materials x where x.facade_id = f.id)" if guard else "") + ";")
     if m["options"]:
         L.append("insert into template_options (template_id, code, label, layer_name, sf_delta)\n"
                  f"select {t}, v.* from (values " + ", ".join(
-                     f"({q(o['code'])}, {q(o['label'])}, {q(o['layer'])}, {o.get('sf_delta', 0)})" for o in m["options"]) + ") v;")
+                     f"({q(o['code'])}, {q(o['label'])}, {q(o['layer'])}, {o.get('sf_delta', 0)})" for o in m["options"]) + ") v where true" + exists("template_options") + ";")
     L.append("")
+    return L
+
+
+metas = [meta] + [json.load(open(p)) for p in sorted((HERE / "library").glob("*/*.meta.json"))]
+metas.sort(key=lambda m: (m.get("revision_of_code") is not None, m["division"], m["plan_name"]))
+for m in metas:
+    L += template_sql(m)
+# Incremental load for a database seeded before the legacy imports existed (idempotent, no deletes).
+LG = ["-- Legacy plan imports (generated by make_seed.py). Idempotent; run after seed.sql on an older database.", "begin;"]
+for m in metas:
+    if m.get("legacy"):
+        LG += template_sql(m, guard=True)
+for m in metas:  # facades whose drawing is missing have no layout
+    for d in m.get("defects", []):
+        if d.startswith("drop_facade:"):
+            LG.append(f"update facades set layout_name = null where template_id = {tsel(m)} and label = {q(d.split(':')[1])};")
+LG += ["commit;", ""]
+(HERE / "legacy.sql").write_text("\n".join(LG))
 L += ["", "commit;", ""]
 AM += ["commit;", ""]
 (ROOT / "db/003_attribute_map.sql").write_text("\n".join(AM))

@@ -68,6 +68,7 @@
   },
   "wet_rooms_sf": 236.5,
   "garage_sf": 440,
+  "room_tags": 18,
   "rooms": [
     {
       "id": "garage",
@@ -370,7 +371,6 @@
     "A1.0 First Floor Plan",
     "A1.1 Second Floor Plan",
     "A2.1 Elevation - Facade P",
-    "A2.2 Elevation - Facade Q",
     "A2.3 Elevation - Facade S"
   ],
   "drawing_standard": {
@@ -417,5 +417,66 @@
       28.65,
       28.65
     ]
-  }
+  },
+  "takeoff": {
+    "base": {
+      "SLAB": 1712.3,
+      "FLATWORK": 244.0,
+      "FRAME-EXT": 2805.0,
+      "FRAME-INT": 2388.0,
+      "FRAME-FLOOR": 1190.0,
+      "ROOF-STRUCT": 2333.5,
+      "INSULATION": 3995.0,
+      "DRYWALL": 10483.3,
+      "PAINT-INT": 10043.3,
+      "FLOORING": 2462.3,
+      "TRIM": 2462.3,
+      "WINDOW": 19,
+      "DOOR-EXT": 2,
+      "DOOR-INT": 14,
+      "GARAGE-DOOR": 1,
+      "KITCHEN": 1,
+      "BATH-FULL": 2,
+      "BATH-HALF": 1,
+      "LAUNDRY": 1,
+      "PLUMBING": 2462.3,
+      "ELECTRICAL": 2462.3,
+      "HVAC": 4.5
+    },
+    "facades": {
+      "P": {
+        "CLAD-BRICK": 2273.7,
+        "CLAD-SIDING": 54.2,
+        "ROOF-SHINGLE": 2333.5
+      },
+      "Q": {
+        "CLAD-BRICK": 35.8,
+        "CLAD-SIDING": 2265.3,
+        "ROOF-SHINGLE": 2333.5
+      },
+      "S": {
+        "CLAD-STONE": 42.9,
+        "CLAD-BRICK": 2230.9,
+        "CLAD-BB": 51.4,
+        "ROOF-SHINGLE": 2333.5
+      }
+    },
+    "options": {
+      "OPT-PATIO-EXT": {
+        "FLATWORK": 60.0,
+        "ROOF-STRUCT": 81.2,
+        "ROOF-SHINGLE": 81.2,
+        "FRAME-EXT": 48.0,
+        "PAINT-INT": 60.0,
+        "ELECTRICAL": 60.0
+      }
+    }
+  },
+  "defects_note": [
+    "elevation for facade Q missing"
+  ],
+  "defects": [
+    "drop_facade:Q",
+    "no_sheets"
+  ]
 }

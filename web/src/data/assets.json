@@ -75,13 +75,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/1474/1474_Newlin_L_sheets.pdf",
-        "bytes": 545756
+        "bytes": 545757
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/1474/1474_Newlin_L.dxf",
-        "bytes": 285121
+        "bytes": 285123
       },
       {
         "label": "Plot style (CTB)",
@@ -123,19 +123,61 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/1707/1707_Oxford_L_sheets.pdf",
-        "bytes": 551111
+        "bytes": 551100
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/1707/1707_Oxford_L.dxf",
-        "bytes": 300800
+        "bytes": 300802
       },
       {
         "label": "Plot style (CTB)",
         "kind": "ctb",
         "href": "/library/1707/PLAT-MONO.ctb",
         "bytes": 4473
+      }
+    ]
+  },
+  "1709": {
+    "elevations": {
+      "D": {
+        "src": "/library/1709/elev-D.png",
+        "w": 1260,
+        "h": 635
+      },
+      "E": {
+        "src": "/library/1709/elev-E.png",
+        "w": 1260,
+        "h": 635
+      },
+      "AI": {
+        "src": "/library/1709/elev-AI.png",
+        "w": 1260,
+        "h": 535
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "Floor plan",
+        "src": "/library/1709/plan-1.png",
+        "w": 1260,
+        "h": 2232
+      }
+    ],
+    "files": [
+      {
+        "label": "Sheets (PDF)",
+        "kind": "pdf",
+        "href": "/library/1709/1709_Ashby_L_sheets.pdf",
+        "bytes": 530948
+      },
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1709/1709_Ashby_L.dxf",
+        "bytes": 255434
       }
     ]
   },
@@ -171,13 +213,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/1736/1736_Ramsey_L_sheets.pdf",
-        "bytes": 553133
+        "bytes": 553160
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/1736/1736_Ramsey_L.dxf",
-        "bytes": 281125
+        "bytes": 281127
       },
       {
         "label": "Plot style (CTB)",
@@ -219,19 +261,50 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/1817/1817_Harrisburg_L_sheets.pdf",
-        "bytes": 545530
+        "bytes": 545451
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/1817/1817_Harrisburg_L.dxf",
-        "bytes": 277768
+        "bytes": 277766
       },
       {
         "label": "Plot style (CTB)",
         "kind": "ctb",
         "href": "/library/1817/PLAT-MONO.ctb",
         "bytes": 4473
+      }
+    ]
+  },
+  "1822": {
+    "elevations": {
+      "P": {
+        "src": "/library/1822/elev-P.png",
+        "w": 1260,
+        "h": 601
+      },
+      "Q": {
+        "src": "/library/1822/elev-Q.png",
+        "w": 1260,
+        "h": 601
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "Floor plan",
+        "src": "/library/1822/plan-1.png",
+        "w": 1260,
+        "h": 1953
+      }
+    ],
+    "files": [
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/1822/1822_Hartwell_L.dxf",
+        "bytes": 251643
       }
     ]
   },
@@ -264,16 +337,10 @@
     ],
     "files": [
       {
-        "label": "Sheets (PDF)",
-        "kind": "pdf",
-        "href": "/library/1842/1842_HarrisburgII_L_sheets.pdf",
-        "bytes": 547519
-      },
-      {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/1842/1842_HarrisburgII_L.dxf",
-        "bytes": 268735
+        "bytes": 268765
       },
       {
         "label": "Plot style (CTB)",
@@ -315,13 +382,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/1860/1860_Knightley_L_sheets.pdf",
-        "bytes": 555543
+        "bytes": 555515
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/1860/1860_Knightley_L.dxf",
-        "bytes": 300543
+        "bytes": 300545
       },
       {
         "label": "Plot style (CTB)",
@@ -370,13 +437,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/1870/1870_Atlanta_L_sheets.pdf",
-        "bytes": 636660
+        "bytes": 636648
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/1870/1870_Atlanta_L.dxf",
-        "bytes": 347263
+        "bytes": 347264
       },
       {
         "label": "Plot style (CTB)",
@@ -418,13 +485,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/1910/1910_BrenhamII_L_sheets.pdf",
-        "bytes": 558465
+        "bytes": 558494
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/1910/1910_BrenhamII_L.dxf",
-        "bytes": 300095
+        "bytes": 300097
       },
       {
         "label": "Plot style (CTB)",
@@ -473,7 +540,7 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/1983/1983_Taggart_L_sheets.pdf",
-        "bytes": 623464
+        "bytes": 623431
       },
       {
         "label": "Drawing (DXF)",
@@ -528,7 +595,7 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/1998/1998_Jordan_L_sheets.pdf",
-        "bytes": 621006
+        "bytes": 621096
       },
       {
         "label": "Drawing (DXF)",
@@ -583,13 +650,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/2112/2112_Edison_L_sheets.pdf",
-        "bytes": 643778
+        "bytes": 643750
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/2112/2112_Edison_L.dxf",
-        "bytes": 377129
+        "bytes": 377130
       },
       {
         "label": "Plot style (CTB)",
@@ -638,7 +705,7 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/2263/2263_Sherman_L_sheets.pdf",
-        "bytes": 670411
+        "bytes": 670262
       },
       {
         "label": "Drawing (DXF)",
@@ -693,18 +760,67 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/2382/2382_Columbia_L_sheets.pdf",
-        "bytes": 657444
+        "bytes": 657408
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/2382/2382_Columbia_L.dxf",
-        "bytes": 373081
+        "bytes": 373083
       },
       {
         "label": "Plot style (CTB)",
         "kind": "ctb",
         "href": "/library/2382/PLAT-MONO.ctb",
+        "bytes": 4473
+      }
+    ]
+  },
+  "2390": {
+    "elevations": {
+      "A": {
+        "src": "/library/2390/elev-A.png",
+        "w": 1260,
+        "h": 1102
+      },
+      "B": {
+        "src": "/library/2390/elev-B.png",
+        "w": 1260,
+        "h": 1102
+      },
+      "C": {
+        "src": "/library/2390/elev-C.png",
+        "w": 1260,
+        "h": 1102
+      }
+    },
+    "plans": [
+      {
+        "level": 1,
+        "label": "First floor",
+        "src": "/library/2390/plan-1.png",
+        "w": 1260,
+        "h": 2005
+      },
+      {
+        "level": 2,
+        "label": "Second floor",
+        "src": "/library/2390/plan-2.png",
+        "w": 1260,
+        "h": 1260
+      }
+    ],
+    "files": [
+      {
+        "label": "Drawing (DXF)",
+        "kind": "dxf",
+        "href": "/library/2390/2390_Wexford_L.dxf",
+        "bytes": 321172
+      },
+      {
+        "label": "Plot style (CTB)",
+        "kind": "ctb",
+        "href": "/library/2390/PLAT-MONO.ctb",
         "bytes": 4473
       }
     ]
@@ -741,7 +857,7 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/2453/2453_Blackburn_L_sheets.pdf",
-        "bytes": 552363
+        "bytes": 552406
       },
       {
         "label": "Drawing (DXF)",
@@ -761,11 +877,6 @@
     "elevations": {
       "P": {
         "src": "/library/2462/elev-P.png",
-        "w": 1260,
-        "h": 953
-      },
-      "Q": {
-        "src": "/library/2462/elev-Q.png",
         "w": 1260,
         "h": 953
       },
@@ -793,16 +904,10 @@
     ],
     "files": [
       {
-        "label": "Sheets (PDF)",
-        "kind": "pdf",
-        "href": "/library/2462/2462_Rosecliff_L_sheets.pdf",
-        "bytes": 677079
-      },
-      {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/2462/2462_Rosecliff_L.dxf",
-        "bytes": 427550
+        "bytes": 357328
       },
       {
         "label": "Plot style (CTB)",
@@ -844,13 +949,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/2511/2511_Harmony_L_sheets.pdf",
-        "bytes": 552159
+        "bytes": 552099
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/2511/2511_Harmony_L.dxf",
-        "bytes": 311200
+        "bytes": 311198
       },
       {
         "label": "Plot style (CTB)",
@@ -899,13 +1004,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/2580/2580_Concord_L_sheets.pdf",
-        "bytes": 664943
+        "bytes": 664936
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/2580/2580_Concord_L.dxf",
-        "bytes": 373549
+        "bytes": 373551
       },
       {
         "label": "Plot style (CTB)",
@@ -947,13 +1052,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/2668/2668_Denali_L_sheets.pdf",
-        "bytes": 542042
+        "bytes": 542031
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/2668/2668_Denali_L.dxf",
-        "bytes": 277569
+        "bytes": 277567
       },
       {
         "label": "Plot style (CTB)",
@@ -1002,13 +1107,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/3350/3350_Littleton_L_sheets.pdf",
-        "bytes": 661214
+        "bytes": 661161
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/3350/3350_Littleton_L.dxf",
-        "bytes": 423787
+        "bytes": 423789
       },
       {
         "label": "Plot style (CTB)",
@@ -1057,13 +1162,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/3440/3440_Melody_L_sheets.pdf",
-        "bytes": 663580
+        "bytes": 640076
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/3440/3440_Melody_L.dxf",
-        "bytes": 418596
+        "bytes": 418528
       },
       {
         "label": "Plot style (CTB)",
@@ -1112,13 +1217,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/3858/3858_Liberation_L_sheets.pdf",
-        "bytes": 676576
+        "bytes": 676512
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/3858/3858_Liberation_L.dxf",
-        "bytes": 393732
+        "bytes": 393734
       },
       {
         "label": "Plot style (CTB)",
@@ -1167,13 +1272,13 @@
         "label": "Sheets (PDF)",
         "kind": "pdf",
         "href": "/library/L006/L006_Jefferson_L_sheets.pdf",
-        "bytes": 663981
+        "bytes": 663954
       },
       {
         "label": "Drawing (DXF)",
         "kind": "dxf",
         "href": "/library/L006/L006_Jefferson_L.dxf",
-        "bytes": 372218
+        "bytes": 372216
       },
       {
         "label": "Plot style (CTB)",

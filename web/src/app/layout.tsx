@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
+import { Nav } from "./nav";
 
 export const metadata: Metadata = {
   title: { default: "Plat", template: "%s | Plat" },
@@ -17,14 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="condensed text-2xl font-bold tracking-tight">
               Plat
             </Link>
-            <nav aria-label="Main" className="flex gap-6 text-sm">
-              <Link href="/" className="underline decoration-npblue decoration-4 underline-offset-8">
-                Library
-              </Link>
-              <span className="text-graphite" title="Coming with the community projects">
-                Communities
-              </span>
-            </nav>
+            <Nav />
           </div>
         </header>
         {children}

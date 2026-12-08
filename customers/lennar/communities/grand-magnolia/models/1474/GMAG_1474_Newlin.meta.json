@@ -65,6 +65,7 @@
   },
   "wet_rooms_sf": 150.0,
   "garage_sf": 440,
+  "room_tags": 16,
   "rooms": [
     {
       "id": "garage",
@@ -351,6 +352,58 @@
       20.07,
       20.07
     ]
+  },
+  "takeoff": {
+    "base": {
+      "SLAB": 1913.0,
+      "FLATWORK": 188.0,
+      "FRAME-EXT": 1744.5,
+      "FRAME-INT": 1880.3,
+      "ROOF-STRUCT": 2496.9,
+      "INSULATION": 3217.5,
+      "DRYWALL": 7418.0,
+      "PAINT-INT": 6978.0,
+      "FLOORING": 1473.0,
+      "TRIM": 1473.0,
+      "WINDOW": 9,
+      "DOOR-EXT": 2,
+      "DOOR-INT": 12,
+      "GARAGE-DOOR": 1,
+      "KITCHEN": 1,
+      "BATH-FULL": 2,
+      "LAUNDRY": 1,
+      "PLUMBING": 1473.0,
+      "ELECTRICAL": 1473.0,
+      "HVAC": 3.0
+    },
+    "facades": {
+      "P": {
+        "CLAD-BRICK": 1402.9,
+        "CLAD-SIDING": 54.2,
+        "ROOF-SHINGLE": 2496.9
+      },
+      "Q": {
+        "CLAD-BRICK": 50.3,
+        "CLAD-SIDING": 1383.0,
+        "ROOF-SHINGLE": 2496.9
+      },
+      "S": {
+        "CLAD-STONE": 58.8,
+        "CLAD-BRICK": 1344.1,
+        "CLAD-BB": 47.2,
+        "ROOF-SHINGLE": 2496.9
+      }
+    },
+    "options": {
+      "OPT-PATIO-EXT": {
+        "FLATWORK": 60.0,
+        "ROOF-STRUCT": 81.2,
+        "ROOF-SHINGLE": 81.2,
+        "FRAME-EXT": 48.0,
+        "PAINT-INT": 60.0,
+        "ELECTRICAL": 60.0
+      }
+    }
   },
   "community_model": {
     "community": "Grand Magnolia",

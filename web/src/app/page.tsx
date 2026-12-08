@@ -1,142 +1,154 @@
-import Form from "next/form";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
-  type Query, type Template, assetsFor, baths, beds, feet, garage, getLibrary, parseQuery, search, sf, stories, statusLabel,
+  type Activity, type Template, getActivity, getCommunities, getLibrary, needsReview, openIssues, shortDay,
 } from "@/lib/library";
+import { link, LotBar, Score } from "./ui";
 
-export default function LibraryPage({ searchParams }: PageProps<"/">) {
+const KIND: Record<string, string> = {
+  audit_run: "Audit", review_decided: "Decision", plan_added: "New plan", plan_revised: "Revision",
+  plan_submitted: "For review", plan_released: "Released", community_added: "Community", models_adopted: "Models",
+  lot_sold: "Lot sold", lot_plan_generated: "Lot plan",
+};
+const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+
+export default function HomePage() {
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-10 sm:px-6">
-      <h1 className="condensed text-5xl font-semibold tracking-tight sm:text-6xl">Template library</h1>
-      <p className="mt-3 max-w-2xl text-lg text-graphite">
-        Released plans with their facades, materials and drawing sets. Find a plan, open it in AutoCAD and save it
-        into a community.
-      </p>
-      <Suspense fallback={<SearchForm query={{ q: "" }} />}>
-        <Results searchParams={searchParams} />
+      <h1 className="condensed text-5xl font-semibold tracking-tight sm:text-6xl">Home</h1>
+      <Suspense fallback={<p className="mt-8 text-graphite">Loading.</p>}>
+        <Overview />
       </Suspense>
     </main>
   );
 }
 
-async function Results({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
-  const query = parseQuery(await searchParams);
-  const { templates, source } = await getLibrary();
-  const hits = search(templates, query);
-  const filtered = Boolean(query.q || query.beds || query.stories || query.sf || query.lot);
+async function Overview() {
+  const [{ templates }, communities, activity] = await Promise.all([getLibrary(), getCommunities(), getActivity(60)]);
+  const review = templates.filter(needsReview);
+  const projects = communities.filter((c) => c.acc_project_id);
+  const states = new Set(communities.map((c) => c.state));
+  const latest = activity.length ? Date.parse(activity[0].at) : 0; // "now" = the latest event, so the page stays cacheable
+  const lots = communities.flatMap((c) => c.lots);
+  const recent = lots.filter((l) => l.sold_at && latest - Date.parse(l.sold_at) <= 30 * 86400e3).length;
+  const bands = { complete: 0, gaps: 0, incomplete: 0 };
+  for (const t of templates) if (t.health) bands[t.health.band] += 1;
+  const numbers: [string, string, string, string?][] = [
+    ["Plans in the library", String(templates.length), `${templates.filter((t) => t.status === "released").length} released`, "/plans"],
+    ["Need review", String(review.length), "duplicates and gaps", "/plans/review"],
+    ["Communities", String(communities.length), `${states.size} states, ${projects.length} in ACC`, "/communities"],
+    ["Lots sold, last 30 days", String(recent), `${lots.length} sold in all`, projects[0] ? `/communities/${projects[0].slug}` : undefined],
+  ];
   return (
     <>
-      <SearchForm query={query} />
-      <div className="mt-10 flex items-baseline justify-between gap-4 border-b border-ink pb-2">
-        <p className="condensed text-xl font-semibold">
-          {hits.length} {hits.length === 1 ? "plan" : "plans"}
-          {filtered && <span className="font-normal text-graphite"> of {templates.length}</span>}
-        </p>
-        <p className="text-sm text-graphite">{source === "snapshot" ? "Demo data" : "Live data"}</p>
-      </div>
-      {hits.length ? (
-        <ul className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
-          {hits.map((t) => <Card key={t.id} t={t} />)}
-        </ul>
-      ) : (
-        <div className="mt-10 max-w-xl">
-          <p className="text-lg">No plans match these filters.</p>
-          <p className="mt-1 text-graphite">Remove a filter or search for a style, material or plan name instead.</p>
-          <Link href="/" className="mt-4 inline-block underline decoration-npblue decoration-2 underline-offset-4">
-            Show all plans
-          </Link>
+      <dl className="mt-8 grid grid-cols-2 border-y border-ink lg:grid-cols-4">
+        {numbers.map(([k, v, sub, href]) => (
+          <div key={k} className="border-poche py-4 pr-4 odd:border-r lg:border-r lg:last:border-r-0 [&:not(:nth-child(odd))]:pl-4 lg:[&:not(:first-child)]:pl-4">
+            <dt className="text-sm text-graphite">{k}</dt>
+            <dd className="condensed text-5xl font-semibold leading-tight">
+              {href ? <Link href={href} className="hover:underline hover:decoration-npblue hover:decoration-4 hover:underline-offset-4">{v}</Link> : v}
+            </dd>
+            <dd className="text-sm text-graphite">{sub}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-12 grid gap-x-12 gap-y-14 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <section aria-labelledby="feed">
+          <h2 id="feed" className="condensed border-b border-ink pb-2 text-2xl font-semibold">What changed</h2>
+          <Feed items={activity} />
+        </section>
+
+        <div className="flex flex-col gap-12">
+          {projects.length > 0 && (
+            <section aria-labelledby="projects">
+              <h2 id="projects" className="condensed border-b border-ink pb-2 text-2xl font-semibold">Active projects</h2>
+              <ul>
+                {projects.map((c) => (
+                  <li key={c.id} className="border-b border-poche py-4">
+                    <p className="flex items-baseline justify-between gap-3">
+                      <Link href={`/communities/${c.slug}`} className="condensed text-2xl font-semibold hover:underline hover:decoration-npblue hover:decoration-4 hover:underline-offset-4">{c.name}</Link>
+                      <span className="text-sm text-graphite">{c.city}, {c.state}</span>
+                    </p>
+                    <p className="mb-3 text-sm text-graphite">{c.models.length} models, {c.lots.length} lots sold</p>
+                    <LotBar c={c} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section aria-labelledby="review">
+            <h2 id="review" className="condensed flex items-baseline justify-between border-b border-ink pb-2 text-2xl font-semibold">
+              Needs review <Link href="/plans/review" className={`text-base font-normal ${link}`}>All {review.length}</Link>
+            </h2>
+            <ul>
+              {review.slice(0, 6).map((t) => <ReviewRow key={t.id} t={t} />)}
+            </ul>
+          </section>
+
+          <section aria-labelledby="health">
+            <h2 id="health" className="condensed border-b border-ink pb-2 text-2xl font-semibold">Library health</h2>
+            <ul className="mt-3 space-y-2">
+              {([["complete", "Complete", "85 and up"], ["gaps", "Gaps", "60 to 84"], ["incomplete", "Incomplete", "under 60"]] as const).map(([b, label, range]) => (
+                <li key={b} className="grid grid-cols-[6rem_1fr_2rem] items-center gap-3">
+                  <Link href={`/plans?health=${b}`} className={link}>{label}</Link>
+                  <span className="relative h-3 border border-ink" title={range}>
+                    <span className="absolute inset-y-0 left-0 bg-ink" style={{ width: `${(bands[b] / Math.max(1, templates.length)) * 100}%` }} />
+                  </span>
+                  <span className="condensed text-right text-lg">{bands[b]}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sm text-graphite">Renderings add 15 points per plan once they are approved.</p>
+          </section>
         </div>
-      )}
+      </div>
     </>
   );
 }
 
-const field = "h-11 border border-ink bg-paper px-3 text-base";
-
-function Select({ name, label, value, options }: {
-  name: string; label: string; value?: number; options: [number, string][];
-}) {
+function ReviewRow({ t }: { t: Template }) {
+  const issues = openIssues(t);
+  const dup = issues.find((f) => f.rule === "DUP-CANDIDATE");
   return (
-    <label className="flex flex-col gap-1 text-sm text-graphite">
-      {label}
-      <select name={name} defaultValue={value ?? ""} className={`${field} min-w-28 text-ink`}>
-        <option value="">Any</option>
-        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
-    </label>
-  );
-}
-
-function SearchForm({ query }: { query: Query }) {
-  return (
-    <Form action="/" className="mt-8 flex flex-wrap items-end gap-3">
-      <label className="flex min-w-64 flex-[1_1_22rem] flex-col gap-1 text-sm text-graphite">
-        Search
-        <input
-          name="q"
-          type="search"
-          defaultValue={query.q}
-          placeholder="Plan name, style or material, like stone or Dutch gable"
-          className={`${field} w-full text-ink placeholder:text-graphite/70`}
-        />
-      </label>
-      <Select name="beds" label="Bedrooms" value={query.beds} options={[[2, "2+"], [3, "3+"], [4, "4+"], [5, "5+"]]} />
-      <Select name="stories" label="Stories" value={query.stories} options={[[1, "1"], [2, "2"]]} />
-      <Select name="sf" label="Heated area" value={query.sf}
-        options={[[1500, "Up to 1,500 sf"], [2000, "Up to 2,000 sf"], [2500, "Up to 2,500 sf"], [3000, "Up to 3,000 sf"]]} />
-      <Select name="lot" label="Lot width" value={query.lot}
-        options={[[40, "40' or less"], [45, "45' or less"], [50, "50' or less"], [60, "60' or less"]]} />
-      <button type="submit" className="h-11 bg-ink px-6 font-medium text-paper hover:bg-graphite">
-        Search
-      </button>
-    </Form>
-  );
-}
-
-function Card({ t }: { t: Template }) {
-  const assets = assetsFor(t.plan_code);
-  const first = t.facades.map((f) => assets.elevations[f.label]).find(Boolean);
-  const specs: [string, string][] = [
-    ["Beds", beds(t)], ["Baths", baths(t)], ["Garage", garage(t)], ["Heated", `${sf(t.heated_sf)} sf`],
-    ["Lot", feet(t.min_lot_width_ft)],
-  ];
-  return (
-    <li>
-      <Link href={`/templates/${t.plan_code}`} className="group block">
-        <div className="relative aspect-[2/1] overflow-hidden border border-poche bg-trace group-hover:border-ink">
-          {first ? (
-            <Image src={first.src} width={first.w} height={first.h} alt={`${t.plan_name} front elevation`}
-              className="h-full w-full bg-paper object-contain p-2" />
-          ) : (
-            <p className="absolute inset-0 grid place-items-center text-sm text-graphite">No drawings yet</p>
-          )}
-        </div>
-        <div className="mt-3 flex items-baseline justify-between gap-3">
-          <h2 className="condensed text-3xl font-semibold tracking-tight group-hover:underline group-hover:decoration-npblue group-hover:decoration-4 group-hover:underline-offset-4">
-            {t.plan_name}
-          </h2>
-          <span className="condensed shrink-0 text-lg text-graphite">
-            {t.status !== "released" && <span className="mr-2 bg-npblue px-1.5 py-0.5 text-sm text-ink">{statusLabel[t.status]}</span>}
-            {t.plan_code}
-          </span>
-        </div>
-        <p className="text-graphite">
-          {[t.collection, t.division.name, stories(t)].filter(Boolean).join(", ")}
-        </p>
-        <dl className="mt-3 grid grid-cols-5 border-t border-ink">
-          {specs.map(([k, v]) => (
-            <div key={k} className="border-r border-poche py-2 pr-2 last:border-r-0 [&:not(:first-child)]:pl-2">
-              <dt className="text-xs text-graphite">{k}</dt>
-              <dd className="condensed text-lg font-semibold">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-1 text-sm text-graphite">
-          Facades {t.facades.map((f) => f.label).join(", ") || "none yet"}
-        </p>
-      </Link>
+    <li className="border-b border-poche/60 py-3">
+      <p className="flex items-baseline justify-between gap-3">
+        <Link href={`/plans/${t.plan_code}`} className={link}>{t.plan_name} {t.plan_code}</Link>
+        <Score health={t.health} size="sm" />
+      </p>
+      <p className="text-sm text-graphite">
+        {dup ? `Same base plan as ${dup.details.other_name} (${dup.details.other_division})`
+          : issues[0]?.message.replace(/^Completeness \d+ of 100: /, "Missing: ")}
+        {issues.length > 1 ? `, ${issues.length - 1} more` : ""}
+      </p>
     </li>
+  );
+}
+
+function Feed({ items }: { items: Activity[] }) {
+  const days = new Map<string, Activity[]>();
+  for (const a of items) days.set(shortDay(a.at), [...(days.get(shortDay(a.at)) ?? []), a]);
+  return (
+    <ol>
+      {[...days.entries()].map(([d, acts]) => (
+        <li key={d} className="mt-6">
+          <h3 className="condensed text-lg font-semibold text-graphite">{d}</h3>
+          <ol className="mt-1 border-t border-poche">
+            {acts.map((a, i) => (
+              <li key={i} className="grid grid-cols-[5.5rem_1fr] gap-3 border-b border-poche/60 py-3 sm:grid-cols-[5.5rem_6.5rem_1fr]">
+                <span className="condensed text-graphite">{time(a.at)}</span>
+                <span className="hidden text-sm text-graphite sm:block">{KIND[a.kind] ?? a.kind}</span>
+                <span className="min-w-0">
+                  {a.href ? <Link href={a.href} className="hover:underline hover:decoration-npblue hover:decoration-2 hover:underline-offset-4">{a.title}</Link> : a.title}
+                  {a.detail && <span className="block text-sm text-graphite">{a.detail}</span>}
+                  {a.actor && <span className="block text-sm text-graphite">{a.actor}</span>}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))}
+    </ol>
   );
 }

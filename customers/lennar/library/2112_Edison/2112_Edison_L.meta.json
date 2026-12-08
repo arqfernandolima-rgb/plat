@@ -66,6 +66,7 @@
   },
   "wet_rooms_sf": 196.5,
   "garage_sf": 440,
+  "room_tags": 17,
   "rooms": [
     {
       "id": "garage",
@@ -394,5 +395,55 @@
       28.65,
       25.65
     ]
+  },
+  "takeoff": {
+    "base": {
+      "SLAB": 1327.0,
+      "FLATWORK": 244.0,
+      "FRAME-EXT": 2619.0,
+      "FRAME-INT": 2299.5,
+      "FRAME-FLOOR": 1224.0,
+      "ROOF-STRUCT": 1891.5,
+      "INSULATION": 3843.0,
+      "DRYWALL": 9769.0,
+      "PAINT-INT": 9329.0,
+      "FLOORING": 2111.0,
+      "TRIM": 2111.0,
+      "WINDOW": 16,
+      "DOOR-EXT": 2,
+      "DOOR-INT": 15,
+      "GARAGE-DOOR": 1,
+      "KITCHEN": 1,
+      "BATH-FULL": 2,
+      "BATH-HALF": 1,
+      "LAUNDRY": 1,
+      "PLUMBING": 2111.0,
+      "ELECTRICAL": 2111.0,
+      "HVAC": 4.0
+    },
+    "facades": {
+      "D": {
+        "CLAD-STUCCO": 2147.5,
+        "ROOF-TILE": 1891.5
+      },
+      "E": {
+        "CLAD-STUCCO": 2137.4,
+        "ROOF-SHINGLE": 1891.5
+      },
+      "AI": {
+        "CLAD-STUCCO": 2147.5,
+        "ROOF-SHINGLE": 1799.7
+      }
+    },
+    "options": {
+      "OPT-PATIO-EXT": {
+        "FLATWORK": 60.0,
+        "ROOF-STRUCT": 81.2,
+        "ROOF-SHINGLE": 81.2,
+        "FRAME-EXT": 48.0,
+        "PAINT-INT": 60.0,
+        "ELECTRICAL": 60.0
+      }
+    }
   }
 }

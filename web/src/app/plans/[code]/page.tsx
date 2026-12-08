@@ -1,0 +1,356 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  type Template, assetsFor, baths, beds, costRange, day, feet, garage, getLibrary, getTemplate, keeps, moneyRange, openIssues,
+  sf, statusLabel, stories,
+} from "@/lib/library";
+import { link, Score, SectionTitle } from "../../ui";
+import { DecideForm } from "../review/decide";
+import { CostBreakdown } from "./cost";
+import { FacadeViewer } from "./facade-viewer";
+
+export async function generateStaticParams() {
+  const { templates } = await getLibrary();
+  return templates.map((t) => ({ code: t.plan_code }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/plans/[code]">): Promise<Metadata> {
+  const t = await getTemplate((await params).code);
+  return { title: t ? `${t.plan_name} ${t.plan_code}` : "Plan not found" };
+}
+
+/** 12.5 -> 12'-6" (to the inch), the way the drawings dimension rooms. */
+const feetIn = (v: number) => {
+  const inches = Math.round(v * 12);
+  return `${Math.floor(inches / 12)}'-${inches % 12}"`;
+};
+const kb = (n: number) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.round(n / 1e3)} KB`);
+const AREA: Record<string, string> = {
+  drawings: "Drawings", standard: "Drawing standard", metadata: "Metadata", renderings: "Renderings", cost: "Cost",
+};
+
+export default async function TemplatePage({ params }: PageProps<"/plans/[code]">) {
+  const t = await getTemplate((await params).code);
+  if (!t) notFound();
+  const assets = assetsFor(t.plan_code);
+  const footprint = t.footprint_ft.w && t.footprint_ft.d ? `${feetIn(Number(t.footprint_ft.w))} x ${feetIn(Number(t.footprint_ft.d))}` : "–";
+  const cost = costRange(t);
+  const schedule: [string, React.ReactNode][] = [
+    ["Stories", stories(t)], ["Bedrooms", beds(t)], ["Bathrooms", baths(t)],
+    ["Garage", `${garage(t)}${t.garage_load ? `, ${t.garage_load}-load` : ""}`],
+    ["Heated area", `${sf(t.heated_sf)} sf`], ["Footprint", footprint], ["Minimum lot width", feet(t.min_lot_width_ft)],
+    ["Cost to build", cost ? <a href="#cost" className={link}>{moneyRange(cost)}</a> : "No takeoff yet"],
+    ["Completeness", <a key="h" href="#health"><Score health={t.health} /></a>],
+    ["Owner's suite", t.owner_suite ?? "–"], ["Foundation", t.foundation ?? "–"],
+    ["Plate height", feet(t.plate_height_ft)], ["Roof", t.roof_pitch ?? "–"], ["Swings", t.swings.join(" and ")],
+    ["Archetype", t.archetype ? `${t.archetype}, ${t.archetype_name}` : "–"],
+  ];
+  const heated = t.rooms.filter((r) => r.type !== "uncond");
+  const plans = assets.plans ?? (assets.plan ? [{ level: 1, label: "Floor plan", ...assets.plan }] : []);
+  const levelArea = (lv: number) => Math.round(heated.filter((r) => r.level === lv).reduce((s, r) => s + Number(r.area_sf), 0));
+  const levels = [...new Set(t.rooms.map((r) => r.level))].sort();
+  const titleBlock = (
+    <div className="border-b border-ink pb-4">
+      <p className="text-graphite">{[t.collection, `${t.division.name} (${t.division.code})`].filter(Boolean).join(", ")}</p>
+      <h1 className="condensed mt-1 text-6xl font-semibold leading-none tracking-tight">{t.plan_name}</h1>
+      <p className="condensed mt-2 text-xl">
+        Plan {t.plan_code}, revision {t.revision}
+        <span className="ml-3 bg-npblue px-2 py-0.5 text-base">{statusLabel[t.status]}</span>
+      </p>
+      {t.legacy && <p className="mt-2 text-sm text-graphite">Legacy import from a division archive.</p>}
+    </div>
+  );
+  const files = [...assets.files];
+  if (t.cost?.lines.length) {
+    files.push({ label: "Quantity takeoff (CSV)", kind: "csv", href: `/plans/${t.plan_code}/takeoff.csv`, bytes: 0 });
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">
+      <Link href="/plans" className={`text-sm text-graphite ${link}`}>Plan Library</Link>
+      <div className="mt-6 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0">
+          <div className="mb-8 lg:hidden">{titleBlock}</div>
+          <FacadeViewer facades={t.facades} elevations={assets.elevations} planName={t.plan_name} />
+
+          <section className="mt-14" aria-labelledby="plan">
+            <h2 id="plan" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
+              {plans.length > 1 ? "Floor plans" : "Floor plan"}{" "}
+              <span className="font-normal text-graphite">{plans.map((p) => `A1.${p.level - 1}`).join(", ") || "A1.0"}</span>
+            </h2>
+            {plans.length ? (
+              <div className={`mt-6 grid items-start gap-8 ${plans.length > 1 ? "sm:grid-cols-2" : ""}`}>
+                {plans.map((p) => (
+                  <figure key={p.src} className="min-w-0">
+                    <Image src={p.src} width={p.w} height={p.h} alt={`${t.plan_name} ${p.label.toLowerCase()} plan`}
+                      className="mx-auto h-auto max-h-[44rem] w-auto max-w-full object-contain" />
+                    {plans.length > 1 && (
+                      <figcaption className="condensed mt-3 border-t border-poche pt-2 text-lg">
+                        {p.label} <span className="text-graphite">A1.{p.level - 1}, {sf(levelArea(p.level))} sf heated</span>
+                      </figcaption>
+                    )}
+                  </figure>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 text-graphite">No floor plan drawing yet.</p>
+            )}
+          </section>
+
+          {t.cost && t.cost.facades.length > 0 && (
+            <section className="mt-14 scroll-mt-6" id="cost" aria-labelledby="cost-title">
+              <SectionTitle id="cost-title" aside={<a href={`/plans/${t.plan_code}/takeoff.csv`} className={link}>Takeoff (CSV)</a>}>
+                Cost to build
+              </SectionTitle>
+              <p className="mt-3 max-w-2xl text-graphite">
+                Direct construction cost in {t.cost.basis}: quantities measured from the drawings, priced with{" "}
+                {t.cost.unit_costs} unit costs. Land, overhead and margin are not included.
+              </p>
+              <CostBreakdown cost={t.cost} sf={t.heated_sf} options={t.options.map((o) => ({ code: o.code, label: o.label }))} />
+            </section>
+          )}
+
+          <Usage t={t} />
+          <HealthSection t={t} library={(await getLibrary()).templates} />
+
+          <section className="mt-14" aria-labelledby="rooms">
+            <h2 id="rooms" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
+              Room schedule <span className="font-normal text-graphite">{heated.length} heated rooms</span>
+            </h2>
+            <table className="mt-2 w-full text-left">
+              <thead className="text-sm text-graphite">
+                <tr className="border-b border-poche">
+                  <th className="py-2 font-normal">Room</th>
+                  <th className="py-2 font-normal">Size</th>
+                  <th className="py-2 text-right font-normal">Area</th>
+                </tr>
+              </thead>
+              {levels.map((lv) => (
+                <tbody key={lv}>
+                  {levels.length > 1 && (
+                    <tr>
+                      <th colSpan={3} scope="rowgroup" className="condensed pb-1 pt-5 text-lg font-semibold">
+                        {lv === 1 ? "First floor" : "Second floor"}
+                      </th>
+                    </tr>
+                  )}
+                  {t.rooms.filter((r) => r.level === lv).map((r) => (
+                    <tr key={r.id} className="border-b border-poche/60">
+                      <td className="py-2">{r.name}{r.type === "uncond" && <span className="text-graphite"> (unheated)</span>}</td>
+                      <td className="condensed py-2 text-lg">{r.w_ft && r.d_ft ? `${feetIn(Number(r.w_ft))} x ${feetIn(Number(r.d_ft))}` : "–"}</td>
+                      <td className="condensed py-2 text-right text-lg">{sf(Math.round(Number(r.area_sf)))} sf</td>
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
+            </table>
+          </section>
+
+          {t.options.length > 0 && (
+            <section className="mt-14" aria-labelledby="options">
+              <h2 id="options" className="condensed border-b border-ink pb-2 text-2xl font-semibold">Options</h2>
+              <ul className="mt-2">
+                {t.options.map((o) => (
+                  <li key={o.code} className="flex justify-between gap-4 border-b border-poche/60 py-2">
+                    <span>{o.label}</span>
+                    <span className="text-graphite">Layer {o.layer}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+
+        <aside className="lg:sticky lg:top-6 lg:self-start">
+          <div className="hidden lg:block">{titleBlock}</div>
+          <dl>
+            {schedule.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[9rem_1fr] gap-3 border-b border-poche/60 py-2">
+                <dt className="text-graphite">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <h2 className="condensed mt-8 text-xl font-semibold">Files</h2>
+          <ul className="mt-2 border-t border-ink">
+            {files.map((f) => (
+              <li key={f.href} className="border-b border-poche/60">
+                <a href={f.href} download className="flex justify-between gap-3 py-2 hover:bg-trace">
+                  <span className="underline decoration-npblue decoration-2 underline-offset-4">{f.label}</span>
+                  <span className="text-graphite">{f.bytes ? kb(f.bytes) : ""}</span>
+                </a>
+              </li>
+            ))}
+            {!files.length && <li className="py-2 text-graphite">No files yet.</li>}
+          </ul>
+          <button type="button" disabled className="mt-5 h-11 w-full border border-poche text-graphite">
+            Open in AutoCAD
+          </button>
+          <p className="mt-2 text-sm text-graphite">Opening and saving into a community comes with the AutoCAD plugin.</p>
+          {t.public_reference?.url && (
+            <p className="mt-6 text-sm text-graphite">
+              Based on the public listing{t.public_reference.community ? ` at ${t.public_reference.community}` : ""}.{" "}
+              <a href={t.public_reference.url} className={link} target="_blank" rel="noreferrer">View listing</a>
+            </p>
+          )}
+        </aside>
+      </div>
+    </main>
+  );
+}
+
+function Usage({ t }: { t: Template }) {
+  const usage = t.usage ?? [];
+  const states = [...new Set(usage.map((u) => u.state))];
+  return (
+    <section className="mt-14" aria-labelledby="usage">
+      <SectionTitle id="usage" aside={usage.length ? `${usage.length} communities, ${states.join(", ")}` : undefined}>Built in</SectionTitle>
+      {usage.length ? (
+        <table className="mt-2 w-full text-left">
+          <thead className="text-sm text-graphite">
+            <tr className="border-b border-poche">
+              <th className="py-2 font-normal">Community</th>
+              <th className="py-2 font-normal">Location</th>
+              <th className="hidden py-2 font-normal sm:table-cell">Collection</th>
+              <th className="py-2 text-right font-normal">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {usage.map((u) => (
+              <tr key={u.slug} className="border-b border-poche/60">
+                <td className="py-2"><Link href={`/communities/${u.slug}`} className={link}>{u.community}</Link></td>
+                <td className="py-2">{u.city}, {u.state} <span className="text-graphite">{u.metro}</span></td>
+                <td className="hidden py-2 text-graphite sm:table-cell">{u.collection ?? "–"}</td>
+                <td className="py-2 text-right text-sm">
+                  {u.acc ? <span className="bg-npblue px-1.5 py-0.5">ACC project{u.lots ? `, ${u.lots} lots` : ""}</span>
+                    : u.url ? <a href={u.url} target="_blank" rel="noreferrer" className={`text-graphite ${link}`}>Public listing</a> : "–"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="mt-3 text-graphite">Not offered in any community yet.</p>
+      )}
+    </section>
+  );
+}
+
+function HealthSection({ t, library }: { t: Template; library: Template[] }) {
+  const h = t.health;
+  const issues = openIssues(t);
+  const byCode = new Map(library.map((x) => [x.plan_code, x]));
+  const others = issues.filter((f) => f.rule === "DUP-CANDIDATE" && f.details.other_code && byCode.has(f.details.other_code))
+    .map((f) => ({ code: f.details.other_code!, name: f.details.other_name ?? f.details.other_code!,
+                   keepThis: keeps(t, byCode.get(f.details.other_code!)!) }));
+  const looks = (t.findings ?? []).filter((f) => f.rule === "ELEV-LOOKALIKE");
+  return (
+    <section className="mt-14 scroll-mt-6" id="health" aria-labelledby="health-title">
+      <SectionTitle id="health-title" aside={h ? `Audited ${day(h.checked_at)}` : undefined}>Library health</SectionTitle>
+      {!h ? <p className="mt-3 text-graphite">Not audited yet.</p> : (
+        <div className="mt-4 grid gap-8 md:grid-cols-2">
+          <div>
+            <Score health={h} />
+            <table className="mt-4 w-full text-left">
+              <tbody>
+                {h.areas.map((a) => (
+                  <tr key={a.area} className="border-b border-poche/60">
+                    <th scope="row" className="py-2 font-normal">{AREA[a.area] ?? a.area}</th>
+                    <td className="w-32 py-2">
+                      <span className="relative block h-2 border border-ink" aria-hidden>
+                        <span className="absolute inset-y-0 left-0 bg-ink" style={{ width: `${(a.earned / a.points) * 100}%` }} />
+                      </span>
+                    </td>
+                    <td className="condensed w-20 py-2 text-right text-lg">{Number(a.earned)} / {Number(a.points)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h3 className="condensed text-lg font-semibold">What is missing</h3>
+            {h.missing.length ? (
+              <ul className="mt-2">
+                {h.missing.map((m) => (
+                  <li key={m.code} className="border-b border-poche/60 py-2">
+                    {m.label} <span className="condensed text-graphite">−{Number(m.missing)}</span>
+                    {m.detail && <span className="block text-sm text-graphite">{m.detail}</span>}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="mt-2 text-graphite">Nothing.</p>}
+          </div>
+        </div>
+      )}
+      {(t.similar?.length ?? 0) > 0 && (
+        <>
+          <h3 className="condensed mt-8 text-lg font-semibold">Similar plans</h3>
+          <ul className="mt-2">
+            {t.similar!.map((s) => {
+              const same = (s.parts.plan ?? 0) >= 0.92;
+              const look = (s.parts.elevation ?? 0) >= 0.9;
+              return (
+                <li key={s.code} className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-poche/60 py-2">
+                  <span>
+                    <Link href={`/plans/${s.code}`} className={link}>{s.name} {s.code}</Link>{" "}
+                    <span className="text-graphite">{s.division}</span>
+                    {t.revision_of === s.code && <span className="ml-2 text-sm text-graphite">earlier plan this one revises</span>}
+                  </span>
+                  <span className="text-sm text-graphite">
+                    floor plan {Math.round((s.parts.plan ?? 0) * 100)}%, exterior {Math.round((s.parts.exterior ?? 0) * 100)}%
+                    {same && <span className="ml-2 bg-npblue px-1.5 py-0.5 text-ink">Same base plan</span>}
+                    {!same && look && <span className="ml-2 border border-ink px-1.5 py-0.5 text-ink">Looks alike</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {looks.length > 0 && (
+            <p className="mt-2 text-sm text-graphite">Look-alike exteriors should not sit next to each other on a street.</p>
+          )}
+        </>
+      )}
+      {(t.decisions?.length ?? 0) > 0 && (
+        <>
+          <h3 className="condensed mt-8 text-lg font-semibold">Decisions</h3>
+          <ul className="mt-2">
+            {t.decisions!.map((d, i) => (
+              <li key={i} className="border-b border-poche/60 py-2">
+                {{ complete: "Complete", keep_both: "Keep both", merge: "Merge", retire: "Retire" }[d.decision]}
+                {d.other && <span> with {d.other}</span>}
+                <span className="text-graphite">, {d.by ?? "someone"}, {day(d.at)}</span>
+                {d.note && <span className="block text-sm text-graphite">{d.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {(t.tasks?.filter((x) => x.status === "open").length ?? 0) > 0 && (
+        <>
+          <h3 className="condensed mt-8 text-lg font-semibold">Open tasks</h3>
+          <ul className="mt-2">
+            {t.tasks!.filter((x) => x.status === "open").map((x, i) => (
+              <li key={i} className="flex justify-between gap-4 border-b border-poche/60 py-2">
+                <span>{x.label}</span>
+                <span className="shrink-0 text-sm text-graphite">{x.owner ?? "Unassigned"}{x.due ? `, due ${day(x.due)}` : ""}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {issues.length > 0 && (
+        <div className="mt-8 max-w-xl border border-ink p-4">
+          <h3 className="condensed text-lg font-semibold">Needs a decision</h3>
+          <ul className="mt-1 text-sm text-graphite">
+            {issues.map((f, i) => <li key={i}>{f.message}</li>)}
+          </ul>
+          <DecideForm plan={t.plan_code} name={t.plan_name} others={others}
+            canComplete={issues.some((f) => f.rule === "GAPS" || f.rule === "INCOMPLETE")} />
+        </div>
+      )}
+    </section>
+  );
+}

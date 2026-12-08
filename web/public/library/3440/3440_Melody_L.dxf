@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461382.94474537
+2461382.984837963
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461382.94474537
+2461382.984837963
   9
 $TDUUPDATE
  40
@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-6F5
+749
   9
 $SURFTAB1
  70
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{3A6E9378-1CEA-49FF-BF5B-4A1B5899AC8E}
+{32912CE4-48A6-438B-A40E-F2E2C23FE5D5}
   9
 $VERSIONGUID
   2
-{7ED83363-DA89-4984-84D9-8C5DAFC9DF2F}
+{CEABD7A8-8B12-412A-B146-A95F9A575D80}
   9
 $EXTNAMES
 290
@@ -15731,7 +15731,7 @@ ATTRIB
   5
 6A5
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -15783,7 +15783,7 @@ ATTRIB
   5
 6A6
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -15835,7 +15835,7 @@ ATTRIB
   5
 6A7
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -15887,7 +15887,7 @@ ATTRIB
   5
 6A8
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -15939,7 +15939,7 @@ ATTRIB
   5
 6A9
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -15991,7 +15991,7 @@ ATTRIB
   5
 6AA
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -16043,7 +16043,7 @@ ATTRIB
   5
 6AB
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -16063,7 +16063,7 @@ AcDbText
  40
 0.14
   1
-01
+
   7
 PLAN-TEXT
  41
@@ -16095,7 +16095,7 @@ ATTRIB
   5
 6AC
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -16115,7 +16115,7 @@ AcDbText
  40
 0.14
   1
-2026-12-07
+
   7
 PLAN-TEXT
  41
@@ -16147,7 +16147,7 @@ ATTRIB
   5
 6AD
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -16199,7 +16199,7 @@ ATTRIB
   5
 6AE
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -16251,7 +16251,7 @@ ATTRIB
   5
 6AF
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -16271,7 +16271,7 @@ AcDbText
  40
 0.14
   1
-1/4" = 1'-0"
+
   7
 PLAN-TEXT
  41
@@ -16303,7 +16303,7 @@ ATTRIB
   5
 6B0
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -16355,7 +16355,7 @@ ATTRIB
   5
 6B1
 330
-69E
+6A3
 100
 AcDbEntity
  67
@@ -16689,7 +16689,7 @@ ATTRIB
   5
 6BA
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -16741,7 +16741,7 @@ ATTRIB
   5
 6BB
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -16793,7 +16793,7 @@ ATTRIB
   5
 6BC
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -16845,7 +16845,7 @@ ATTRIB
   5
 6BD
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -16897,7 +16897,7 @@ ATTRIB
   5
 6BE
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -16949,7 +16949,7 @@ ATTRIB
   5
 6BF
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -17001,7 +17001,7 @@ ATTRIB
   5
 6C0
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -17021,7 +17021,7 @@ AcDbText
  40
 0.14
   1
-01
+
   7
 PLAN-TEXT
  41
@@ -17053,7 +17053,7 @@ ATTRIB
   5
 6C1
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -17073,7 +17073,7 @@ AcDbText
  40
 0.14
   1
-2026-12-07
+
   7
 PLAN-TEXT
  41
@@ -17105,7 +17105,7 @@ ATTRIB
   5
 6C2
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -17157,7 +17157,7 @@ ATTRIB
   5
 6C3
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -17209,7 +17209,7 @@ ATTRIB
   5
 6C4
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -17229,7 +17229,7 @@ AcDbText
  40
 0.14
   1
-1/4" = 1'-0"
+
   7
 PLAN-TEXT
  41
@@ -17261,7 +17261,7 @@ ATTRIB
   5
 6C5
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -17313,7 +17313,7 @@ ATTRIB
   5
 6C6
 330
-6B3
+6B8
 100
 AcDbEntity
  67
@@ -17647,7 +17647,7 @@ ATTRIB
   5
 6CF
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -17699,7 +17699,7 @@ ATTRIB
   5
 6D0
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -17751,7 +17751,7 @@ ATTRIB
   5
 6D1
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -17803,7 +17803,7 @@ ATTRIB
   5
 6D2
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -17855,7 +17855,7 @@ ATTRIB
   5
 6D3
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -17907,7 +17907,7 @@ ATTRIB
   5
 6D4
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -17959,7 +17959,7 @@ ATTRIB
   5
 6D5
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -17979,7 +17979,7 @@ AcDbText
  40
 0.14
   1
-01
+
   7
 PLAN-TEXT
  41
@@ -18011,7 +18011,7 @@ ATTRIB
   5
 6D6
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -18031,7 +18031,7 @@ AcDbText
  40
 0.14
   1
-2026-12-07
+
   7
 PLAN-TEXT
  41
@@ -18063,7 +18063,7 @@ ATTRIB
   5
 6D7
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -18115,7 +18115,7 @@ ATTRIB
   5
 6D8
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -18167,7 +18167,7 @@ ATTRIB
   5
 6D9
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -18187,7 +18187,7 @@ AcDbText
  40
 0.14
   1
-1/4" = 1'-0"
+
   7
 PLAN-TEXT
  41
@@ -18219,7 +18219,7 @@ ATTRIB
   5
 6DA
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -18271,7 +18271,7 @@ ATTRIB
   5
 6DB
 330
-6C8
+6CD
 100
 AcDbEntity
  67
@@ -18605,7 +18605,7 @@ ATTRIB
   5
 6E4
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -18657,7 +18657,7 @@ ATTRIB
   5
 6E5
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -18709,7 +18709,7 @@ ATTRIB
   5
 6E6
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -18761,7 +18761,7 @@ ATTRIB
   5
 6E7
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -18813,7 +18813,7 @@ ATTRIB
   5
 6E8
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -18865,7 +18865,7 @@ ATTRIB
   5
 6E9
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -18917,7 +18917,7 @@ ATTRIB
   5
 6EA
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -18937,7 +18937,7 @@ AcDbText
  40
 0.14
   1
-01
+
   7
 PLAN-TEXT
  41
@@ -18969,7 +18969,7 @@ ATTRIB
   5
 6EB
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -18989,7 +18989,7 @@ AcDbText
  40
 0.14
   1
-2026-12-07
+
   7
 PLAN-TEXT
  41
@@ -19021,7 +19021,7 @@ ATTRIB
   5
 6EC
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -19073,7 +19073,7 @@ ATTRIB
   5
 6ED
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -19125,7 +19125,7 @@ ATTRIB
   5
 6EE
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -19145,7 +19145,7 @@ AcDbText
  40
 0.14
   1
-1/4" = 1'-0"
+
   7
 PLAN-TEXT
  41
@@ -19177,7 +19177,7 @@ ATTRIB
   5
 6EF
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -19229,7 +19229,7 @@ ATTRIB
   5
 6F0
 330
-6DD
+6E2
 100
 AcDbEntity
  67
@@ -25597,7 +25597,7 @@ ATTRIB
   5
 17A
 330
-17
+178
 100
 AcDbEntity
   8
@@ -25649,7 +25649,7 @@ ATTRIB
   5
 17B
 330
-17
+178
 100
 AcDbEntity
   8
@@ -25703,7 +25703,7 @@ ATTRIB
   5
 17C
 330
-17
+178
 100
 AcDbEntity
   8
@@ -25755,7 +25755,7 @@ SEQEND
   5
 179
 330
-178
+17
 100
 AcDbEntity
   8
@@ -25787,7 +25787,7 @@ ATTRIB
   5
 17F
 330
-17
+17D
 100
 AcDbEntity
   8
@@ -25839,7 +25839,7 @@ ATTRIB
   5
 180
 330
-17
+17D
 100
 AcDbEntity
   8
@@ -25893,7 +25893,7 @@ ATTRIB
   5
 181
 330
-17
+17D
 100
 AcDbEntity
   8
@@ -25945,7 +25945,7 @@ SEQEND
   5
 17E
 330
-17D
+17
 100
 AcDbEntity
   8
@@ -25977,7 +25977,7 @@ ATTRIB
   5
 184
 330
-17
+182
 100
 AcDbEntity
   8
@@ -26029,7 +26029,7 @@ ATTRIB
   5
 185
 330
-17
+182
 100
 AcDbEntity
   8
@@ -26083,7 +26083,7 @@ ATTRIB
   5
 186
 330
-17
+182
 100
 AcDbEntity
   8
@@ -26135,7 +26135,7 @@ SEQEND
   5
 183
 330
-182
+17
 100
 AcDbEntity
   8
@@ -26167,7 +26167,7 @@ ATTRIB
   5
 189
 330
-17
+187
 100
 AcDbEntity
   8
@@ -26219,7 +26219,7 @@ ATTRIB
   5
 18A
 330
-17
+187
 100
 AcDbEntity
   8
@@ -26273,7 +26273,7 @@ ATTRIB
   5
 18B
 330
-17
+187
 100
 AcDbEntity
   8
@@ -26325,7 +26325,7 @@ SEQEND
   5
 188
 330
-187
+17
 100
 AcDbEntity
   8
@@ -26357,7 +26357,7 @@ ATTRIB
   5
 18E
 330
-17
+18C
 100
 AcDbEntity
   8
@@ -26409,7 +26409,7 @@ ATTRIB
   5
 18F
 330
-17
+18C
 100
 AcDbEntity
   8
@@ -26463,7 +26463,7 @@ ATTRIB
   5
 190
 330
-17
+18C
 100
 AcDbEntity
   8
@@ -26515,7 +26515,7 @@ SEQEND
   5
 18D
 330
-18C
+17
 100
 AcDbEntity
   8
@@ -26547,7 +26547,7 @@ ATTRIB
   5
 193
 330
-17
+191
 100
 AcDbEntity
   8
@@ -26599,7 +26599,7 @@ ATTRIB
   5
 194
 330
-17
+191
 100
 AcDbEntity
   8
@@ -26653,7 +26653,7 @@ ATTRIB
   5
 195
 330
-17
+191
 100
 AcDbEntity
   8
@@ -26705,7 +26705,7 @@ SEQEND
   5
 192
 330
-191
+17
 100
 AcDbEntity
   8
@@ -26737,7 +26737,7 @@ ATTRIB
   5
 198
 330
-17
+196
 100
 AcDbEntity
   8
@@ -26789,7 +26789,7 @@ ATTRIB
   5
 199
 330
-17
+196
 100
 AcDbEntity
   8
@@ -26843,7 +26843,7 @@ ATTRIB
   5
 19A
 330
-17
+196
 100
 AcDbEntity
   8
@@ -26895,7 +26895,7 @@ SEQEND
   5
 197
 330
-196
+17
 100
 AcDbEntity
   8
@@ -26927,7 +26927,7 @@ ATTRIB
   5
 19D
 330
-17
+19B
 100
 AcDbEntity
   8
@@ -26979,7 +26979,7 @@ ATTRIB
   5
 19E
 330
-17
+19B
 100
 AcDbEntity
   8
@@ -27033,7 +27033,7 @@ ATTRIB
   5
 19F
 330
-17
+19B
 100
 AcDbEntity
   8
@@ -27085,7 +27085,7 @@ SEQEND
   5
 19C
 330
-19B
+17
 100
 AcDbEntity
   8
@@ -27117,7 +27117,7 @@ ATTRIB
   5
 1A2
 330
-17
+1A0
 100
 AcDbEntity
   8
@@ -27169,7 +27169,7 @@ ATTRIB
   5
 1A3
 330
-17
+1A0
 100
 AcDbEntity
   8
@@ -27223,7 +27223,7 @@ ATTRIB
   5
 1A4
 330
-17
+1A0
 100
 AcDbEntity
   8
@@ -27275,7 +27275,7 @@ SEQEND
   5
 1A1
 330
-1A0
+17
 100
 AcDbEntity
   8
@@ -27307,7 +27307,7 @@ ATTRIB
   5
 1A7
 330
-17
+1A5
 100
 AcDbEntity
   8
@@ -27359,7 +27359,7 @@ ATTRIB
   5
 1A8
 330
-17
+1A5
 100
 AcDbEntity
   8
@@ -27413,7 +27413,7 @@ ATTRIB
   5
 1A9
 330
-17
+1A5
 100
 AcDbEntity
   8
@@ -27465,7 +27465,7 @@ SEQEND
   5
 1A6
 330
-1A5
+17
 100
 AcDbEntity
   8
@@ -27497,7 +27497,7 @@ ATTRIB
   5
 1AC
 330
-17
+1AA
 100
 AcDbEntity
   8
@@ -27549,7 +27549,7 @@ ATTRIB
   5
 1AD
 330
-17
+1AA
 100
 AcDbEntity
   8
@@ -27603,7 +27603,7 @@ ATTRIB
   5
 1AE
 330
-17
+1AA
 100
 AcDbEntity
   8
@@ -27655,7 +27655,7 @@ SEQEND
   5
 1AB
 330
-1AA
+17
 100
 AcDbEntity
   8
@@ -27687,7 +27687,7 @@ ATTRIB
   5
 1B1
 330
-17
+1AF
 100
 AcDbEntity
   8
@@ -27739,7 +27739,7 @@ ATTRIB
   5
 1B2
 330
-17
+1AF
 100
 AcDbEntity
   8
@@ -27793,7 +27793,7 @@ ATTRIB
   5
 1B3
 330
-17
+1AF
 100
 AcDbEntity
   8
@@ -27845,7 +27845,7 @@ SEQEND
   5
 1B0
 330
-1AF
+17
 100
 AcDbEntity
   8
@@ -27877,7 +27877,7 @@ ATTRIB
   5
 1B6
 330
-17
+1B4
 100
 AcDbEntity
   8
@@ -27929,7 +27929,7 @@ ATTRIB
   5
 1B7
 330
-17
+1B4
 100
 AcDbEntity
   8
@@ -27983,7 +27983,7 @@ ATTRIB
   5
 1B8
 330
-17
+1B4
 100
 AcDbEntity
   8
@@ -28035,7 +28035,7 @@ SEQEND
   5
 1B5
 330
-1B4
+17
 100
 AcDbEntity
   8
@@ -28067,7 +28067,7 @@ ATTRIB
   5
 1BB
 330
-17
+1B9
 100
 AcDbEntity
   8
@@ -28119,7 +28119,7 @@ ATTRIB
   5
 1BC
 330
-17
+1B9
 100
 AcDbEntity
   8
@@ -28173,7 +28173,7 @@ ATTRIB
   5
 1BD
 330
-17
+1B9
 100
 AcDbEntity
   8
@@ -28225,7 +28225,7 @@ SEQEND
   5
 1BA
 330
-1B9
+17
 100
 AcDbEntity
   8
@@ -28257,7 +28257,7 @@ ATTRIB
   5
 1C0
 330
-17
+1BE
 100
 AcDbEntity
   8
@@ -28309,7 +28309,7 @@ ATTRIB
   5
 1C1
 330
-17
+1BE
 100
 AcDbEntity
   8
@@ -28363,7 +28363,7 @@ ATTRIB
   5
 1C2
 330
-17
+1BE
 100
 AcDbEntity
   8
@@ -28415,7 +28415,7 @@ SEQEND
   5
 1BF
 330
-1BE
+17
 100
 AcDbEntity
   8
@@ -36357,7 +36357,7 @@ ATTRIB
   5
 334
 330
-17
+332
 100
 AcDbEntity
   8
@@ -36409,7 +36409,7 @@ ATTRIB
   5
 335
 330
-17
+332
 100
 AcDbEntity
   8
@@ -36463,7 +36463,7 @@ ATTRIB
   5
 336
 330
-17
+332
 100
 AcDbEntity
   8
@@ -36515,7 +36515,7 @@ SEQEND
   5
 333
 330
-332
+17
 100
 AcDbEntity
   8
@@ -36547,7 +36547,7 @@ ATTRIB
   5
 339
 330
-17
+337
 100
 AcDbEntity
   8
@@ -36599,7 +36599,7 @@ ATTRIB
   5
 33A
 330
-17
+337
 100
 AcDbEntity
   8
@@ -36653,7 +36653,7 @@ ATTRIB
   5
 33B
 330
-17
+337
 100
 AcDbEntity
   8
@@ -36705,7 +36705,7 @@ SEQEND
   5
 338
 330
-337
+17
 100
 AcDbEntity
   8
@@ -36737,7 +36737,7 @@ ATTRIB
   5
 33E
 330
-17
+33C
 100
 AcDbEntity
   8
@@ -36789,7 +36789,7 @@ ATTRIB
   5
 33F
 330
-17
+33C
 100
 AcDbEntity
   8
@@ -36843,7 +36843,7 @@ ATTRIB
   5
 340
 330
-17
+33C
 100
 AcDbEntity
   8
@@ -36895,7 +36895,7 @@ SEQEND
   5
 33D
 330
-33C
+17
 100
 AcDbEntity
   8
@@ -36927,7 +36927,7 @@ ATTRIB
   5
 343
 330
-17
+341
 100
 AcDbEntity
   8
@@ -36979,7 +36979,7 @@ ATTRIB
   5
 344
 330
-17
+341
 100
 AcDbEntity
   8
@@ -37033,7 +37033,7 @@ ATTRIB
   5
 345
 330
-17
+341
 100
 AcDbEntity
   8
@@ -37085,7 +37085,7 @@ SEQEND
   5
 342
 330
-341
+17
 100
 AcDbEntity
   8
@@ -37117,7 +37117,7 @@ ATTRIB
   5
 348
 330
-17
+346
 100
 AcDbEntity
   8
@@ -37169,7 +37169,7 @@ ATTRIB
   5
 349
 330
-17
+346
 100
 AcDbEntity
   8
@@ -37223,7 +37223,7 @@ ATTRIB
   5
 34A
 330
-17
+346
 100
 AcDbEntity
   8
@@ -37275,7 +37275,7 @@ SEQEND
   5
 347
 330
-346
+17
 100
 AcDbEntity
   8
@@ -37307,7 +37307,7 @@ ATTRIB
   5
 34D
 330
-17
+34B
 100
 AcDbEntity
   8
@@ -37359,7 +37359,7 @@ ATTRIB
   5
 34E
 330
-17
+34B
 100
 AcDbEntity
   8
@@ -37413,7 +37413,7 @@ ATTRIB
   5
 34F
 330
-17
+34B
 100
 AcDbEntity
   8
@@ -37465,7 +37465,7 @@ SEQEND
   5
 34C
 330
-34B
+17
 100
 AcDbEntity
   8
@@ -37497,7 +37497,7 @@ ATTRIB
   5
 352
 330
-17
+350
 100
 AcDbEntity
   8
@@ -37549,7 +37549,7 @@ ATTRIB
   5
 353
 330
-17
+350
 100
 AcDbEntity
   8
@@ -37603,7 +37603,7 @@ ATTRIB
   5
 354
 330
-17
+350
 100
 AcDbEntity
   8
@@ -37655,7 +37655,7 @@ SEQEND
   5
 351
 330
-350
+17
 100
 AcDbEntity
   8
@@ -37687,7 +37687,7 @@ ATTRIB
   5
 357
 330
-17
+355
 100
 AcDbEntity
   8
@@ -37739,7 +37739,7 @@ ATTRIB
   5
 358
 330
-17
+355
 100
 AcDbEntity
   8
@@ -37793,7 +37793,7 @@ ATTRIB
   5
 359
 330
-17
+355
 100
 AcDbEntity
   8
@@ -37845,7 +37845,7 @@ SEQEND
   5
 356
 330
-355
+17
 100
 AcDbEntity
   8
@@ -37877,7 +37877,7 @@ ATTRIB
   5
 35C
 330
-17
+35A
 100
 AcDbEntity
   8
@@ -37929,7 +37929,7 @@ ATTRIB
   5
 35D
 330
-17
+35A
 100
 AcDbEntity
   8
@@ -37983,7 +37983,7 @@ ATTRIB
   5
 35E
 330
-17
+35A
 100
 AcDbEntity
   8
@@ -38035,7 +38035,7 @@ SEQEND
   5
 35B
 330
-35A
+17
 100
 AcDbEntity
   8
@@ -38067,7 +38067,7 @@ ATTRIB
   5
 361
 330
-17
+35F
 100
 AcDbEntity
   8
@@ -38119,7 +38119,7 @@ ATTRIB
   5
 362
 330
-17
+35F
 100
 AcDbEntity
   8
@@ -38173,7 +38173,7 @@ ATTRIB
   5
 363
 330
-17
+35F
 100
 AcDbEntity
   8
@@ -38225,7 +38225,7 @@ SEQEND
   5
 360
 330
-35F
+17
 100
 AcDbEntity
   8
@@ -70145,7 +70145,7 @@ ATTRIB
   5
 690
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70197,7 +70197,7 @@ ATTRIB
   5
 691
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70249,7 +70249,7 @@ ATTRIB
   5
 692
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70301,7 +70301,7 @@ ATTRIB
   5
 693
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70353,7 +70353,7 @@ ATTRIB
   5
 694
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70405,7 +70405,7 @@ ATTRIB
   5
 695
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70457,7 +70457,7 @@ ATTRIB
   5
 696
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70477,7 +70477,7 @@ AcDbText
  40
 0.14
   1
-01
+
   7
 PLAN-TEXT
  41
@@ -70509,7 +70509,7 @@ ATTRIB
   5
 697
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70529,7 +70529,7 @@ AcDbText
  40
 0.14
   1
-2026-12-07
+
   7
 PLAN-TEXT
  41
@@ -70561,7 +70561,7 @@ ATTRIB
   5
 698
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70613,7 +70613,7 @@ ATTRIB
   5
 699
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70665,7 +70665,7 @@ ATTRIB
   5
 69A
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70685,7 +70685,7 @@ AcDbText
  40
 0.14
   1
-1/4" = 1'-0"
+
   7
 PLAN-TEXT
  41
@@ -70717,7 +70717,7 @@ ATTRIB
   5
 69B
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70769,7 +70769,7 @@ ATTRIB
   5
 69C
 330
-689
+68E
 100
 AcDbEntity
  67
@@ -70821,7 +70821,7 @@ SEQEND
   5
 68F
 330
-68E
+689
 100
 AcDbEntity
  67
@@ -71931,7 +71931,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T03:40:26.179942+00:00
+1.4.5 @ 2026-12-08T04:38:10.014135+00:00
   0
 VISUALSTYLE
   5
@@ -79229,7 +79229,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-08T03:40:26.665666+00:00
+1.4.5 @ 2026-12-08T04:38:10.340908+00:00
   0
 ENDSEC
   0

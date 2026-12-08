@@ -206,8 +206,10 @@ def draw(msp, lay, plans, fac, ox, mats, note, stories, code_win="WIN-01", varia
         regions.append((dutch, fac.get("gable_fill", fac["field"])))
     if not face.is_empty:
         regions.append((face, fac.get("gable_fill", fac["field"])))
+    areas = {}
     for geom, mcode in regions:
         add_region(msp, T(geom), L("MATL"), pattern=mcode, code=mcode)
+        areas[mcode] = areas.get(mcode, 0.0) + geom.area
 
     # ---------- linework
     outline(msp, roof, "A-ROOF", ox)
@@ -397,4 +399,5 @@ def draw(msp, lay, plans, fac, ox, mats, note, stories, code_win="WIN-01", varia
             ml.add_leader_line(side, [Vec2(P(ox + ax, ay))])
             ml.build(insert=Vec2(P(ox + tx, row_y)))
     legend(msp, ox + W + 6, row_top, used, an, mats, note)
-    return {"materials": used, "top": row_top, "apex": apex, "width": W}
+    return {"materials": used, "top": row_top, "apex": apex, "width": W, "eave": eb,
+            "areas": {k: round(v, 1) for k, v in areas.items()}}

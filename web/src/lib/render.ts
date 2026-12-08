@@ -150,12 +150,12 @@ export function buildPrompt(t: Template, label: string, variant: Variant, scene:
   ].filter(Boolean).join("\n");
 }
 
-const CHECK_PROMPT = (variant: Variant, materials: string, order?: string) => [
+const CHECK_PROMPT = (variant: Variant, materials: string, context?: string) => [
   "You check an AI architectural rendering against its source.",
   `THE FIRST IMAGE is the source of truth (${variant === "photo" ? "a rendering of the actual home" : "a front elevation drawing"}).`,
   "THE SECOND IMAGE is the new rendering, seen from the street.",
   variant === "drawing" ? `The house may use only these exterior materials: ${materials}.` : "",
-  order ? `In the source, the ground floor reads from left to right: ${order}.` : "",
+  context ?? "",
   "Count only what faces the street on the front of the house. Reply with JSON only, no prose:",
   '{"stories":[source,rendering],"garage_doors":[source,rendering],"front_windows":[source,rendering],"roof_matches":true,',
   '"materials_match":true,"garage_same_side":true,"front_order_matches":true,"front_door_visible":true,"house_blocked":false,"text_or_logos":false,',
@@ -231,9 +231,19 @@ async function fetchImage(url: string): Promise<Inline | null> {
   }
 }
 
-async function checkAgainst(source: Inline, rendering: Inline, variant: Variant, materials: string, order?: string): Promise<CheckResult> {
+/** What the drawing check is told besides the images: the ground-floor order and the facade's own description. */
+function checkContext(t: Template, label: string): string {
+  const front = frontOrder(t.plan_code);
+  const f = t.facades.find((x) => x.label === label);
+  return [
+    front ? `In the source, the ground floor reads from left to right: ${front.order}.` : "",
+    f?.description ? `The source facade is described as: ${f.description}.` : "",
+  ].filter(Boolean).join("\n");
+}
+
+async function checkAgainst(source: Inline, rendering: Inline, variant: Variant, materials: string, context?: string): Promise<CheckResult> {
   try {
-    const { text } = await gemini(CHECK_MODEL, [{ text: CHECK_PROMPT(variant, materials, order) }, source, rendering], ["TEXT"]);
+    const { text } = await gemini(CHECK_MODEL, [{ text: CHECK_PROMPT(variant, materials, context) }, source, rendering], ["TEXT"]);
     const json = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, "").trim());
     return { ...json, verdict: json.verdict === "pass" ? "pass" : "fail", notes: String(json.notes ?? "") };
   } catch (e) {
@@ -298,7 +308,7 @@ export async function renderFacade(code: string, label: string, variant: Variant
       const out = await gemini(IMAGE_MODEL, parts, ["TEXT", "IMAGE"], { aspectRatio: "3:2", imageSize: IMAGE_SIZE });
       if (!out.images.length) throw new Error(`No image came back${out.reason ? ` (${out.reason})` : ""}${out.text ? `: ${out.text.slice(0, 160)}` : ""}`);
       image = { inlineData: out.images[out.images.length - 1] };
-      check = await checkAgainst(source, image, variant, materialList, variant === "drawing" ? frontOrder(code)?.order : undefined);
+      check = await checkAgainst(source, image, variant, materialList, variant === "drawing" ? checkContext(t, label) : undefined);
       if (check.verdict !== "fail") break;
     }
   } catch (e) {
@@ -360,7 +370,7 @@ export async function recheckRendering(id: string): Promise<RenderResult> {
   ]);
   if (!image || !source) return { ok: false, message: "Could not load the images to compare." };
   const materials = t.facades.find((f) => f.label === r.facade)?.materials.map((m) => m.description.toLowerCase()).join("; ") ?? "";
-  const check = await checkAgainst(source, image, r.variant, materials, r.variant === "drawing" ? frontOrder(r.plan_code)?.order : undefined);
+  const check = await checkAgainst(source, image, r.variant, materials, r.variant === "drawing" ? checkContext(t, r.facade) : undefined);
   const up = await fetch(`${d.url}/rest/v1/renderings?id=eq.${id}`, {
     method: "PATCH",
     headers: { ...d.auth, "Content-Type": "application/json" },

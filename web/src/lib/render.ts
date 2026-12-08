@@ -299,3 +299,36 @@ export async function renderFacade(code: string, label: string, variant: Variant
   const verdict = check.verdict === "pass" ? "passed the drawing check" : check.verdict === "fail" ? `failed the check: ${check.notes}` : "was not checked";
   return { ok: true, id: saved?.[0]?.id, image_url, check, message: `${t.plan_name} ${label} ${verdict}` };
 }
+
+/** Runs the drawing check again for one rendering, e.g. after its facade was redrawn to match it. */
+export async function recheckRendering(id: string): Promise<RenderResult> {
+  const d = db();
+  if (!d) return { ok: false, message: "Checking needs the Supabase secret key on the server." };
+  const rows = await fetch(`${d.url}/rest/v1/v_renderings?select=plan_code,facade,variant,image_url&id=eq.${id}`, {
+    headers: d.auth, cache: "no-store",
+  }).then((r) => r.json()) as { plan_code: string; facade: string; variant: Variant; image_url: string | null }[];
+  const r = rows?.[0];
+  if (!r?.image_url) return { ok: false, message: "No such rendering." };
+  const { templates } = await getLibrary();
+  const t = templates.find((x) => x.plan_code === r.plan_code);
+  const pic = assetsFor(r.plan_code).elevations[r.facade];
+  if (!t || !pic) return { ok: false, message: "The drawing for this facade is missing." };
+  const origin = await siteOrigin();
+  const ref = referenceFor(t);
+  const [image, source] = await Promise.all([
+    fetchImage(r.image_url),
+    r.variant === "photo" && ref ? fetchImage(ref.url) : fetchImage(`${origin}${pic.src}`),
+  ]);
+  if (!image || !source) return { ok: false, message: "Could not load the images to compare." };
+  const materials = t.facades.find((f) => f.label === r.facade)?.materials.map((m) => m.description.toLowerCase()).join("; ") ?? "";
+  const check = await checkAgainst(source, image, r.variant, materials);
+  const up = await fetch(`${d.url}/rest/v1/renderings?id=eq.${id}`, {
+    method: "PATCH",
+    headers: { ...d.auth, "Content-Type": "application/json" },
+    body: JSON.stringify({ check_result: { ...check, rechecked_at: new Date().toISOString() } }),
+    cache: "no-store",
+  });
+  if (!up.ok) return { ok: false, message: `Saving the check failed: ${up.status}` };
+  console.log(`[plat-render] ${JSON.stringify({ recheck: id, verdict: check.verdict })}`);
+  return { ok: true, check, message: check.verdict === "pass" ? "Matches the drawing now." : `Still differs: ${check.notes}` };
+}

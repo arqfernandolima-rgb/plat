@@ -32,6 +32,13 @@ def size(p):
         return {"w": im.width, "h": im.height}
 
 
+def facades_for(p):
+    """The division's facade packages with this plan's own overrides, e.g. a facade redrawn to match its approved
+    rendering (catalog plan entry: "facade_overrides": {"E": {"gable_fill": "SID-01"}})."""
+    over = p.get("facade_overrides", {})
+    return [{**f, **over.get(f["label"], {})} for f in CAT["facades"][p["division"]]]
+
+
 def build_one(args):
     p, do_render = args
     div = CAT["divisions"][p["division"]]
@@ -39,7 +46,7 @@ def build_one(args):
     out = LIB / f"{p['code']}_{p['name'].replace(' ', '')}"
     for old in out.glob("*"):  # a rebuild starts clean, so a dropped file (no sheets, no CTB) stays dropped
         old.unlink()
-    dxf, meta = package.build(prog, CAT["facades"][p["division"]], CAT["builder"], MATS, out, div["community"],
+    dxf, meta = package.build(prog, facades_for(p), CAT["builder"], MATS, out, div["community"],
                               revision=p.get("revision", 1))
     defects = p.get("defects", [])
     if p.get("legacy"):

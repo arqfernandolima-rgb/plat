@@ -144,18 +144,26 @@ def draw(msp, lay, plans, fac, ox, mats, note, stories, code_win="WIN-01", varia
     accents = []
     garages = sorted(boxes["garage"], key=lambda g: g.bounds[0])
     garage_left = not (garages and porch) or garages[0].bounds[0] < porch[0]  # swing L: garage left of the porch
-    if fac.get("accent") == "garage" and garages:
-        g = garages[0].bounds if garage_left else garages[-1].bounds
-        if stories == 1:
-            accents.append((g[0] - 2.5, g[2] + 2.5))
-        else:
-            accents.append((-0.5, g[2] + 2.5) if garage_left else (g[0] - 2.5, W + 0.5))
-    if fac.get("accent") == "wing" and porch:
-        if stories == 1:
-            accents.append((porch[2] - 0.5, W + 0.5) if garage_left else (-0.5, porch[0] + 0.5))
-        else:
-            accents.append((max(porch[0], W - 16) - 0.5, W + 0.5) if garage_left else (-0.5, min(porch[2], 16) + 0.5))
-    accent_polys = [gable(max(-OH, a), min(W + OH, b), et) for a, b in accents]
+    # Front gables over the hip: "garage", "wing", or an explicit span [x0, x1] or [x0, x1, pitch] in feet from the
+    # left wall of the garage-left (swing L) drawing; a list combines several. Spans mirror with the swing.
+    acc = fac.get("accent")
+    for a in (acc if isinstance(acc, list) else [acc] if acc else []):
+        if a == "garage" and garages:
+            g = garages[0].bounds if garage_left else garages[-1].bounds
+            if stories == 1:
+                accents.append((g[0] - 2.5, g[2] + 2.5, 8 / 12))
+            else:
+                accents.append((-0.5, g[2] + 2.5, 8 / 12) if garage_left else (g[0] - 2.5, W + 0.5, 8 / 12))
+        elif a == "wing" and porch:
+            if stories == 1:
+                accents.append((porch[2] - 0.5, W + 0.5, 8 / 12) if garage_left else (-0.5, porch[0] + 0.5, 8 / 12))
+            else:
+                accents.append((max(porch[0], W - 16) - 0.5, W + 0.5, 8 / 12) if garage_left
+                               else (-0.5, min(porch[2], 16) + 0.5, 8 / 12))
+        elif isinstance(a, (list, tuple)):
+            x0, x1, pt = a[0], a[1], (a[2] if len(a) > 2 else 8 / 12)
+            accents.append((x0, x1, pt) if garage_left else (W - x1, W - x0, pt))
+    accent_polys = [gable(max(-OH, a), min(W + OH, b), et, pt) for a, b, pt in accents]
     roof = main
     face = Polygon()
     if fac["roof"] == "gable":
@@ -300,7 +308,7 @@ def draw(msp, lay, plans, fac, ox, mats, note, stories, code_win="WIN-01", varia
             line(msp, (x0 + 0.15, y), (x1 - 0.15, y), L("MATL"), ox)
     brackets = []
     if fac.get("brackets"):
-        xs = [0.6, W - 0.6] + [p for a, b in accents for p in (max(0.4, a + 0.9), min(W - 0.4, b - 0.9))]
+        xs = [0.6, W - 0.6] + [p for a, b, _ in accents for p in (max(0.4, a + 0.9), min(W - 0.4, b - 0.9))]
         for x in xs:
             br = Polygon([(x - 0.2, eb), (x + 0.2, eb), (x + 0.2, eb - 1.3), (x - 0.2, eb - 0.5)])
             brackets.append(br)
@@ -317,8 +325,8 @@ def draw(msp, lay, plans, fac, ox, mats, note, stories, code_win="WIN-01", varia
     for y, lab in marks:
         line(msp, (-5.2, y), (-0.6, y), an, ox)
         text(msp, lab, P(ox - 5.2, y + 0.3), H_NOTE, layer=an)
-    for a, b in accents:
-        text(msp, "8:12", P(ox + (a + b) / 2, et + 1.6), H_NOTE, TA.MIDDLE_CENTER, layer=an)
+    for a, b, pt in accents:
+        text(msp, f"{round(pt * 12):d}:12", P(ox + (a + b) / 2, et + 1.6), H_NOTE, TA.MIDDLE_CENTER, layer=an)
     drawing_title(msp, f"FRONT ELEVATION {label}", fac["style"].upper(), ox, -4.6, an, width=max(30, W))
 
     # ---------- keynotes: one MATL multileader per code, tags lined up above the roof / below grade

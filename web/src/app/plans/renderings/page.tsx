@@ -9,6 +9,7 @@ import { link } from "../../ui";
 import { Generator, type Job } from "./generator";
 import { ApprovePassed } from "./approve-passed";
 import { RenderingDecision } from "./decide";
+import { Recheck } from "./recheck";
 
 export const metadata: Metadata = { title: "Renderings" };
 export const maxDuration = 300; // one rendering is two image calls and two checks at most
@@ -124,7 +125,10 @@ function Item({ r }: { r: Rendering }) {
             <figcaption className="mt-1 text-sm text-graphite">The drawing it follows</figcaption>
           </figure>
         )}
-        <Check r={r} />
+        <div>
+          <Check r={r} />
+          {r.status !== "rejected" && <Recheck id={r.id} />}
+        </div>
         <div>
           <p className="font-medium">{STATUS[r.status]}{r.decided_by && r.status !== "generated" ? ` by ${r.decided_by}` : ""}
             {r.approved_at ? `, ${day(r.approved_at)}` : ""}</p>

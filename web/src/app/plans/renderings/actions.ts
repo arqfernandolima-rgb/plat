@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache";
 import { readSession } from "@/lib/aps/session";
 import { DATA_TAG } from "@/lib/library";
-import { renderFacade, type RenderResult, type Variant } from "@/lib/render";
+import { recheckRendering, renderFacade, type RenderResult, type Variant } from "@/lib/render";
 
 /** Generates one rendering. Signed-in Autodesk users only, since every image costs money. */
 export async function generate(plan: string, facade: string, variant: Variant): Promise<RenderResult> {
@@ -75,4 +75,12 @@ export async function approvePassed(): Promise<{ ok: boolean; message: string }>
   console.log(`[plat-render] ${JSON.stringify({ bulkApproved: n })}`);
   updateTag(DATA_TAG);
   return { ok: true, message: `Approved ${n} ${n === 1 ? "rendering" : "renderings"}.` };
+}
+
+/** Runs the drawing check again for one rendering. */
+export async function recheck(id: string) {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, message: "No such rendering." };
+  const session = await readSession();
+  if (!session) return { ok: false, message: "Sign in with Autodesk (ACC setup page) to run the check." };
+  return recheckRendering(id);
 }

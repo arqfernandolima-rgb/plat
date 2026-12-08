@@ -29,7 +29,7 @@ export function Generator({ plans, pilot, photoPlans }: { plans: Plan[]; pilot: 
       try {
         const r = await generate(rows[i].plan, rows[i].facade, rows[i].variant);
         patch(i, { state: r.ok ? "done" : "failed", message: r.message });
-        if (!r.ok && /Sign in|limit|secret key/.test(r.message)) break;
+        if (!r.ok && /Sign in|limit|secret key|quota|GEMINI_KEY/.test(r.message)) break; // the rest would fail the same way
       } catch {
         patch(i, { state: "failed", message: "The request timed out or the server stopped it." });
       }

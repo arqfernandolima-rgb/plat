@@ -123,6 +123,16 @@ const CHECK_PROMPT = (variant: Variant) => [
   "the front door is visible, nothing blocks the house and there is no text or logo. In notes, say what is wrong when it fails.",
 ].join("\n");
 
+class GeminiError extends Error {
+  constructor(public status: number, body: string) {
+    let msg = body;
+    try { msg = JSON.parse(body)?.error?.message ?? body; } catch { /* not JSON */ }
+    super(status === 429 && /quota/i.test(msg)
+      ? `Gemini 429: the API key has no quota left for ${/limit: 0/.test(msg) ? "image models on its current plan (free tier)" : "this model right now"}. ${msg.replace(/\s+/g, " ").slice(0, 400)}`
+      : `Gemini ${status}: ${msg.replace(/\s+/g, " ").slice(0, 400)}`);
+  }
+}
+
 async function gemini(model: string, parts: unknown[], modalities: string[], image?: { aspectRatio: string; imageSize: string }) {
   const key = process.env.GEMINI_KEY || process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_KEY is not set on the server");
@@ -133,14 +143,15 @@ async function gemini(model: string, parts: unknown[], modalities: string[], ima
       body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig }),
       cache: "no-store",
     });
-  let res = await call("v1", { responseModalities: modalities, ...(image ? { responseFormat: { image } } : {}) });
+  // v1beta with generationConfig.imageConfig is the shape the image models accept today; v1 with
+  // responseFormat.image is the newer documented one, tried when the first is refused as invalid.
+  let res = await call("v1beta", { responseModalities: modalities, ...(image ? { imageConfig: image } : {}) });
   if (!res.ok && (res.status === 400 || res.status === 404)) {
     const first = await res.text();
-    // Older API shape: v1beta with generationConfig.imageConfig.
-    res = await call("v1beta", { responseModalities: modalities, ...(image ? { imageConfig: image } : {}) });
-    if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)} (v1: ${first.slice(0, 200)})`);
+    res = await call("v1", { responseModalities: modalities, ...(image ? { responseFormat: { image } } : {}) });
+    if (!res.ok) throw new GeminiError(res.status, `${await res.text()} (v1beta: ${first})`);
   } else if (!res.ok) {
-    throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    throw new GeminiError(res.status, await res.text());
   }
   const body = await res.json();
   type Part = { text?: string; thought?: boolean; inlineData?: { mimeType: string; data: string }; inline_data?: { mime_type: string; data: string } };
@@ -238,8 +249,8 @@ export async function renderFacade(code: string, label: string, variant: Variant
       if (check.verdict !== "fail") break;
     }
   } catch (e) {
-    console.log(`[plat-render] ${JSON.stringify({ code, label, variant, error: String((e as Error).message).slice(0, 400) })}`);
-    if (!image) return { ok: false, message: `Gemini did not return an image: ${String((e as Error).message).slice(0, 200)}` };
+    console.log(`[plat-render] ${JSON.stringify({ code, label, variant, error: String((e as Error).message).slice(0, 900) })}`);
+    if (!image) return { ok: false, message: `Gemini did not return an image. ${String((e as Error).message).slice(0, 320)}` };
   }
   attempts = Math.min(attempts, 2);
 

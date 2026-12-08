@@ -59,6 +59,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - API uploads cannot set attributes at creation. If a folder has required attributes, API uploads land in the
   holding area as NON_CONFORMING (not tested yet). Batch-update attributes right after creating the first
   version: it worked 0.3 s after creation, first try (S3). Values carry forward to later versions.
+- Folders: `POST /data/v1/projects/{id}/folders` (`folders:autodesk.bim360:Folder`) with the user's 3-legged token
+  works. On the community template it created 33 folders plus 29 attribute definitions on two brand-new folders in
+  about 27 s, no failures.
 - A locked (reserved) file blocks other users from editing its custom attributes.
 - The copy endpoint works only within one project. Template -> community copies are download + re-upload.
 - Desktop Connector auto-locks only the opened file, not its references.

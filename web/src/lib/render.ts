@@ -22,6 +22,7 @@ export type CheckResult = {
   roof_matches?: boolean;
   materials_match?: boolean;
   garage_same_side?: boolean;
+  front_order_matches?: boolean;
   front_door_visible?: boolean;
   house_blocked?: boolean;
   text_or_logos?: boolean;
@@ -66,13 +67,30 @@ export function referenceFor(t: Template): (Ref & { own: boolean }) | null {
   return code && plans[code] ? { ...plans[code], own: false } : null;
 }
 
+/** The ground floor from left to right as drawn (swing L), e.g. "double garage door (16 ft), entry door, window". */
+export function frontOrder(code: string): { order: string; split: boolean } | null {
+  const front = assetsFor(code).front;
+  if (!front?.length) return null;
+  const word = (o: { kind: string; ft: number }) =>
+    o.kind === "garage door" ? `${o.ft >= 14 ? "double" : "single"} garage door (${o.ft} ft)` : o.kind;
+  const g = front.flatMap((o, i) => (o.kind === "garage door" ? [i] : []));
+  const e = front.findIndex((o) => o.kind === "entry door");
+  return { order: front.map(word).join(", "), split: g.length > 1 && e > g[0] && e < g[g.length - 1] };
+}
+
 export function buildPrompt(t: Template, label: string, variant: Variant, scene: string, hasStyleRef: boolean, fix?: string) {
   const f = t.facades.find((x) => x.label === label);
   const materials = f?.materials.map((m) => m.description.toLowerCase()).join("; ") || "as drawn";
   const storyWords = Number(t.stories) === 1 ? "one story" : `${Number(t.stories)} stories`;
   const garage = t.garage_bays ? `a ${t.garage_bays}-car ${t.garage_load ?? "front"}-load garage (count its doors in the drawing: a 3-car garage is often one double and one single door)` : "no garage";
   const look = `${f?.style ?? ""} ${f?.description ?? ""}`.toLowerCase();
-  const roofWords = /dutch/.test(look)
+  const front = frontOrder(t.plan_code);
+  const gablesToo = /front gable|gables over/.test(look);
+  const roofWords = /dutch/.test(look) && gablesToo
+    ? "ROOF: a hip roof with a Dutch-gable peak at the top, plus front-facing gables exactly where the drawing shows them; no others."
+    : /stepping down/.test(look)
+      ? "ROOF: hip roofs only, every side sloping down to the eaves, with the lower hip roof over the garage exactly as drawn. No front-facing gables."
+      : /dutch/.test(look)
     ? "ROOF: a Dutch-gable roof, i.e. a hip roof whose ridge ends in a small gable near the very top. No front-facing gables below that small peak, no porch gables."
     : /front gable|gable front|gables over/.test(look)
       ? "ROOF: front-facing gables exactly where the drawing shows them, a hip roof behind; no others."
@@ -111,7 +129,11 @@ export function buildPrompt(t: Template, label: string, variant: Variant, scene:
     "THE FIRST IMAGE is the front elevation drawing of this exact house and is the source of truth for the building:",
     "- same number of stories, same roof form and pitch" + (t.roof_pitch ? ` (${t.roof_pitch})` : "") + ", same eaves and gables;",
     "- every window, door and garage door in the same place, with the same size, count and grid pattern;",
-    "- the garage is on the LEFT side of the house and the entry to its right, exactly as drawn: never mirror the house;",
+    front
+      ? `- the ground floor reads, from left to right: ${front.order}. Keep exactly that order` +
+        (front.split ? " (a split garage: one garage door at each end with the entry between them)" : "") +
+        "; never mirror the house or move a door;"
+      : "- the garage is on the LEFT side of the house and the entry to its right, exactly as drawn: never mirror the house;",
     "  the garage doors keep the drawing's count, order and widths from left to right;",
     roofWords,
     "- nothing added and nothing removed: keep every roof plane, gable and porch roof exactly as drawn (no extra gables,",
@@ -128,20 +150,22 @@ export function buildPrompt(t: Template, label: string, variant: Variant, scene:
   ].filter(Boolean).join("\n");
 }
 
-const CHECK_PROMPT = (variant: Variant, materials: string) => [
+const CHECK_PROMPT = (variant: Variant, materials: string, order?: string) => [
   "You check an AI architectural rendering against its source.",
   `THE FIRST IMAGE is the source of truth (${variant === "photo" ? "a rendering of the actual home" : "a front elevation drawing"}).`,
   "THE SECOND IMAGE is the new rendering, seen from the street.",
   variant === "drawing" ? `The house may use only these exterior materials: ${materials}.` : "",
+  order ? `In the source, the ground floor reads from left to right: ${order}.` : "",
   "Count only what faces the street on the front of the house. Reply with JSON only, no prose:",
   '{"stories":[source,rendering],"garage_doors":[source,rendering],"front_windows":[source,rendering],"roof_matches":true,',
-  '"materials_match":true,"garage_same_side":true,"front_door_visible":true,"house_blocked":false,"text_or_logos":false,',
+  '"materials_match":true,"garage_same_side":true,"front_order_matches":true,"front_door_visible":true,"house_blocked":false,"text_or_logos":false,',
   '"verdict":"pass","notes":"one short sentence"}',
   "garage_same_side is false when the garage is on the other side of the house than in the source (the house is mirrored).",
+  "front_order_matches is false when the garage doors, entry door and ground-floor windows are in a different left-to-right order than in the source (for example two garage doors side by side where the source has one at each end).",
   variant === "drawing" ? "The drawing is a flat front view: the rendering shows the same roof in perspective, so receding hip slopes and ridges are expected, and a triangle of siding at the top of a hip in the drawing is a Dutch gable. roof_matches is false only when the rendering adds or drops a front-facing gable, a dormer or a roof step, or turns a hip into a gable or the reverse." : "",
   "house_blocked is true when any person, pet, vehicle or object overlaps the garage door, the front door or a window in the image. Shrubs and young trees in the planting beds do not count.",
   "materials_match is false when the rendering shows a material that is not allowed (for example stone or brick that is not listed).",
-  "verdict is pass only when stories and garage doors match, the garage is on the same side, front windows differ by at most one, the roof form and materials",
+  "verdict is pass only when stories and garage doors match, the garage is on the same side and the front order matches, front windows differ by at most one, the roof form and materials",
   "match, the front door is visible, nothing blocks the house and there is no text or logo. In notes, say what is wrong when it fails.",
 ].filter(Boolean).join("\n");
 
@@ -207,9 +231,9 @@ async function fetchImage(url: string): Promise<Inline | null> {
   }
 }
 
-async function checkAgainst(source: Inline, rendering: Inline, variant: Variant, materials: string): Promise<CheckResult> {
+async function checkAgainst(source: Inline, rendering: Inline, variant: Variant, materials: string, order?: string): Promise<CheckResult> {
   try {
-    const { text } = await gemini(CHECK_MODEL, [{ text: CHECK_PROMPT(variant, materials) }, source, rendering], ["TEXT"]);
+    const { text } = await gemini(CHECK_MODEL, [{ text: CHECK_PROMPT(variant, materials, order) }, source, rendering], ["TEXT"]);
     const json = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, "").trim());
     return { ...json, verdict: json.verdict === "pass" ? "pass" : "fail", notes: String(json.notes ?? "") };
   } catch (e) {
@@ -274,7 +298,7 @@ export async function renderFacade(code: string, label: string, variant: Variant
       const out = await gemini(IMAGE_MODEL, parts, ["TEXT", "IMAGE"], { aspectRatio: "3:2", imageSize: IMAGE_SIZE });
       if (!out.images.length) throw new Error(`No image came back${out.reason ? ` (${out.reason})` : ""}${out.text ? `: ${out.text.slice(0, 160)}` : ""}`);
       image = { inlineData: out.images[out.images.length - 1] };
-      check = await checkAgainst(source, image, variant, materialList);
+      check = await checkAgainst(source, image, variant, materialList, variant === "drawing" ? frontOrder(code)?.order : undefined);
       if (check.verdict !== "fail") break;
     }
   } catch (e) {
@@ -336,7 +360,7 @@ export async function recheckRendering(id: string): Promise<RenderResult> {
   ]);
   if (!image || !source) return { ok: false, message: "Could not load the images to compare." };
   const materials = t.facades.find((f) => f.label === r.facade)?.materials.map((m) => m.description.toLowerCase()).join("; ") ?? "";
-  const check = await checkAgainst(source, image, r.variant, materials);
+  const check = await checkAgainst(source, image, r.variant, materials, r.variant === "drawing" ? frontOrder(r.plan_code)?.order : undefined);
   const up = await fetch(`${d.url}/rest/v1/renderings?id=eq.${id}`, {
     method: "PATCH",
     headers: { ...d.auth, "Content-Type": "application/json" },

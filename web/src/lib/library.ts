@@ -90,6 +90,7 @@ export type Assets = {
   plan?: Picture; // single-level packages published before multi-level support
   plans?: PlanPicture[];
   files: { label: string; kind: string; href: string; bytes: number }[];
+  front?: { kind: string; ft: number }[]; // ground floor, left to right as drawn (swing L)
 };
 export type CommunityModel = {
   plan_code: string; plan_name: string; model_name: string; collection: string | null; status: string; url: string | null;

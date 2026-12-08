@@ -52,7 +52,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   the bundled snapshots `web/src/data/{library,communities,activity}.json`. Data reads are cached
   (`"use cache"`, tag `plat-data`, minutes) and a decision calls `updateTag`. Drawings are static files in `web/public/library/<code>/`
   until ACC is wired in (`customers/lennar/build_catalog.py` publishes them; `prototype/web_assets.py` did Beckman).
-  `web/src/data/assets.json` lists per plan: elevation images, `plans` (one image per level), files.
+  `web/src/data/assets.json` lists per plan: elevation images, `plans` (one image per level), files, `front` (ground
+  floor openings left to right; `build_catalog.py --front-only` refreshes it).
   The backend holds APS 3-legged tokens. The browser and the plugin never see APS tokens; the plugin only
   receives presigned S3 URLs. Sign-in: `/api/auth/login` -> Autodesk -> `/api/auth/callback`
   (`APS_CALLBACK_URL`, must be registered on the APS app); tokens sit in an AES-GCM encrypted HTTP-only cookie
@@ -63,10 +64,11 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   elevation drawing sets the house; a style reference from the builder's public listing images
   (`web/src/data/rendering_refs.json`, copied from `customers/<builder>/rendering_refs.json`; URLs only, never stored
   or republished) sets camera, light and landscaping; plans without their own exterior use the reference for their
-  story count. Prompt guardrails: same stories, roof, openings and garage as the drawing, only the facade's listed
+  story count. Prompt guardrails: same stories, roof, openings and garage as the drawing (the ground floor's
+  left-to-right order comes from `front` in `assets.json`, so a split garage stays split), only the facade's listed
   materials, regional landscaping, a touch of life (person, dog, bike) never on the driveway or over doors and
   windows, no text, logos or cars at the garage. A second Gemini call checks the image against the drawing (stories,
-  garage doors, front windows, roof, materials, blocking) and redoes it once on a fail; "Check again" reruns it, e.g. after a facade is
+  garage doors, front order, front windows, roof, materials, blocking) and redoes it once on a fail; "Check again" reruns it, e.g. after a facade is
   redrawn. When an approved rendering is better than its drawing, the drawing follows the rendering: a per-plan
   `facade_overrides` entry in the customer catalog, rebuild that plan, sync the facade (style, description,
   materials, quantities) to the database, then check again. Generating needs an Autodesk

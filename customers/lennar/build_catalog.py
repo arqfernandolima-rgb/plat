@@ -5,6 +5,7 @@ For each plan: DXF package + PLAT-MONO.ctb + metadata sidecar in customers/lenna
 (elevation images, one image per floor plan level, sheets PDF, DXF, CTB) plus entries in web/src/data/assets.json.
 
 Usage: python3 build_catalog.py [plan name ...] [--no-render] [--jobs N]
+       python3 build_catalog.py --front-only   (refresh only the ground-floor front order in assets.json)
 """
 import argparse
 import json
@@ -19,7 +20,7 @@ sys.path.insert(0, str(ROOT / "generator"))
 
 from PIL import Image  # noqa: E402
 
-from plat_gen import entropy, package, render  # noqa: E402
+from plat_gen import cad, elevation, entropy, layout, package, plan, render  # noqa: E402
 
 CAT = json.load(open(HERE / "catalog.json"))
 MATS = json.load(open(HERE / "materials.json"))
@@ -37,6 +38,18 @@ def facades_for(p):
     rendering (catalog plan entry: "facade_overrides": {"E": {"gable_fill": "SID-01"}})."""
     over = p.get("facade_overrides", {})
     return [{**f, **over.get(f["label"], {})} for f in CAT["facades"][p["division"]]]
+
+
+def front_of(p):
+    """Ground-floor front openings from left to right in the swing-L template drawing (the rendering prompt and its
+    check use the order, so a split garage is not redrawn as one block)."""
+    lay, _ = layout.solve({**p, "division_name": CAT["divisions"][p["division"]]["name"]})
+    doc = cad.setup_doc(CAT["builder"], ["X"], [])
+    plans = {n: plan.draw_level(doc.modelspace(), lay, n, 0 if n == 1 else 2000, 0, "") for n in sorted(lay.levels)}
+    items, _ = elevation.front_items(lay, plans)
+    kinds = {"ohd": "garage door", "door": "entry door", "ext": "entry door"}
+    return [{"kind": kinds.get(o["kind"], "window"), "ft": round(o["b"] - o["a"], 1)}
+            for o in sorted((o for o in items if o["level"] == 1), key=lambda o: o["a"])]
 
 
 def build_one(args):
@@ -67,7 +80,7 @@ def build_one(args):
         pdf = out / f"{base}_sheets.pdf"
         if "no_sheets" not in defects:
             render.sheets(dxf, pdf)
-        entry = {"elevations": {}, "plans": [], "files": []}
+        entry = {"elevations": {}, "plans": [], "files": [], "front": front_of(p)}
         for stale in web.glob("*"):
             stale.unlink()
         W = meta["footprint_ft"]["width"]
@@ -108,11 +121,19 @@ def main():
     ap.add_argument("names", nargs="*")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--front-only", action="store_true")
     a = ap.parse_args()
+    manifest_path = ROOT / "web/src/data/assets.json"
+    if a.front_only:
+        manifest = json.load(open(manifest_path))
+        for p in CAT["plans"]:
+            if p["code"] in manifest and (not a.names or p["name"] in a.names):
+                manifest[p["code"]]["front"] = front_of(p)
+        json.dump(dict(sorted(manifest.items())), open(manifest_path, "w"), indent=2)
+        return
     plans = [p for p in CAT["plans"] if not a.names or p["name"] in a.names]
     with Pool(a.jobs) as pool:
         results = pool.map(build_one, [(p, not a.no_render) for p in plans])
-    manifest_path = ROOT / "web/src/data/assets.json"
     manifest = json.load(open(manifest_path)) if manifest_path.exists() else {}
     for code, got, want, entry in results:
         print(f"{code:6s} heated {got:5d} (catalog {want})")

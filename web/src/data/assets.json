@@ -89,6 +89,20 @@
         "href": "/library/1474/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
+      },
+      {
+        "kind": "window",
+        "ft": 5.0
+      }
     ]
   },
   "1707": {
@@ -137,6 +151,20 @@
         "href": "/library/1707/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
+      },
+      {
+        "kind": "window",
+        "ft": 5.0
+      }
     ]
   },
   "1709": {
@@ -178,6 +206,20 @@
         "kind": "dxf",
         "href": "/library/1709/1709_Ashby_L.dxf",
         "bytes": 255434
+      }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
+      },
+      {
+        "kind": "window",
+        "ft": 5.0
       }
     ]
   },
@@ -227,6 +269,20 @@
         "href": "/library/1736/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
+      },
+      {
+        "kind": "window",
+        "ft": 5.0
+      }
     ]
   },
   "1817": {
@@ -275,6 +331,20 @@
         "href": "/library/1817/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
+      },
+      {
+        "kind": "window",
+        "ft": 5.0
+      }
     ]
   },
   "1822": {
@@ -305,6 +375,20 @@
         "kind": "dxf",
         "href": "/library/1822/1822_Hartwell_L.dxf",
         "bytes": 251643
+      }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
+      },
+      {
+        "kind": "window",
+        "ft": 5.0
       }
     ]
   },
@@ -347,6 +431,20 @@
         "kind": "ctb",
         "href": "/library/1842/PLAT-MONO.ctb",
         "bytes": 4473
+      }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
+      },
+      {
+        "kind": "window",
+        "ft": 5.0
       }
     ]
   },
@@ -395,6 +493,20 @@
         "kind": "ctb",
         "href": "/library/1860/PLAT-MONO.ctb",
         "bytes": 4473
+      }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
+      },
+      {
+        "kind": "window",
+        "ft": 5.0
       }
     ]
   },
@@ -451,6 +563,20 @@
         "href": "/library/1870/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
+      }
     ]
   },
   "1910": {
@@ -498,6 +624,20 @@
         "kind": "ctb",
         "href": "/library/1910/PLAT-MONO.ctb",
         "bytes": 4473
+      }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
+      },
+      {
+        "kind": "window",
+        "ft": 5.0
       }
     ]
   },
@@ -554,6 +694,20 @@
         "href": "/library/1983/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 9.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
+      }
     ]
   },
   "1998": {
@@ -608,6 +762,20 @@
         "kind": "ctb",
         "href": "/library/1998/PLAT-MONO.ctb",
         "bytes": 4473
+      }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 9.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
       }
     ]
   },
@@ -664,6 +832,20 @@
         "href": "/library/2112/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
+      }
     ]
   },
   "2263": {
@@ -718,6 +900,20 @@
         "kind": "ctb",
         "href": "/library/2263/PLAT-MONO.ctb",
         "bytes": 4473
+      }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
       }
     ]
   },
@@ -774,6 +970,20 @@
         "href": "/library/2382/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
+      }
     ]
   },
   "2390": {
@@ -823,6 +1033,20 @@
         "href": "/library/2390/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
+      }
     ]
   },
   "2453": {
@@ -871,6 +1095,24 @@
         "href": "/library/2453/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "garage door",
+        "ft": 9.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
+      },
+      {
+        "kind": "window",
+        "ft": 6.0
+      }
     ]
   },
   "2462": {
@@ -914,6 +1156,20 @@
         "kind": "ctb",
         "href": "/library/2462/PLAT-MONO.ctb",
         "bytes": 4473
+      }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
       }
     ]
   },
@@ -962,6 +1218,28 @@
         "kind": "ctb",
         "href": "/library/2511/PLAT-MONO.ctb",
         "bytes": 4473
+      }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "garage door",
+        "ft": 9.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
+      },
+      {
+        "kind": "window",
+        "ft": 5.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
       }
     ]
   },
@@ -1018,6 +1296,20 @@
         "href": "/library/2580/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
+      }
     ]
   },
   "2668": {
@@ -1065,6 +1357,24 @@
         "kind": "ctb",
         "href": "/library/2668/PLAT-MONO.ctb",
         "bytes": 4473
+      }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "garage door",
+        "ft": 9.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 3.0
+      },
+      {
+        "kind": "window",
+        "ft": 6.0
       }
     ]
   },
@@ -1121,6 +1431,20 @@
         "href": "/library/3350/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
+      }
     ]
   },
   "3440": {
@@ -1175,6 +1499,24 @@
         "kind": "ctb",
         "href": "/library/3440/PLAT-MONO.ctb",
         "bytes": 4473
+      }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
+      },
+      {
+        "kind": "garage door",
+        "ft": 9.0
       }
     ]
   },
@@ -1231,6 +1573,24 @@
         "href": "/library/3858/PLAT-MONO.ctb",
         "bytes": 4473
       }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
+      },
+      {
+        "kind": "garage door",
+        "ft": 9.0
+      }
     ]
   },
   "L006": {
@@ -1285,6 +1645,20 @@
         "kind": "ctb",
         "href": "/library/L006/PLAT-MONO.ctb",
         "bytes": 4473
+      }
+    ],
+    "front": [
+      {
+        "kind": "garage door",
+        "ft": 16.0
+      },
+      {
+        "kind": "entry door",
+        "ft": 2.8
+      },
+      {
+        "kind": "window",
+        "ft": 2.0
       }
     ]
   }

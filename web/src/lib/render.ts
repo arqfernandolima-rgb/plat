@@ -153,8 +153,8 @@ async function gemini(model: string, parts: unknown[], modalities: string[], ima
   // responseFormat.image is the newer documented one, tried when the first is refused as invalid.
   const beta = { responseModalities: modalities, ...(image ? { imageConfig: image } : {}) };
   let res = await call("v1beta", beta);
-  for (const wait of [3000, 8000]) { // the models answer 503 (or 500) when demand spikes; a short wait usually clears it
-    if (res.status !== 503 && res.status !== 500) break;
+  for (const wait of [4000, 12000]) { // 503/500 when demand spikes, 429 when requests come too fast: a short wait clears both
+    if (![429, 500, 503].includes(res.status)) break;
     await new Promise((r) => setTimeout(r, wait));
     res = await call("v1beta", beta);
   }

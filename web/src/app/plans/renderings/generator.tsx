@@ -11,7 +11,9 @@ type Plan = { code: string; name: string; facades: string[] };
 const VARIANT = { drawing: "from the drawing", photo: "from the listing image" };
 
 /** Queues renderings and runs them one at a time (each takes 30 to 90 seconds), then refreshes the list. */
-export function Generator({ plans, pilot, photoPlans, done }: { plans: Plan[]; pilot: Job[]; photoPlans: string[]; done: string[] }) {
+export function Generator({ plans, pilot, photoPlans, done, missing }: {
+  plans: Plan[]; pilot: Job[]; photoPlans: string[]; done: string[]; missing: Job[];
+}) {
   const router = useRouter();
   const [rows, setRows] = useState<Row[]>(pilot.map((j) => done.includes(`${j.plan}/${j.facade}/${j.variant}`)
     ? { ...j, state: "done", message: "Already rendered" } : { ...j, state: "waiting" }));
@@ -24,20 +26,30 @@ export function Generator({ plans, pilot, photoPlans, done }: { plans: Plan[]; p
   const patch = (i: number, v: Partial<Row>) => setRows((rs) => rs.map((r, k) => (k === i ? { ...r, ...v } : r)));
   async function run() {
     setRunning(true);
-    for (let i = 0; i < rows.length; i++) {
-      if (rows[i].state === "done") continue;
-      patch(i, { state: "running", message: undefined });
-      try {
-        const r = await generate(rows[i].plan, rows[i].facade, rows[i].variant);
-        patch(i, { state: r.ok ? "done" : "failed", message: r.message });
-        if (!r.ok && /Sign in|limit|secret key|quota|GEMINI_KEY/.test(r.message)) break; // the rest would fail the same way
-      } catch {
-        patch(i, { state: "failed", message: "The request timed out or the server stopped it." });
+    const queue = rows.flatMap((r, i) => (r.state === "done" ? [] : [i]));
+    let stop = false;
+    // Two at a time: about half the wait, and well inside the image model's rate limits.
+    const worker = async () => {
+      while (!stop && queue.length) {
+        const i = queue.shift()!;
+        patch(i, { state: "running", message: undefined });
+        try {
+          const r = await generate(rows[i].plan, rows[i].facade, rows[i].variant);
+          patch(i, { state: r.ok ? "done" : "failed", message: r.message });
+          if (!r.ok && /Sign in|limit|secret key|no quota|GEMINI_KEY/.test(r.message)) stop = true; // the rest would fail the same way
+        } catch {
+          patch(i, { state: "failed", message: "The request timed out or the server stopped it." });
+        }
+        router.refresh();
       }
-      router.refresh();
-    }
+    };
+    await Promise.all([worker(), worker()]);
     setRunning(false);
   }
+  const queueMissing = () => setRows((rs) => {
+    const have = new Set(rs.filter((r) => r.state !== "failed").map((r) => `${r.plan}/${r.facade}/${r.variant}`));
+    return [...rs, ...missing.filter((j) => !have.has(`${j.plan}/${j.facade}/${j.variant}`)).map((j) => ({ ...j, state: "waiting" as const }))];
+  });
   const add = () => {
     if (!p || !facade) return;
     setRows((rs) => [...rs, { plan: p.code, name: p.name, facade, variant, state: "waiting" }]);
@@ -89,6 +101,11 @@ export function Generator({ plans, pilot, photoPlans, done }: { plans: Plan[]; p
         <button type="button" onClick={add} disabled={running} className="h-10 border border-ink px-4 font-medium hover:bg-trace disabled:text-poche">
           Add to the list
         </button>
+        {missing.length > 0 && (
+          <button type="button" onClick={queueMissing} disabled={running} className="h-10 border border-ink px-4 font-medium hover:bg-trace disabled:text-poche">
+            Add all {missing.length} facades without a rendering
+          </button>
+        )}
         <button type="button" onClick={run} disabled={running || pending === 0}
           className="h-10 bg-ink px-5 font-medium text-paper hover:bg-graphite disabled:bg-poche">
           {running ? "Rendering…" : `Generate ${pending} ${pending === 1 ? "rendering" : "renderings"}`}

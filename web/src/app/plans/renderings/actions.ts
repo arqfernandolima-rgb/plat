@@ -43,3 +43,36 @@ export async function decideRendering(_prev: DecideRenderingState, form: FormDat
     ? { ok: true, message: `Approved. ${body.rendered} of ${body.facades} facades rendered; ${body.points} of 15 points.` }
     : { ok: true, message: "Rejected." };
 }
+
+/** Approves every rendering that passed the drawing check and still waits, newest per facade, without replacing a
+ * facade's existing approved rendering. */
+export async function approvePassed(): Promise<{ ok: boolean; message: string }> {
+  const session = await readSession();
+  if (!session) return { ok: false, message: "Sign in with Autodesk (ACC setup page) to approve renderings." };
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return { ok: false, message: "Approving needs the Supabase secret key on the server." };
+  const auth: Record<string, string> = key.startsWith("sb_") ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
+  const get = (q: string) => fetch(`${url}/rest/v1/v_renderings?${q}`, { headers: auth, cache: "no-store" }).then((r) => r.json());
+  const [waiting, approved] = await Promise.all([
+    get("select=id,plan_code,facade,check_result&status=eq.generated&variant=eq.drawing&order=created_at.desc"),
+    get("select=plan_code,facade&status=eq.approved"),
+  ]) as [{ id: string; plan_code: string; facade: string; check_result: { verdict?: string } | null }[], { plan_code: string; facade: string }[]];
+  const taken = new Set(approved.map((r) => `${r.plan_code}/${r.facade}`));
+  let n = 0;
+  for (const r of waiting) {
+    const k = `${r.plan_code}/${r.facade}`;
+    if (taken.has(k) || r.check_result?.verdict !== "pass") continue;
+    taken.add(k);
+    const res = await fetch(`${url}/rest/v1/rpc/rendering_decide`, {
+      method: "POST",
+      headers: { ...auth, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_id: r.id, p_decision: "approve", p_actor: session.user ?? "Autodesk user", p_note: "Approved in bulk after the drawing check passed" }),
+      cache: "no-store",
+    });
+    if (res.ok) n++;
+  }
+  console.log(`[plat-render] ${JSON.stringify({ bulkApproved: n })}`);
+  updateTag(DATA_TAG);
+  return { ok: true, message: `Approved ${n} ${n === 1 ? "rendering" : "renderings"}.` };
+}

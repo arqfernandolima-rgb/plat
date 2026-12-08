@@ -45,13 +45,16 @@ function db() {
   return { url, headers: { ...auth, "Content-Type": "application/json" } };
 }
 
-export async function onboardRpc(p: Record<string, unknown>): Promise<{ id: string; slug: string }> {
+/** Calls a Plat database function that takes one jsonb argument `p` (they all check for the secret key). */
+export async function serviceRpc<T = any>(fn: string, p: Record<string, unknown>): Promise<T> {
   const d = db();
-  const res = await fetch(`${d.url}/rest/v1/rpc/community_onboard`, { method: "POST", headers: d.headers, body: JSON.stringify({ p }), cache: "no-store" });
+  const res = await fetch(`${d.url}/rest/v1/rpc/${fn}`, { method: "POST", headers: d.headers, body: JSON.stringify({ p }), cache: "no-store" });
   const j = await res.json().catch(() => null);
   if (!res.ok) throw new Error(`Supabase ${res.status}: ${j?.message ?? JSON.stringify(j).slice(0, 200)}`);
   return j;
 }
+
+export const onboardRpc = (p: Record<string, unknown>) => serviceRpc<{ id: string; slug: string }>("community_onboard", p);
 
 export async function loadCommunity(id: string): Promise<CommunityRow> {
   const d = db();

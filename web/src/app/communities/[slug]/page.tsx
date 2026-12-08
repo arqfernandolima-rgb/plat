@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import sample from "@/data/community_sample.json";
 import {
-  type Community, type Lot, type Template, assetsFor, costRange, day, formaUrl, getApprovedRenderings, getCommunities,
-  getCommunity, getLibrary, inForma, inProgress, lotStatusLabel, money, moneyRange, sf,
+  type Lot, assetsFor, costRange, day, formaUrl, getApprovedRenderings, getCommunities, getCommunity,
+  getForma, getLibrary, inForma, inProgress, lotStatusLabel, moneyRange, sf,
 } from "@/lib/library";
-import { link, LotBar, LotMeter } from "../../ui";
+import { link, LOT_SHADES, LotBar, LotMeter } from "../../ui";
 import { PictureButton } from "../picture-button";
 
 export async function generateStaticParams() {
@@ -19,14 +18,11 @@ export async function generateMetadata({ params }: PageProps<"/communities/[slug
   return { title: c ? c.name : "Community not found" };
 }
 
-type SampleLot = (typeof sample.lots)[number];
-
 export default async function CommunityPage({ params }: PageProps<"/communities/[slug]">) {
   const c = await getCommunity((await params).slug);
   if (!c) notFound();
-  const [{ templates }, renderings] = await Promise.all([getLibrary(), getApprovedRenderings()]);
+  const [{ templates }, renderings, library] = await Promise.all([getLibrary(), getApprovedRenderings(), getForma()]);
   const plans = new Map(templates.map((t) => [t.plan_code, t]));
-  const site = sample.slug === c.slug ? sample : null;
   const live = inForma(c);
   const url = formaUrl(c);
   const adopted = c.source === "plat" || live;
@@ -95,8 +91,7 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
             Lots <span className="font-normal text-graphite">{c.lots.length} sold in Phase 1</span>
           </h2>
           <div className="mt-4 max-w-xl"><LotBar c={c} /></div>
-          {site && <SitePlan c={c} plans={plans} />}
-          <LotTable c={c} plans={plans} lots={site?.lots ?? []} />
+          <LotTable lots={c.lots} />
         </section>
       )}
 
@@ -116,29 +111,35 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
             const pic = t ? t.facades.map((f) => assetsFor(t.plan_code).elevations[f.label]).find(Boolean) : undefined;
             const cost = t ? costRange(t) : null;
             // Models copied by the onboarding wizard record the plan library file version they came from; older ones the revision.
-            const byFile = Boolean(m.forma_url) && m.library_version != null;
+            const byFile = Boolean(m.from_file) && m.library_version != null;
             const behind = byFile ? m.source_version < m.library_version! : adopted && t && m.source_version < m.template_revision;
+            // Every card opens Forma: the community's model folder, else the template in the plan library project.
+            const own = m.folder_url ?? m.forma_url;
+            const href = own ?? library[m.plan_code]?.folder?.url ?? null;
+            const card = (
+              <>
+                <div className="relative aspect-[3/2] overflow-hidden border border-poche bg-paper group-hover:border-ink">
+                  {rendering ? (
+                    <Image src={rendering} alt={`${m.plan_name}, AI rendering`} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                  ) : pic && (
+                    <Image src={pic.src} width={pic.w} height={pic.h} alt={`${m.plan_name} front elevation`} className="h-full w-full object-contain p-1" />
+                  )}
+                </div>
+                <p className="condensed mt-2 text-2xl font-semibold group-hover:underline group-hover:decoration-npblue group-hover:decoration-4 group-hover:underline-offset-4">
+                  {m.plan_name} <span className="text-lg font-normal text-graphite">{m.plan_code}</span>
+                </p>
+              </>
+            );
             return (
               <li key={m.plan_code}>
-                <Link href={`/plans/${m.plan_code}`} className="group block">
-                  <div className="relative aspect-[3/2] overflow-hidden border border-poche bg-paper group-hover:border-ink">
-                    {rendering ? (
-                      <Image src={rendering} alt={`${m.plan_name}, AI rendering`} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
-                    ) : pic && (
-                      <Image src={pic.src} width={pic.w} height={pic.h} alt={`${m.plan_name} front elevation`} className="h-full w-full object-contain p-1" />
-                    )}
-                  </div>
-                  <p className="condensed mt-2 text-2xl font-semibold group-hover:underline group-hover:decoration-npblue group-hover:decoration-4 group-hover:underline-offset-4">
-                    {m.plan_name} <span className="text-lg font-normal text-graphite">{m.plan_code}</span>
-                  </p>
-                </Link>
+                {href ? <a href={href} target="_blank" rel="noreferrer" className="group block">{card}</a> : <div>{card}</div>}
                 <p className="text-graphite">{m.beds} beds, {sf(m.heated_sf)} sf{cost ? `, ${moneyRange(cost)}` : ""}</p>
                 <p className="text-sm text-graphite">
                   {adopted ? `Adopted ${day(m.adopted)} from ${byFile ? `library file version ${m.source_version}` : `revision ${m.source_version}`}${m.lots ? `, ${m.lots} lots` : ""}`
                     : m.collection ? `${m.collection} collection` : ""}
                   {behind && <span className="ml-2 bg-npblue px-1.5 py-0.5 text-ink">Template revised</span>}
                 </p>
-                {m.forma_url && <a href={m.forma_url} target="_blank" rel="noreferrer" className={`text-sm ${link}`}>Model in Forma</a>}
+                {href && <p className="text-sm text-graphite">{own ? "Opens the model in Forma" : "Opens the template in Plat - Plan Library"}</p>}
               </li>
             );
           })}
@@ -157,118 +158,55 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-const FILL: Record<string, string> = {
-  sold: "var(--trace)", plans_generated: "var(--npblue)", permitted: "var(--poche)", started: "var(--graphite)", closed: "var(--ink)",
-};
-const DARK = new Set(["started", "closed"]);
+const fileLabel = (name: string) =>
+  name.endsWith(".dxf") ? "Drawing" : name.includes("plot-plan") ? "Plot plan" : name.includes("permit-set") ? "Permit set" : name;
+const optionLabel = (o: string) => o.replace("OPT-", "").replace("PATIO-EXT", "Patio +6'").replace("FLEX-BED", "Flex to bedroom");
+const cell = "px-3 py-3 align-top first:pl-0 last:pr-0";
 
-/** The phase as a simple plat: lots along their streets, shaded by status, each house footprint at its setback. */
-function SitePlan({ c, plans }: { c: Community; plans: Map<string, Template> }) {
-  const blocks = Object.entries(sample.blocks) as [string, { street: string; lot_width: number; lot_depth: number }][];
-  const gap = 40, street = 34;
-  let x = 0;
-  const groups = blocks.map(([b, spec]) => {
-    const lots = c.lots.filter((l) => l.block === b).sort((p, q) => p.lot.localeCompare(q.lot));
-    const g = { b, spec, lots, x0: x };
-    x += lots.length * spec.lot_width + gap;
-    return g;
-  });
-  const W = x - gap, H = Math.max(...blocks.map(([, s]) => s.lot_depth)) + street;
-  const front = sample.setbacks_ft.front;
-  return (
-    <figure className="mt-8">
-      <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} className="h-auto w-full max-w-5xl" role="img"
-        aria-label={`Site plan of Phase 1 with ${c.lots.length} lots`}>
-        {groups.map(({ b, spec, lots, x0 }) => {
-          const top = H - street - spec.lot_depth;
-          return (
-            <g key={b}>
-              <rect x={x0} y={H - street + 6} width={lots.length * spec.lot_width} height={street - 12} fill="var(--trace)" stroke="var(--ink)" strokeWidth={0.6} />
-              <text x={x0 + (lots.length * spec.lot_width) / 2} y={H - street / 2 + 3.5} textAnchor="middle" fontSize={9} fill="var(--graphite)">
-                {spec.street}
-              </text>
-              {lots.map((l, i) => {
-                const t = l.plan_code ? plans.get(l.plan_code) : undefined;
-                const lx = x0 + i * spec.lot_width;
-                const fw = Number(t?.footprint_ft.w ?? 0), fd = Number(t?.footprint_ft.d ?? 0);
-                const dark = DARK.has(l.status);
-                return (
-                  <a key={l.lot} href={`#lot-${l.block}-${l.lot}`} aria-label={`Lot ${l.block}-${l.lot}, ${l.plan_name}, ${lotStatusLabel[l.status]}`}>
-                    <rect x={lx} y={top} width={spec.lot_width} height={spec.lot_depth} fill={FILL[l.status] ?? "var(--paper)"}
-                      stroke="var(--ink)" strokeWidth={0.8} />
-                    {fw > 0 && (
-                      <rect x={lx + (spec.lot_width - fw) / 2} y={H - street - front - fd} width={fw} height={fd}
-                        fill="none" stroke={dark ? "var(--paper)" : "var(--ink)"} strokeWidth={0.6} strokeDasharray="2 1.5" />
-                    )}
-                    <text x={lx + spec.lot_width / 2} y={top + 13} textAnchor="middle" fontSize={10} fontWeight={600}
-                      fill={dark ? "var(--paper)" : "var(--ink)"}>{l.block}-{l.lot}</text>
-                    <text x={lx + spec.lot_width / 2} y={top + 25} textAnchor="middle" fontSize={7.5}
-                      fill={dark ? "var(--paper)" : "var(--ink)"}>{l.plan_name} {l.facade}/{l.swing}</text>
-                  </a>
-                );
-              })}
-            </g>
-          );
-        })}
-      </svg>
-      <figcaption className="mt-2 text-sm text-graphite">
-        Phase 1 lots shaded by status (legend above), house footprints dashed at the {front}&apos; front setback. Streets and
-        addresses are fictional.
-      </figcaption>
-    </figure>
-  );
-}
-
-function LotTable({ c, plans, lots }: { c: Community; plans: Map<string, Template>; lots: SampleLot[] }) {
-  const files = (key: string) => sample.files.filter((f) => f.href.includes(`/lots/${key}/`));
-  const lotCost = (l: Lot) => {
-    const t = l.plan_code ? plans.get(l.plan_code) : undefined;
-    const f = t?.cost?.facades.find((x) => x.label === l.facade);
-    if (!t || !f) return null;
-    const opts = (t.cost?.options ?? []).filter((o) => (l.options ?? []).includes(o.code));
-    return { low: f.low + opts.reduce((s, o) => s + o.low, 0), high: f.high + opts.reduce((s, o) => s + o.high, 0) };
-  };
+/** One row per lot; everything links to Forma: the lot folder, the model it is built from and the lot's files. */
+function LotTable({ lots }: { lots: Lot[] }) {
   return (
     <div className="mt-8 overflow-x-auto">
-      <table className="w-full min-w-[56rem] text-left">
+      <table className="w-full min-w-[60rem] table-fixed text-left">
+        <colgroup>
+          <col className="w-[7%]" /><col className="w-[19%]" /><col className="w-[17%]" /><col className="w-[14%]" />
+          <col className="w-[15%]" /><col className="w-[10%]" /><col className="w-[18%]" />
+        </colgroup>
         <thead className="text-sm text-graphite">
           <tr className="border-b border-ink">
-            <th className="py-2 font-normal">Lot</th>
-            <th className="py-2 font-normal">Address</th>
-            <th className="py-2 font-normal">Plan</th>
-            <th className="py-2 font-normal">Options</th>
-            <th className="py-2 font-normal">Status</th>
-            <th className="py-2 font-normal">Sold</th>
-            <th className="py-2 text-right font-normal">Build cost</th>
-            <th className="py-2 pl-4 font-normal">Lot plan</th>
+            {["Lot", "Address", "Plan", "Options", "Status", "Sold", "Files in Forma"].map((h) => (
+              <th key={h} scope="col" className={`${cell} py-2 font-normal`}>{h}</th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {c.lots.map((l) => {
-            const key = `P${l.phase}-${l.block}-${l.lot}`;
-            const s = lots.find((x) => x.key === key);
-            const cost = lotCost(l);
+          {lots.map((l) => {
+            const files = [...(l.files ?? [])].filter((f) => f.url)
+              .sort((a, b) => ["Drawing", "Plot plan", "Permit set"].indexOf(fileLabel(a.name)) - ["Drawing", "Plot plan", "Permit set"].indexOf(fileLabel(b.name)));
             return (
-              <tr key={key} id={`lot-${l.block}-${l.lot}`} className="scroll-mt-6 border-b border-poche/60 align-top target:bg-trace">
-                <td className="condensed py-2 text-lg font-semibold">{l.block}-{l.lot}</td>
-                <td className="py-2">{l.address}</td>
-                <td className="py-2">
-                  {l.plan_code ? <Link href={`/plans/${l.plan_code}`} className={link}>{l.plan_name}</Link> : "–"}
-                  <span className="text-graphite"> {l.facade}, swing {l.swing}</span>
+              <tr key={`${l.phase}-${l.block}-${l.lot}`} className="border-b border-poche/60">
+                <td className={`${cell} font-semibold`}>
+                  {l.folder_url ? <a href={l.folder_url} target="_blank" rel="noreferrer" className={link}>{l.block}-{l.lot}</a> : `${l.block}-${l.lot}`}
                 </td>
-                <td className="py-2 text-sm">{(l.options ?? []).map((o) => o.replace("OPT-", "").replace("PATIO-EXT", "Patio +6'").replace("FLEX-BED", "Flex to bedroom")).join(", ") || <span className="text-graphite">None</span>}</td>
-                <td className="py-2">{lotStatusLabel[l.status] ?? l.status}</td>
-                <td className="py-2 text-graphite">{l.sold_at ? day(l.sold_at) : "–"}</td>
-                <td className="condensed py-2 text-right text-lg">{cost ? `${money(cost.low)}–${money(cost.high)}` : "–"}</td>
-                <td className="py-2 pl-4 text-sm">
-                  <span className="flex flex-col">
-                    {s?.plot_plan && <a href={s.plot_plan} target="_blank" rel="noreferrer" className={link}>Plot plan</a>}
-                    {files(key).map((f) => (
-                      <a key={f.href} href={f.href} download className={link}>
-                        {f.name.endsWith(".dxf") ? "Drawing (DXF)" : f.name.includes("permit") ? "Permit set (PDF)" : "Plot plan (PDF)"}
-                      </a>
-                    ))}
+                <td className={cell}>{l.address ?? "–"}</td>
+                <td className={cell}>
+                  {l.model_url ? <a href={l.model_url} target="_blank" rel="noreferrer" className={link}>{l.plan_name}</a> : l.plan_name ?? "–"}
+                  {l.facade && <span className="block text-sm text-graphite">Facade {l.facade}, swing {l.swing}</span>}
+                </td>
+                <td className={cell}>{(l.options ?? []).map(optionLabel).join(", ") || <span className="text-graphite">None</span>}</td>
+                <td className={cell}>
+                  <span className="inline-flex items-center gap-2">
+                    <span className={`inline-block h-3 w-3 shrink-0 border border-ink ${LOT_SHADES[l.status] ?? "bg-paper"}`} aria-hidden />
+                    {lotStatusLabel[l.status] ?? l.status}
                   </span>
+                </td>
+                <td className={`${cell} text-graphite`}>{l.sold_at ? day(l.sold_at) : "–"}</td>
+                <td className={cell}>
+                  {files.length ? (
+                    <span className="flex flex-wrap gap-x-3 gap-y-1">
+                      {files.map((f) => <a key={f.name} href={f.url!} target="_blank" rel="noreferrer" className={link}>{fileLabel(f.name)}</a>)}
+                    </span>
+                  ) : <span className="text-graphite">Not linked yet</span>}
                 </td>
               </tr>
             );

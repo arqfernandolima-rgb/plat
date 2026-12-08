@@ -6,7 +6,9 @@
 import "server-only";
 import sample from "@/data/community_sample.json";
 import structure from "@/data/acc_folder_structure.json";
-import { bare, enc, listDefs, run } from "./checks";
+import { bare, type Client, enc, listDefs, run } from "./checks";
+import { type Listing, listFolder } from "./files";
+import { serviceRpc } from "./onboard";
 import { childFolders, createFolder, retrying, transient } from "./provision";
 
 type SampleFile = { folder: string[]; name: string; href: string; bytes: number; attributes: Record<string, string> };
@@ -185,9 +187,18 @@ export function populateCommunity(token: string, hub: string, project: string, o
       const bad = body(x.f).length ? wrong(x.f, check.get(x.version)) : [];
       if (bad.length) { mismatched++; x.row.note = `attributes not read back: ${bad.join(", ")}`; }
     }
+    // Record where every sample folder and file is in Forma, so the community page links straight to them. Only
+    // reads Forma, so a dry run ("Check what's there") records the links too.
+    let links: Record<string, unknown>;
+    try {
+      links = await recordLinks(c, hub, project, ids);
+    } catch (err) {
+      links = { error: (err as Error).message.slice(0, 200) };
+    }
+
     const count = (s: FileRow["state"]) => rows.filter((r) => r.state === s).length;
     return {
-      dryRun, community: sample.community.name, seconds: Math.round((Date.now() - t0) / 1000),
+      dryRun, community: sample.community.name, seconds: Math.round((Date.now() - t0) / 1000), links,
       folders: { inSample: sampleFolders.size, created: createdFolders, [dryRun ? "toCreate" : "missing"]: missingFolders },
       files: { inSample: files.length, uploaded: count("uploaded"), alreadyThere: count("exists") + count("fixed"),
         attributesFixed: count("fixed"), failed: count("failed"), [dryRun ? "toUpload" : "notDoneYet"]: count("pending"),
@@ -196,4 +207,46 @@ export function populateCommunity(token: string, hub: string, project: string, o
       rows,
     };
   });
+}
+
+/** Which lot or model a sample file belongs to, from its path on this site (/lots/<key>/, /models/<code>/). */
+const owner = (href: string) => ({
+  lot: href.match(/\/lots\/([^/]+)\//)?.[1], plan_code: href.match(/\/models\/([^/]+)\//)?.[1] ?? href.match(/_(\d{4})_/)?.[1],
+});
+const role = (name: string) => (name.endsWith(".dxf") ? "plan_dwg" : name.endsWith(".pdf") ? "sheets_pdf" : "other");
+
+async function recordLinks(c: Client, hub: string, project: string, ids: Map<string, string | null>) {
+  const listings = new Map<string, Listing>();
+  const list = async (id: string) => {
+    if (!listings.has(id)) listings.set(id, await listFolder(c, project, id));
+    return listings.get(id)!;
+  };
+  // Each folder takes the lot or model of the files in it or below it.
+  const files = sample.files as SampleFile[];
+  const folders: Record<string, unknown>[] = [];
+  for (const path of sampleFolders) {
+    const id = ids.get(path);
+    if (!id) continue;
+    const parts = path.split(" / ");
+    const parent = ids.get(parts.slice(0, -1).join(" / "));
+    const web = parent ? (await list(parent)).folders.get(parts.at(-1)!)?.web ?? null : null;
+    const below = files.filter((f) => f.folder.join(" / ") === path || f.folder.join(" / ").startsWith(`${path} / `));
+    const o: ReturnType<typeof owner> = below.length ? owner(below[0].href) : { lot: undefined, plan_code: undefined };
+    // a phase or block folder holds several lots: tie only the lot folder (and below) to its lot
+    const lot = o.lot && below.every((f) => owner(f.href).lot === o.lot) ? o.lot : undefined;
+    const model = path.startsWith("03 ") ? o.plan_code : undefined;
+    folders.push({ urn: id, path, web_url: web, plan_code: model, lot });
+  }
+  const out: Record<string, unknown>[] = [];
+  for (const f of files) {
+    const folder = ids.get(f.folder.join(" / "));
+    if (!folder) continue;
+    const it = (await list(folder)).items.get(f.name);
+    if (!it) continue;
+    out.push({ folder_urn: folder, item_urn: it.item, version_urn: it.version, version_number: it.versionNumber,
+      file_name: f.name, role: role(f.name), web_url: it.web, size: it.size, ...owner(f.href) });
+  }
+  const r = await serviceRpc<{ folders: number; files: number }>("community_files_record",
+    { community: sample.slug, hub, project, folders, files: out });
+  return { recorded: r };
 }

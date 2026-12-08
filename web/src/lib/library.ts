@@ -95,12 +95,14 @@ export type Assets = {
 export type CommunityModel = {
   plan_code: string; plan_name: string; model_name: string; collection: string | null; status: string; url: string | null;
   source_version: number; template_revision: number; adopted: string; heated_sf: number; beds: number; stories: number;
-  template_status: string; lots: number; forma_url?: string | null; library_version?: number | null;
+  template_status: string; lots: number; forma_url?: string | null; folder_url?: string | null;
+  library_version?: number | null; from_file?: boolean;
 };
 export type Lot = {
   phase: string; block: string; lot: string; address: string | null; status: string; sold_at: string | null;
   plan_code: string | null; plan_name: string | null; facade: string | null; swing: string | null; options: string[] | null;
   generated_at: string | null;
+  model_url?: string | null; folder_url?: string | null; files?: { name: string; role: string; url: string | null }[];
 };
 export type Community = {
   id: string; slug: string; name: string; code: string | null; city: string | null; state: string | null; metro: string | null;

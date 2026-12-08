@@ -27,7 +27,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   04 - Lots/Phase/Block/Lot, ... 99 - Archive); Plat manages Plan Models and Lots and puts the custom attributes on
   them. `/admin` step 5 creates the tree in a project (missing folders only, never renames or deletes); step 6
   fills the sample community project from `web/src/data/community_sample.json` (model and lot folders, uploads,
-  custom attributes; skips files already there, fixes their attributes, time-boxed to ~230 s per run).
+  custom attributes; skips files already there, fixes their attributes, time-boxed to ~230 s per run) and records
+  every sample folder and file with its Forma link through `community_files_record()` (`db/010`); "Check what's
+  there" (the dry run) records them too, since that only reads Forma.
   Plan library tree: `acc/library_structure.json` (00 - Library Standards: CTB and Materials.csv; 01 - Templates /
   <Division> / <code> <Name> with the template DXF, sheets PDF and CTB plus a Renderings folder for the approved
   renderings; 90 - Legacy Imports for archive copies; 99 - Retired). `/admin` step 7 (`lib/aps/library.ts`) publishes
@@ -52,7 +54,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   rescores REND-FACADES as 15 points spread over the plan's facades; posts to the feed). `009_onboarding.sql` adds
   community location and onboarding columns (address, ZIP, lat/lng, timezone, lots planned, picture, Forma link,
   `onboarding` jsonb with stage, picked models and a log), `acc_files.community_model_id`, and `community_onboard()`
-  (secret key only; actions save, project, stage, models, picture, done).
+  (secret key only; actions save, project, stage, models, picture, done). `010_community_files.sql` ties
+  `acc_folders`/`acc_files` to a community, model and lot, adds `community_files_record()` and gives
+  `v_communities` each model's Forma folder and each lot's Forma folder, model drawing and files.
 - **Community onboarding:** `/communities/new` (wizard: community and address, models picked from the plan library,
   hub and project template, then a run). Each step is its own server action the browser drives, so none runs past
   the 300 s limit and a stopped run continues where it left off (`?from=<slug>` reopens it; every step reuses what
@@ -71,8 +75,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   library health with decisions), review queue (`/plans/review`), renderings (`/plans/renderings`: generate queue,
   automatic check, approve/reject, bulk approve of what passed), Communities (`/communities`: In Forma cards with the
   community picture, homesites sold of planned, models and the Forma link, then the directory with Onboard links;
-  `/communities/<slug>` with picture, snapshot, site plan and lot table; no links out to the builder's public
-  listings), onboarding (`/communities/new`), Forma setup (`/admin`). UI copy says Forma; code, tables and IDs keep
+  `/communities/<slug>` with picture, snapshot, lot totals and progress bar, and a lot table whose links all open
+  Forma: lot folder, model drawing, drawing, plot plan and permit set; model cards open the model in Forma, or the
+  template in the plan library project for directory communities; no links out to the builder's public listings), onboarding (`/communities/new`), Forma setup (`/admin`). UI copy says Forma; code, tables and IDs keep
   `acc`. The plan page shows every facade side by side (approved
   rendering, else the elevation) with its style and cost range, no tabs; cost to build is one table with a column
   per facade; library cards use the approved rendering. `/templates/<code>` redirects to `/plans/<code>`. Data comes
@@ -179,9 +184,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
   `003_attribute_map.sql`, `004_library_view.sql` (web read model), `005_rls.sql` (row level security),
   `006_app.sql` (app areas, see Architecture), `007_renderings.sql`, `008_forma.sql` (Forma links: `acc_folders`,
-  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding).
+  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding), `010_community_files.sql` (community Forma links).
   Then a customer seed. Supabase project `plat` (ref
-  `nunifwhnaadjiqrrjbxr`) has 001, 003-009 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
+  `nunifwhnaadjiqrrjbxr`) has 001, 003-010 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
   costs, health, activity). `examples.sql` has
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
   `snapshot.sh` exports `v_library`, `v_communities` and `v_activity` to the web app's bundled snapshots.
@@ -207,7 +212,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `costs.sql` (cost items, `unit_costs.json` simulated Houston prices with division factors, quantities),
   `health.sql` (audit run: checks, similarity, findings) and `activity.sql` (Home feed history).
   Rebuild order: `build_catalog.py`, `make_seed.py`, `build_community.py`, `build_directory.py`,
-  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `seed.sql`,
+  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `010`, `seed.sql`,
   `communities/grand-magnolia.sql`, `communities/directory.sql`, `costs.sql`, `health.sql`, `activity.sql`, then
   `db/snapshot.sh`. All of them are idempotent and can be re-run.
 - `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.

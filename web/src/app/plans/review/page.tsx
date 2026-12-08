@@ -42,7 +42,7 @@ async function Queue() {
   return (
     <>
       <p className="condensed mt-8 border-b border-ink pb-2 text-xl font-semibold">
-        {items.length} plans <span className="font-normal text-graphite">{dupPlans} with a possible duplicate, {items.length - dupPlans} incomplete only</span>
+        {items.length} plans <span className="font-normal text-graphite">{dupPlans} with a possible duplicate, {items.length - dupPlans} with gaps only</span>
       </p>
       <ul>
         {items.map(({ t, issues }) => <Item key={t.id} t={t} issues={issues} byCode={byCode} />)}

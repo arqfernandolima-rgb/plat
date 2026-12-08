@@ -21,6 +21,7 @@ export type CheckResult = {
   front_windows?: [number, number];
   roof_matches?: boolean;
   materials_match?: boolean;
+  garage_same_side?: boolean;
   front_door_visible?: boolean;
   house_blocked?: boolean;
   text_or_logos?: boolean;
@@ -123,10 +124,12 @@ const CHECK_PROMPT = (variant: Variant, materials: string) => [
   variant === "drawing" ? `The house may use only these exterior materials: ${materials}.` : "",
   "Count only what faces the street on the front of the house. Reply with JSON only, no prose:",
   '{"stories":[source,rendering],"garage_doors":[source,rendering],"front_windows":[source,rendering],"roof_matches":true,',
-  '"materials_match":true,"front_door_visible":true,"house_blocked":false,"text_or_logos":false,"verdict":"pass","notes":"one short sentence"}',
+  '"materials_match":true,"garage_same_side":true,"front_door_visible":true,"house_blocked":false,"text_or_logos":false,',
+  '"verdict":"pass","notes":"one short sentence"}',
+  "garage_same_side is false when the garage is on the other side of the house than in the source (the house is mirrored).",
   "house_blocked is true when any person, pet, vehicle or object overlaps the garage door, the front door or a window in the image.",
   "materials_match is false when the rendering shows a material that is not allowed (for example stone or brick that is not listed).",
-  "verdict is pass only when stories and garage doors match, front windows differ by at most one, the roof form and materials",
+  "verdict is pass only when stories and garage doors match, the garage is on the same side, front windows differ by at most one, the roof form and materials",
   "match, the front door is visible, nothing blocks the house and there is no text or logo. In notes, say what is wrong when it fails.",
 ].filter(Boolean).join("\n");
 

@@ -46,6 +46,7 @@ export function Checks({ sample }: { sample: Sample }) {
   const [r7, setR7] = useState<CheckResult>();
   const [r8, setR8] = useState<CheckResult>();
   const [r9, setR9] = useState<CheckResult>();
+  const [onePlan, setOnePlan] = useState("");
 
   useEffect(() => {
     // Restore the last selection after mount (browser storage doesn't exist during server rendering).
@@ -247,13 +248,18 @@ export function Checks({ sample }: { sample: Sample }) {
             onClick={() => go("acad", async () => setR8(await cloudAutocad()))}>
             {running === "acad" ? "Asking the Automation API" : "Check cloud AutoCAD"}
           </button>
+          <label className="flex items-center gap-2 text-sm">
+            Only plan
+            <input className="h-9 w-24 border border-ink bg-paper px-2" value={onePlan} placeholder="all"
+              onChange={(e) => setOnePlan(e.target.value)} aria-label="Plan code to convert (empty for all)" />
+          </label>
           <button type="button" className={small} disabled={pending}
-            onClick={() => go("dwg-plan", async () => setR8(await convertToDwg(true)))}>
+            onClick={() => go("dwg-plan", async () => setR8(await convertToDwg(true, onePlan)))}>
             {running === "dwg-plan" ? "Counting" : "What's still DXF"}
           </button>
           <button type="button" className={button} disabled={pending}
-            onClick={() => go("dwg-run", async () => setR8(await convertToDwg(false)))}>
-            {running === "dwg-run" ? "Converting, up to four minutes" : "Convert to DWG"}
+            onClick={() => go("dwg-run", async () => setR8(await convertToDwg(false, onePlan)))}>
+            {running === "dwg-run" ? "Converting, up to four minutes" : onePlan.trim() ? `Convert plan ${onePlan.trim()} to DWG` : "Convert to DWG"}
           </button>
         </div>
         {r8 && <Outcome r={r8} />}

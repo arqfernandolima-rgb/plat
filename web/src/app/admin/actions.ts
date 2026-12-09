@@ -78,8 +78,9 @@ export async function cloudAutocad() {
   }
 }
 
-export async function convertToDwg(dryRun: boolean) {
-  const r = await withToken((t) => convertDrawings(t, { dryRun }));
+export async function convertToDwg(dryRun: boolean, plan?: string) {
+  const code = plan?.trim().slice(0, 12) || undefined;
+  const r = await withToken((t) => convertDrawings(t, { dryRun, plan: code }));
   if (!dryRun && r.ok) updateTag(DATA_TAG); // plan pages and community pages name the DWGs
   return r;
 }

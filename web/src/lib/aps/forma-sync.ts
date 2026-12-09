@@ -7,10 +7,12 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { readDrawing } from "@/lib/plan-intake";
+import { type WorkbookLine, readTakeoffWorkbook } from "@/lib/takeoff";
 import { type Client, enc, listDefs, run } from "./checks";
 import { rpc, serviceRows } from "./db";
-import { drawingText } from "./dwg";
-import { listFolder, writeAttributes } from "./files";
+import { drawingText, versionDownload } from "./dwg";
+import { downloadVersion, listFolder, writeAttributes } from "./files";
+import { publishLibrary } from "./library";
 
 export type TrackedFile = {
   id: string; hub_id: string; project_id: string; folder_urn: string; item_urn: string; version_urn: string; version_number: number;
@@ -20,7 +22,9 @@ export type TrackedFile = {
 const FILE_COLS = "id,hub_id,project_id,folder_urn,item_urn,version_urn,version_number,file_name,role,template_id,community_model_id,lot_id,plat_write_at";
 
 export type VersionSeen = { item: string; version: string; number: number; source: "webhook" | "check" };
-export type Outcome = { file: string; version: number; state: "recorded" | "skipped" | "failed"; note?: string; changes?: unknown[] };
+export type Outcome = { file: string; version: number; state: "recorded" | "skipped" | "failed"; note?: string; changes?: unknown[];
+  /** plans whose takeoff workbooks Plat should publish again (a price changed in one of them) */
+  republish?: { hub: string; project: string; plans: string[] } };
 
 const PLAT_WRITE_MS = 15 * 60_000;
 
@@ -33,6 +37,7 @@ export async function processVersion(c: Client, v: VersionSeen): Promise<Outcome
     return { file: f.file_name, version: v.number, state: "skipped", note: "Plat is writing this file" };
   }
   const base = { item_urn: f.item_urn, version_urn: v.version, version_number: v.number, source: v.source };
+  if (f.role === "takeoff" && f.template_id) return takeoffVersion(c, f, v);
   if (f.role !== "plan_dwg") {
     // sheets, takeoff workbooks, renderings: only the version moves
     const r = await rpc<any>("forma_version_record", { ...base, file_name: f.file_name });
@@ -72,6 +77,34 @@ export async function processVersion(c: Client, v: VersionSeen): Promise<Outcome
       .filter(Boolean).join(", "), changes: r.changes };
 }
 
+/** A takeoff workbook someone saved in Forma: read its Takeoff sheet; changed unit costs reprice the division, changed
+ * quantities this plan (db/016 takeoff_workbook_record). */
+async function takeoffVersion(c: Client, f: TrackedFile, v: VersionSeen): Promise<Outcome> {
+  const src = await versionDownload(c, f.project_id, v.version);
+  let lines: WorkbookLine[];
+  try {
+    lines = readTakeoffWorkbook(await downloadVersion(c, f.project_id, v.version));
+  } catch (e) {
+    await rpc<any>("forma_version_record", { item_urn: f.item_urn, version_urn: v.version, version_number: v.number, source: v.source,
+      file_name: src.name, by: src.by, at: src.at });
+    return { file: src.name, version: v.number, state: "failed", note: `takeoff workbook not read: ${(e as Error).message.slice(0, 160)}` };
+  }
+  const r = await rpc<any>("takeoff_workbook_record", { item_urn: f.item_urn, version_urn: v.version, version_number: v.number,
+    file_name: src.name, size: src.size, by: src.by, at: src.at, lines });
+  const plans: string[] = r.affected ?? [];
+  const changes = [...(r.prices ?? []), ...(r.quantities ?? [])];
+  return { file: src.name, version: v.number, state: "recorded", changes,
+    note: r.kind === "takeoff" ? (r.changes ? `takeoff: ${r.changes} change(s), ${plans.length} plan(s) repriced` : "takeoff: no changes") : r.kind,
+    ...(plans.length ? { republish: { hub: f.hub_id, project: f.project_id, plans } } : {}) };
+}
+
+/** Publishes the workbooks (and anything else changed) of the plans a takeoff edit repriced, so Forma matches the site. */
+export async function republishTakeoffs(token: string, origin: string, r: NonNullable<Outcome["republish"]>) {
+  const out = await publishLibrary(token, r.hub, r.project, origin, false, r.plans);
+  const s = out.summary as { files?: { newVersions?: number; failed?: number } } | undefined;
+  return { ok: out.ok, newVersions: s?.files?.newVersions ?? 0, failed: s?.files?.failed ?? 0, error: out.error };
+}
+
 /** Heated SF, Beds, Baths, Garage and Revision on the version, from the facts just read (definitions on its folder). */
 async function syncAttributes(c: Client, f: TrackedFile, version: string, facts: Record<string, any>): Promise<string> {
   const values: Record<string, string> = {
@@ -88,12 +121,12 @@ async function syncAttributes(c: Client, f: TrackedFile, version: string, facts:
 }
 
 /** Looks for versions newer than Plat has, folder by folder, for every drawing Plat tracks (or one plan's). */
-export function checkForma(token: string, opts: { plan?: string; budgetMs?: number } = {}) {
+export function checkForma(token: string, opts: { plan?: string; budgetMs?: number; origin?: string } = {}) {
   return run("forma-check", token, opts, async (c) => {
     const t0 = Date.now();
     const budget = opts.budgetMs ?? 200_000;
     let files = await serviceRows<TrackedFile & { templates: { plan_code: string } | null }>(
-      `acc_files?select=${FILE_COLS},templates!acc_files_template_id_fkey(plan_code)&role=eq.plan_dwg&order=project_id,folder_urn`);
+      `acc_files?select=${FILE_COLS},templates!acc_files_template_id_fkey(plan_code)&role=in.(plan_dwg,takeoff)&order=project_id,folder_urn`);
     if (opts.plan) files = files.filter((f) => f.templates?.plan_code === opts.plan);
     const folders = new Map<string, TrackedFile[]>();
     for (const f of files) folders.set(`${f.project_id} ${f.folder_urn}`, [...(folders.get(`${f.project_id} ${f.folder_urn}`) ?? []), f]);
@@ -112,7 +145,13 @@ export function checkForma(token: string, opts: { plan?: string; budgetMs?: numb
       if (Date.now() - t0 > budget) { outcomes.push({ file: v.item, version: v.number, state: "skipped", note: "time ran out; check again" }); continue; }
       outcomes.push(await processVersion(c, v).catch((e) => ({ file: v.item, version: v.number, state: "failed" as const, note: (e as Error).message })));
     }
-    return { drawings: files.length, folders: folders.size, newVersions: newer.length, outcomes, seconds: Math.round((Date.now() - t0) / 1000) };
+    // a repriced division: its workbooks get new versions in Forma
+    const republished = [];
+    for (const o of outcomes) {
+      if (o.republish && opts.origin) republished.push(await republishTakeoffs(token, opts.origin, o.republish).catch((e) => ({ ok: false, error: (e as Error).message })));
+    }
+    return { files: files.length, folders: folders.size, newVersions: newer.length, outcomes, ...(republished.length ? { republished } : {}),
+      seconds: Math.round((Date.now() - t0) / 1000) };
   });
 }
 

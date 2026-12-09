@@ -9,7 +9,7 @@ const KIND: Record<string, string> = {
   audit_run: "Audit", review_decided: "Decision", rendering_approved: "Rendering", plan_added: "New plan", plan_revised: "Revision",
   plan_submitted: "For review", plan_released: "Released", community_added: "Community", models_adopted: "Models",
   lot_sold: "Lot sold", lot_plan_generated: "Lot plan", field_issue: "From the field", takeoff_measured: "Takeoff",
-  forma_version: "New version", community_onboarded: "Community",
+  forma_version: "New version", cost_update: "Cost update", community_onboarded: "Community",
 };
 /** Kinds that come in runs (a review session approves dozens of renderings): three or more in a row fold into one row. */
 const FOLD: Record<string, (n: number) => string> = { rendering_approved: (n) => `${n} renderings approved` };

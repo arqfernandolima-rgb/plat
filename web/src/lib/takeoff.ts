@@ -3,7 +3,7 @@
 // per facade), stored with their values. Published into the plan's Takeoff folder in the plan library project.
 import "server-only";
 import type { Template } from "@/lib/library";
-import { type Cell, type Sheet, xlsx } from "@/lib/xlsx";
+import { type Cell, type CellValue, type Sheet, readSheet, xlsx } from "@/lib/xlsx";
 
 export const takeoffName = (t: Pick<Template, "plan_code" | "plan_name">) =>
   `${t.plan_code}_${t.plan_name.replace(/\s+/g, "")}_takeoff.xlsx`;
@@ -72,4 +72,28 @@ export function takeoffWorkbook(t: Template): Buffer | null {
     ],
   };
   return xlsx([summary, takeoff]);
+}
+
+/** One line of a takeoff workbook as saved in Forma: facade "" = every facade, option "" = the base house. */
+export type WorkbookLine = { item: string; facade: string; option: string; qty: number | null; low: number | null; high: number | null };
+
+/** Reads the Takeoff sheet back (after someone edited it in Excel): item, facade, option, quantity and unit costs, by the
+ * header names, so a moved column still reads. Totals are ignored; Plat works them out again. */
+export function readTakeoffWorkbook(buf: Buffer): WorkbookLine[] {
+  const rows = readSheet(buf, "Takeoff");
+  const name = (v: CellValue) => String(v ?? "").trim().toLowerCase();
+  const head = rows.findIndex((r) => r.some((v) => name(v) === "item") && r.some((v) => name(v) === "unit cost low"));
+  if (head < 0) throw new Error("the Takeoff sheet has no header row (Item ... Unit cost low)");
+  const col = (label: string) => rows[head].findIndex((v) => name(v) === label);
+  const at = { item: col("item"), facade: col("facade"), option: col("option"), qty: col("quantity"), low: col("unit cost low"), high: col("unit cost high") };
+  const num = (v: CellValue | undefined) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v.replace(/[$,]/g, ""))) ? Number(v.replace(/[$,]/g, "")) : null);
+  const out: WorkbookLine[] = [];
+  for (const r of rows.slice(head + 1)) {
+    const item = String(r[at.item] ?? "").trim();
+    if (!item) continue;
+    const facade = String(r[at.facade] ?? "").trim(), option = String(r[at.option] ?? "").trim();
+    out.push({ item, facade: facade === "All" ? "" : facade, option: option === "Base" ? "" : option,
+      qty: at.qty >= 0 ? num(r[at.qty]) : null, low: at.low >= 0 ? num(r[at.low]) : null, high: at.high >= 0 ? num(r[at.high]) : null });
+  }
+  return out;
 }

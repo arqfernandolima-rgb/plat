@@ -206,11 +206,17 @@ export type FormaFile = { role: "plan_dwg" | "sheets_pdf" | "takeoff" | "other";
 /** The latest version of the plan's drawing saved in Forma, as Plat read it (db/015 forma_version_record). */
 export type FormaVersion = { number: number; by: string | null; at: string; file: string; read: boolean; read_error: string | null;
   changes: { field: string; from: string | number | null; to: string | number; unit?: string }[]; models_behind: number };
+/** A price or quantity change read from a takeoff workbook saved in Forma (db/016 takeoff_workbook_record). */
+export type CostUpdate = { number: number; by: string | null; at: string; file: string; division: string; plan: string;
+  source: boolean; plans: number;
+  prices: { item: string; description: string; unit: string; from: [number, number]; to: [number, number] }[];
+  quantities: { item: string; description: string; unit: string; facade: string; option: string; from: number; to: number }[] };
 export type Forma = {
   folder: { url: string | null; path: string } | null;
   files: FormaFile[];
   renderings: Record<string, { url: string | null; version: number }>;
   latest?: FormaVersion | null;
+  cost_update?: CostUpdate | null;
 };
 
 /** Where each plan lives in the plan library project in Forma (ACC Docs), by plan code; empty until published. */
@@ -221,8 +227,10 @@ export async function getForma(): Promise<Record<string, Forma>> {
   if (!supabase()) return {};
   try {
     const out: Record<string, Forma> = {};
-    for (const r of await rows<Forma & { plan_code: string }>("v_forma?select=plan_code,folder,files,renderings,latest")) {
-      if (r.folder || r.files.length) out[r.plan_code] = { folder: r.folder, files: r.files, renderings: r.renderings, latest: r.latest };
+    for (const r of await rows<Forma & { plan_code: string }>("v_forma?select=plan_code,folder,files,renderings,latest,cost_update")) {
+      if (r.folder || r.files.length) {
+        out[r.plan_code] = { folder: r.folder, files: r.files, renderings: r.renderings, latest: r.latest, cost_update: r.cost_update };
+      }
     }
     return out;
   } catch {

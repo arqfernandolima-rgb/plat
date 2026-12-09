@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { headers } from "next/headers";
 import { checkForma } from "@/lib/aps/forma-sync";
 import { readTakeoff, setupTakeoff } from "@/lib/aps/forma-takeoff";
 import { accessToken, readSession } from "@/lib/aps/session";
@@ -41,12 +42,15 @@ export async function readTakeoffBack(code: string): Promise<Step> {
   }
 }
 
-/** Looks for a version of this plan's drawing that Plat hasn't read yet (the webhook does the same on its own). */
+/** Looks for a version of this plan's drawing or takeoff workbook that Plat hasn't read yet (the webhook does the same on
+ * its own). */
 export async function checkPlanInForma(code: string): Promise<Step> {
   const session = await readSession();
   if (!session) return fail("Sign in with Autodesk first.");
   try {
-    const r = await checkForma(await accessToken(), { plan: code, budgetMs: 200_000 });
+    const h = await headers();
+    const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+    const r = await checkForma(await accessToken(), { plan: code, budgetMs: 200_000, origin });
     updateTag(DATA_TAG);
     if (!r.ok) return fail(r.error ?? "Forma said no.");
     const s = r.summary as { newVersions: number; outcomes: { file: string; version: number; state: string; note?: string }[] };

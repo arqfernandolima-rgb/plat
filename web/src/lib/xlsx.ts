@@ -3,7 +3,7 @@
 // handful of XML parts in a zip written here with node:zlib. Output is byte-for-byte stable for the same input (fixed
 // zip dates, no timestamps in the parts), so publishing only versions a file whose content really changed.
 import "server-only";
-import { deflateRawSync } from "node:zlib";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
 
 /** Styles: 0 plain, 1 bold, 2 title, 3 quantity (#,##0.00), 4 money ($#,##0), 5 bold money, 6 note (gray). */
 export type Cell = string | number | null | { v: string | number | null; f?: string; s?: number };
@@ -106,4 +106,96 @@ function zip(entries: [string, Buffer][]): Buffer {
   end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(entries.length, 8); end.writeUInt16LE(entries.length, 10);
   end.writeUInt32LE(dirBuf.length, 12); end.writeUInt32LE(offset, 16);
   return Buffer.concat([...local, dirBuf, end]);
+}
+
+// ---------------------------------------------------------------- reading (a workbook saved by Excel or by Plat)
+export type CellValue = string | number | boolean | null;
+
+/** The files in a zip, by name (stored or deflated entries; enough for .xlsx). */
+function unzip(buf: Buffer): Map<string, Buffer> {
+  let end = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 66_000); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { end = i; break; }
+  }
+  if (end < 0) throw new Error("not a zip file");
+  const count = buf.readUInt16LE(end + 10);
+  let p = buf.readUInt32LE(end + 16);
+  const out = new Map<string, Buffer>();
+  for (let n = 0; n < count; n++) {
+    if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error("broken zip directory");
+    const method = buf.readUInt16LE(p + 10), size = buf.readUInt32LE(p + 20);
+    const nameLen = buf.readUInt16LE(p + 28), extraLen = buf.readUInt16LE(p + 30), commentLen = buf.readUInt16LE(p + 32);
+    const at = buf.readUInt32LE(p + 42);
+    const name = buf.subarray(p + 46, p + 46 + nameLen).toString("utf8");
+    const start = at + 30 + buf.readUInt16LE(at + 26) + buf.readUInt16LE(at + 28);
+    const data = buf.subarray(start, start + size);
+    out.set(name, method === 8 ? inflateRawSync(data) : Buffer.from(data));
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  return out;
+}
+
+const unesc = (s: string) => s.replace(/&(lt|gt|quot|apos|amp|#(\d+)|#x([0-9a-f]+));/gi, (m, k: string, d?: string, h?: string) =>
+  d ? String.fromCodePoint(Number(d)) : h ? String.fromCodePoint(parseInt(h, 16))
+    : ({ lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" } as Record<string, string>)[k.toLowerCase()] ?? m);
+const texts = (xml: string) => [...xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map((m) => unesc(m[1])).join("");
+const colIndex = (ref: string) => [...ref.replace(/\d+$/, "")].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+
+/** One sheet of a workbook as rows of cell values (row 1 first; a missing cell is null). */
+export function readSheet(buf: Buffer, sheetName: string): CellValue[][] {
+  const files = unzip(buf);
+  const text = (name: string) => files.get(name)?.toString("utf8") ?? "";
+  const shared = [...text("xl/sharedStrings.xml").matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => texts(m[1]));
+  const sheet = [...text("xl/workbook.xml").matchAll(/<sheet\b[^>]*>/g)].map((m) => m[0])
+    .find((tag) => unesc(tag.match(/\bname="([^"]*)"/)?.[1] ?? "") === sheetName);
+  if (!sheet) throw new Error(`no sheet named ${sheetName}`);
+  const rid = sheet.match(/\br:id="([^"]+)"/)?.[1];
+  const rel = [...text("xl/_rels/workbook.xml.rels").matchAll(/<Relationship\b[^>]*>/g)].map((m) => m[0])
+    .find((tag) => tag.includes(`Id="${rid}"`));
+  const target = rel?.match(/\bTarget="([^"]+)"/)?.[1];
+  if (!target) throw new Error(`can't find the ${sheetName} sheet`);
+  const xml = text(target.startsWith("/") ? target.slice(1) : `xl/${target}`);
+  const rows: CellValue[][] = [];
+  for (const r of xml.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
+    const n = Number(r[1].match(/\br="(\d+)"/)?.[1] ?? rows.length + 1);
+    const row: CellValue[] = [];
+    for (const c of (r[2] ?? "").matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const ref = c[1].match(/\br="([A-Z]+\d+)"/)?.[1];
+      if (!ref) continue;
+      const type = c[1].match(/\bt="(\w+)"/)?.[1];
+      const inner = c[2] ?? "";
+      const v = inner.match(/<v>([\s\S]*?)<\/v>/)?.[1];
+      let value: CellValue = null;
+      if (type === "s") value = v != null ? shared[Number(v)] ?? null : null;
+      else if (type === "inlineStr") value = texts(inner);
+      else if (type === "str" || type === "e") value = v != null ? unesc(v) : null;
+      else if (type === "b") value = v === "1";
+      else if (v != null && v !== "") value = Number(v);
+      row[colIndex(ref)] = value;
+    }
+    rows[n - 1] = Array.from(row, (x) => x ?? null);
+  }
+  return Array.from(rows, (x) => x ?? []);
+}
+
+/** The workbook with some cells of one sheet set to new numbers (their formulas recalculate when Excel opens it);
+ * the dev console's stand-in for someone editing the workbook in Excel. */
+export function patchCells(buf: Buffer, sheetName: string, cells: Record<string, number>): Buffer {
+  const files = unzip(buf);
+  const wb = files.get("xl/workbook.xml")?.toString("utf8") ?? "";
+  const tag = [...wb.matchAll(/<sheet\b[^>]*>/g)].map((m) => m[0]).find((x) => x.includes(`name="${sheetName}"`));
+  const rid = tag?.match(/\br:id="([^"]+)"/)?.[1];
+  const rels = files.get("xl/_rels/workbook.xml.rels")?.toString("utf8") ?? "";
+  const target = [...rels.matchAll(/<Relationship\b[^>]*>/g)].map((m) => m[0]).find((x) => x.includes(`Id="${rid}"`))
+    ?.match(/\bTarget="([^"]+)"/)?.[1];
+  if (!target) throw new Error(`no sheet named ${sheetName}`);
+  const path = target.startsWith("/") ? target.slice(1) : `xl/${target}`;
+  let xml = files.get(path)!.toString("utf8");
+  for (const [ref, value] of Object.entries(cells)) {
+    const re = new RegExp(`<c r="${ref}"([^>]*?)(?:/>|>[\\s\\S]*?</c>)`);
+    if (!re.test(xml)) throw new Error(`no cell ${ref} on ${sheetName}`);
+    xml = xml.replace(re, (_m, attrs: string) => `<c r="${ref}"${attrs.replace(/\st="\w+"/, "")}><v>${value}</v></c>`);
+  }
+  files.set(path, Buffer.from(xml, "utf8"));
+  return zip([...files.entries()]);
 }

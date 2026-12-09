@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { readSession } from "@/lib/aps/session";
 import {
-  type FormaFile, type FormaVersion, type TakeoffInfo, type Template, getTakeoff, assetsFor, baths, beds, costRange, day, feet, garage, getApprovedRenderings, getForma, getLibrary, getTemplate, keeps, moneyRange, openIssues, shortDay, usedIn,
+  type CostUpdate, type FormaFile, type FormaVersion, type TakeoffInfo, type Template, getTakeoff, assetsFor, baths, beds, costRange, day, feet, garage, getApprovedRenderings, getForma, getLibrary, getTemplate, keeps, moneyRange, openIssues, shortDay, usedIn,
   sf, statusLabel, stories,
 } from "@/lib/library";
 import { link, Score, SectionTitle } from "../../ui";
@@ -128,6 +128,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
                 {measuredLines ? `, ${measuredLines} of them checked in Forma Takeoff` : ""}, priced with{" "}
                 {t.cost.unit_costs} unit costs. Land, overhead and margin are not included.
               </p>
+              {forma?.cost_update && <CostUpdateNote u={forma.cost_update} />}
               <CostBreakdown cost={t.cost} sf={t.heated_sf} options={t.options.map((o) => ({ code: o.code, label: o.label }))}
                 styles={Object.fromEntries(t.facades.map((f) => [f.label, f.style]))} />
             </section>
@@ -453,6 +454,35 @@ function LatestVersion({ v }: { v: FormaVersion }) {
           <ul className="mt-1">{v.changes.map((c) => <li key={c.field}>{c.field}: {n(c.from, c.unit)} → {n(c.to, c.unit)}</li>)}</ul>
         ) : <p>Area, rooms and program unchanged.</p>}
       {v.models_behind > 0 && <p className="mt-1">{v.models_behind} community model{v.models_behind === 1 ? "" : "s"} built from an earlier version.</p>}
+    </div>
+  );
+}
+
+/** A price or quantity someone changed in a takeoff workbook in Forma, and what it repriced. */
+function CostUpdateNote({ u }: { u: CostUpdate }) {
+  const money = (x: number) => `$${Number(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const qty = (x: number) => Number(x).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  return (
+    <div className="mt-4 max-w-2xl border-l-4 border-ink bg-trace px-3 py-2 text-sm">
+      <p className="font-semibold">
+        {u.source ? `Takeoff edited in Forma ${shortDay(u.at)}${u.by ? ` by ${u.by}` : ""} (version ${u.number})`
+          : `Repriced ${shortDay(u.at)}: ${u.by ?? "someone"} changed a price in ${u.plan}'s takeoff in Forma`}
+      </p>
+      <ul className="mt-1">
+        {u.prices.map((p) => (
+          <li key={p.item}>
+            {p.description}: {money(p.from[0])}–{money(p.from[1])} → {money(p.to[0])}–{money(p.to[1])} per {p.unit}, every {u.division} plan
+          </li>
+        ))}
+        {u.quantities.map((q) => (
+          <li key={`${q.item}${q.facade}${q.option}`}>
+            {q.description}{q.facade ? `, facade ${q.facade}` : ""}{q.option ? `, ${q.option}` : ""}: {qty(q.from)} → {qty(q.to)} {q.unit}
+          </li>
+        ))}
+      </ul>
+      {u.prices.length > 0 && (
+        <p className="mt-1">{u.plans} {u.division} plan{u.plans === 1 ? "" : "s"} repriced; their takeoff workbooks in Forma got new versions.</p>
+      )}
     </div>
   );
 }

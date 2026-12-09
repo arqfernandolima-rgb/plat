@@ -91,7 +91,8 @@ export async function turnOnUpdates() {
 }
 
 export async function checkFormaNow() {
-  const r = await withToken((t) => checkForma(t));
+  const origin = await siteOrigin();
+  const r = await withToken((t) => checkForma(t, { origin }));
   if (r.ok) updateTag(DATA_TAG);
   return r;
 }

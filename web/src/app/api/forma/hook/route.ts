@@ -1,11 +1,12 @@
 // Forma webhook (dm.version.added): a file got a new version. Answer at once, then read it after the response
 // (lib/aps/forma-sync.ts) with the stored sign-in. Signed with the app's webhook secret; each version is handled once.
+// A repriced takeoff workbook then republishes the workbooks of every plan the new price touched.
 /* eslint-disable @typescript-eslint/no-explicit-any -- the webhook payload is read loosely on purpose */
 import { revalidateTag } from "next/cache";
 import { after, type NextRequest, NextResponse } from "next/server";
 import { Client } from "@/lib/aps/checks";
 import { serviceDb } from "@/lib/aps/db";
-import { processVersion, signatureOk } from "@/lib/aps/forma-sync";
+import { processVersion, republishTakeoffs, signatureOk } from "@/lib/aps/forma-sync";
 import { serviceAccessToken } from "@/lib/aps/service-session";
 import { DATA_TAG } from "@/lib/library";
 
@@ -45,6 +46,11 @@ export async function POST(req: NextRequest) {
       }).catch(() => null);
       if (out.state !== "skipped") revalidateTag(DATA_TAG, { expire: 0 });
       console.log(`[plat-hook] ${JSON.stringify({ file: out.file, version: out.version, state: out.state, note: out.note, ms: Date.now() - t0 })}`);
+      // a price changed in a takeoff workbook: the repriced plans' workbooks get new versions in Forma
+      if (out.republish) {
+        const r = await republishTakeoffs(token, req.nextUrl.origin, out.republish);
+        console.log(`[plat-hook] ${JSON.stringify({ republished: out.republish.plans, ...r, ms: Date.now() - t0 })}`);
+      }
     } catch (e) {
       console.log(`[plat-hook] ${JSON.stringify({ item, version: number, error: (e as Error).message, ms: Date.now() - t0 })}`);
     }

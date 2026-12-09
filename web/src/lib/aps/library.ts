@@ -81,11 +81,13 @@ const planFolder = (t: Template) => t.legacy
 const csv = (rows: string[][]) => rows.map((r) => r.map((v) => /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(",")).join("\n") + "\n";
 
 /** Everything the library project should hold, from the live library (Supabase) and this site's static files. */
-async function wanted(origin: string, refused: Set<string>, only?: string): Promise<Want[]> {
-  // one plan (just added, so read past the cache) or the whole library; the standards (CTB, Materials.csv) only
-  // with the whole library
-  const one = only ? await getTemplateFresh(only) : undefined;
-  const templates = only ? (one ? [one] : []) : (await getLibrary()).templates;
+async function wanted(origin: string, refused: Set<string>, only?: string | string[]): Promise<Want[]> {
+  // some plans (just added or just repriced, so read past the cache) or the whole library; the standards (CTB,
+  // Materials.csv) only with the whole library
+  const codes = only === undefined ? undefined : Array.isArray(only) ? only : [only];
+  const templates = codes
+    ? (await Promise.all(codes.map((code) => getTemplateFresh(code)))).filter((t): t is NonNullable<typeof t> => !!t)
+    : (await getLibrary()).templates;
   const { approved, linked } = await approvedRenderings();
   const out: Want[] = [];
   let ctb: Want | undefined;
@@ -167,7 +169,7 @@ async function record(payload: Record<string, unknown>) {
   return res.ok ? { recorded: true, ...(await res.json()) } : { recorded: false, why: `Supabase ${res.status}: ${(await res.text()).slice(0, 200)}` };
 }
 
-export function publishLibrary(token: string, hub: string, project: string, origin: string, dryRun: boolean, only?: string) {
+export function publishLibrary(token: string, hub: string, project: string, origin: string, dryRun: boolean, only?: string | string[]) {
   return run(dryRun ? "library-plan" : "library-publish", token, { hub, project, dryRun, only }, async (c) => {
     const t0 = Date.now();
     const p = await c.must("GET", `/project/v1/hubs/${enc(hub)}/projects/${enc(project)}`);
@@ -182,7 +184,7 @@ export function publishLibrary(token: string, hub: string, project: string, orig
 
     const refused = new Set<string>();
     const files = await wanted(origin, refused, only);
-    if (only && !files.length) throw new Error(`Plan ${only} isn't in the library yet, or has no files to publish.`);
+    if (only && !files.length) throw new Error(`Plan ${[only].flat().join(", ")} isn't in the library yet, or has no files to publish.`);
 
     // Folders: every path the files need plus the top folders, created when missing (never renamed or deleted).
     const listings = new Map<string, Listing>();

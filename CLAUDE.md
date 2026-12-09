@@ -100,7 +100,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   current. Newly added plans (after publishing) and filed lot plans are converted right away; onboarding copies keep the
   library file's extension; the sample fill and the library publisher treat a `.dwg` as the same file and never write over
   it. Step 9 turns on `dm.version.added` webhooks on each project's Project Files folder (`registerHooks`, secret
-  `hookSecret()`); `/api/forma/hook` checks `x-adsk-signature`, stores the event once (`webhook_events`) and, after the
+  `hookSecret()`; onboarding's last step does it for the new project); `/api/forma/hook` checks `x-adsk-signature`, stores the event once (`webhook_events`) and, after the
   response, reads the version with the stored service session (`service_tokens`, the signed-in user's tokens sealed like
   the cookie, saved at sign-in and on every refresh, since refresh tokens are single-use): `processVersion()`
   (`lib/aps/forma-sync.ts`) skips Plat's own writes (`acc_files.plat_write_at`, 15 min), reads a DWG through DXFOUT

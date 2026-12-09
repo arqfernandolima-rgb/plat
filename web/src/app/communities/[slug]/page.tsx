@@ -2,12 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { readSession } from "@/lib/aps/session";
 import {
-  type Lot, assetsFor, costRange, day, formaUrl, getApprovedRenderings, getCommunities, getCommunity,
-  getForma, getLibrary, inForma, inProgress, lotStatusLabel, moneyRange, sf,
+  type Community, type Lot, type Template, assetsFor, costRange, day, formaUrl, getApprovedRenderings, getCommunities,
+  getCommunity, getCommunityHealth, getForma, getLibrary, inForma, inProgress, lotStatusLabel, moneyRange, sf,
 } from "@/lib/library";
+import { HealthPanel, syncedLabel } from "../../health";
 import { link, LOT_SHADES, LotBar, LotMeter } from "../../ui";
 import { PictureButton } from "../picture-button";
+import { BuildButtons } from "./build-panel";
+import { type SellModel, SellLots } from "./sell";
+
+export const maxDuration = 300; // selling a lot files it in Forma and Forma Build; connecting to Build sets up every lot
 
 export async function generateStaticParams() {
   return (await getCommunities()).map((c) => ({ slug: c.slug }));
@@ -21,7 +28,9 @@ export async function generateMetadata({ params }: PageProps<"/communities/[slug
 export default async function CommunityPage({ params }: PageProps<"/communities/[slug]">) {
   const c = await getCommunity((await params).slug);
   if (!c) notFound();
-  const [{ templates }, renderings, library] = await Promise.all([getLibrary(), getApprovedRenderings(), getForma()]);
+  const [{ templates }, renderings, library, health] = await Promise.all([
+    getLibrary(), getApprovedRenderings(), getForma(), getCommunityHealth(c.slug),
+  ]);
   const plans = new Map(templates.map((t) => [t.plan_code, t]));
   const live = inForma(c);
   const url = formaUrl(c);
@@ -85,14 +94,34 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
         </section>
       )}
 
+      {live && health && (
+        <section className="mt-12" aria-labelledby="health">
+          <h2 id="health" className="condensed flex flex-wrap items-baseline justify-between gap-x-4 border-b border-ink pb-2 text-2xl font-semibold">
+            <span>Community health</span>
+            <span className="text-sm font-normal text-graphite">{syncedLabel(health)}</span>
+          </h2>
+          <div className="mt-5"><HealthPanel h={health} /></div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-poche pt-3">
+            <Suspense fallback={null}><BuildControls slug={c.slug} connected={Boolean(c.build?.connected)} /></Suspense>
+            <a href={`/cards/community/${c.slug}`} target="_blank" rel="noreferrer" className={`text-sm ${link}`}>The card for Forma Insights</a>
+          </div>
+        </section>
+      )}
+
       {c.lots.length > 0 && (
         <section className="mt-12" aria-labelledby="lots">
           <h2 id="lots" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
-            Lots <span className="font-normal text-graphite">{c.lots.length} sold in Phase 1</span>
+            Lots <span className="font-normal text-graphite">{c.lots.length} sold</span>
           </h2>
           <div className="mt-4 max-w-xl"><LotBar c={c} /></div>
           <LotTable lots={c.lots} />
         </section>
+      )}
+
+      {live && (c.open_lots ?? []).length > 0 && (
+        <Suspense fallback={<SellLots slug={c.slug} lots={c.open_lots ?? []} models={sellModels(c, plans, renderings)} signedIn={false} inForma={live} />}>
+          <Sell c={c} plans={plans} renderings={renderings} live={live} />
+        </Suspense>
       )}
 
       <section className="mt-14" aria-labelledby="models">
@@ -149,6 +178,34 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
   );
 }
 
+async function BuildControls({ slug, connected }: { slug: string; connected: boolean }) {
+  const session = await readSession();
+  return <BuildButtons slug={slug} connected={connected} signedIn={Boolean(session)} />;
+}
+
+async function Sell({ c, plans, renderings, live }: {
+  c: Community; plans: Map<string, Template>; renderings: Record<string, Record<string, string>>; live: boolean;
+}) {
+  const session = await readSession();
+  return <SellLots slug={c.slug} lots={c.open_lots ?? []} models={sellModels(c, plans, renderings)} signedIn={Boolean(session)} inForma={live} />;
+}
+
+/** The community's models as the sell form needs them: facades with their style and picture, options, lot width. */
+function sellModels(c: Community, plans: Map<string, Template>, renderings: Record<string, Record<string, string>>): SellModel[] {
+  return c.models.map((m) => {
+    const t = plans.get(m.plan_code);
+    return {
+      plan_code: m.plan_code, plan_name: m.plan_name, beds: m.beds, heated_sf: m.heated_sf,
+      min_lot_width: m.min_lot_width ?? t?.min_lot_width_ft ?? null,
+      facades: (t?.facades ?? []).map((f) => ({
+        label: f.label, style: f.style,
+        img: renderings[m.plan_code]?.[f.label] ?? (t ? assetsFor(t).elevations[f.label]?.src ?? null : null),
+      })),
+      options: m.options ?? (t?.options ?? []).map((o) => ({ code: o.code, label: o.label })),
+    };
+  });
+}
+
 function Cell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="border-b border-poche p-4 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 lg:border-b-0 lg:[&:nth-child(2n)]:border-r lg:last:border-r-0">
@@ -199,6 +256,13 @@ function LotTable({ lots }: { lots: Lot[] }) {
                     <span className={`inline-block h-3 w-3 shrink-0 border border-ink ${LOT_SHADES[l.status] ?? "bg-paper"}`} aria-hidden />
                     {lotStatusLabel[l.status] ?? l.status}
                   </span>
+                  {(l.asset_id || l.issues_open || l.rfis_open) ? (
+                    <span className="block text-sm text-graphite">
+                      {[l.asset_id ? "In Forma Build" : null, l.issues_open ? `${l.issues_open} issue${l.issues_open === 1 ? "" : "s"}` : null,
+                        l.rfis_open ? `${l.rfis_open} RFI${l.rfis_open === 1 ? "" : "s"}` : null].filter(Boolean).join(", ")}
+                    </span>
+                  ) : null}
+                  {l.behind && <span className="mt-1 inline-block bg-npblue px-1.5 py-0.5 text-xs">Model revised since</span>}
                 </td>
                 <td className={`${cell} text-graphite`}>{l.sold_at ? day(l.sold_at) : "–"}</td>
                 <td className={cell}>

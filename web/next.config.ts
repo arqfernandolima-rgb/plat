@@ -19,6 +19,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async headers() {
+    // Cards are made to sit inside Forma (an Insights partner card is an iframe).
+    return [
+      { source: "/cards/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self' https://*.autodesk.com" }] },
+    ];
+  },
   async redirects() {
     // The template library became the Plan Library; old plan links keep working.
     return [{ source: "/templates/:code", destination: "/plans/:code", permanent: true }];

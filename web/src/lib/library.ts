@@ -99,12 +99,34 @@ export type CommunityModel = {
   source_version: number; template_revision: number; adopted: string; heated_sf: number; beds: number; stories: number;
   template_status: string; lots: number; forma_url?: string | null; folder_url?: string | null;
   library_version?: number | null; from_file?: boolean;
+  min_lot_width?: number | null; facades?: string[]; options?: { code: string; label: string }[];
 };
 export type Lot = {
   phase: string; block: string; lot: string; address: string | null; status: string; sold_at: string | null;
   plan_code: string | null; plan_name: string | null; facade: string | null; swing: string | null; options: string[] | null;
   generated_at: string | null;
   model_url?: string | null; folder_url?: string | null; files?: { name: string; role: string; url: string | null }[];
+  plot_png?: string | null; location_id?: string | null; asset_id?: string | null; build_status?: string | null;
+  issues_open?: number; rfis_open?: number; behind?: boolean | null;
+};
+/** A lot not sold yet, with its size, for the sell-a-lot form. */
+export type OpenLot = {
+  phase: string; block: string; lot: string; address: string | null; lot_width: number | null; lot_depth: number | null;
+  location_id: string | null;
+};
+export type Site = {
+  blocks?: Record<string, { phase: string; street: string; lot_width: number; lot_depth: number; lots?: number;
+    first_number?: number; step?: number }>;
+  setbacks_ft?: { front: number; side: number; rear: number };
+};
+/** Community health, from Plat and Forma Build: the community page and the Forma Insights card. */
+export type CommunityHealth = {
+  slug: string; name: string; code: string | null; city: string | null; state: string | null; forma_url: string | null;
+  lots_planned: number | null; sold: number; by_status: Record<string, number>;
+  issues_open: number; issues_overdue: number; rfis_open: number; rfis_overdue: number; template_issues: number;
+  important: { kind: "issue" | "rfi"; number: string | null; title: string; status: string; priority: string | null;
+    due: string | null; url: string | null; lot: string | null; plan_code: string | null; overdue: boolean | null }[];
+  models_behind: number; lot_plans_behind: number; synced_at: string | null; build_connected: boolean;
 };
 export type Community = {
   id: string; slug: string; name: string; code: string | null; city: string | null; state: string | null; metro: string | null;
@@ -113,6 +135,8 @@ export type Community = {
   address_line?: string | null; postal_code?: string | null; latitude?: number | null; longitude?: number | null;
   timezone?: string | null; lots_planned?: number | null; picture_url?: string | null; forma_url?: string | null;
   onboarded_at?: string | null; onboarding_stage?: string | null;
+  site?: Site; build?: { connected: boolean; synced_at: string | null; connected_at: string | null };
+  open_lots?: OpenLot[];
   models: CommunityModel[]; lots: Lot[];
 };
 export type Activity = {
@@ -223,6 +247,20 @@ export async function getCommunities(): Promise<Community[]> {
 
 export async function getCommunity(slug: string) {
   return (await getCommunities()).find((c) => c.slug === slug);
+}
+
+/** Community health (sold lots, field issues and RFIs, out-of-date models) for the page and the Forma Insights card. */
+export async function getCommunityHealth(slug: string): Promise<CommunityHealth | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(DATA_TAG);
+  if (!supabase()) return null;
+  try {
+    const [r] = await rows<{ doc: CommunityHealth }>(`v_community_health?select=doc&slug=eq.${encodeURIComponent(slug)}`);
+    return r?.doc ?? null;
+  } catch {
+    return null; // a database without db/013_build.sql yet
+  }
 }
 
 export async function getActivity(limit = 60): Promise<Activity[]> {

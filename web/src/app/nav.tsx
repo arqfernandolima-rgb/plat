@@ -9,6 +9,17 @@ const LINKS = [
   { href: "/communities", label: "Communities", match: (p: string) => p.startsWith("/communities") },
 ];
 
+/** The site header; cards made to sit inside Forma (/cards/...) show without it. */
+export function SiteHeader({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  if (path.startsWith("/cards/")) return null;
+  return (
+    <header className="border-b border-ink">
+      <div className="mx-auto flex w-full max-w-7xl items-baseline gap-8 px-4 py-3 sm:px-6">{children}</div>
+    </header>
+  );
+}
+
 export function Nav() {
   const path = usePathname();
   return (

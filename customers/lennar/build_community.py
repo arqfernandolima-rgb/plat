@@ -9,7 +9,7 @@
 
 Only the JSON, the SQL and the *.meta.json sidecars are committed; the rest regenerates.
 
-Usage: python3 build_community.py [slug] [--jobs N]
+Usage: python3 build_community.py [slug] [--jobs N] [--sql-only]   (--sql-only rewrites the SQL from the sidecars)
 """
 import argparse
 import json
@@ -87,10 +87,20 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("slug", nargs="?", default="grand-magnolia")
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--sql-only", action="store_true", help="rewrite the SQL from the committed sidecars, build nothing")
     a = ap.parse_args()
     com = json.load(open(HERE / "communities" / f"{a.slug}.json"))
     com["slug"] = a.slug
     c = com["community"]
+    if a.sql_only:
+        base = HERE / "communities" / a.slug
+        models = {m["plan_code"]: json.load(open(next((base / "models" / m["plan_code"]).glob("*.meta.json"))))
+                  for m in com["models"]}
+        lots = {lotplan.lot_key(lot): json.load(open(next((base / "lots" / lotplan.lot_key(lot)).glob("*.meta.json"))))
+                for lot in com["lots"]}
+        write_sql(com, models, lots)
+        print(f"communities/{a.slug}.sql rewritten from the sidecars")
+        return
     with Pool(a.jobs) as pool:
         models = pool.map(build_model, [(com, m) for m in com["models"]])
         lots = pool.map(build_lot, [(com, lot) for lot in com["lots"]])
@@ -168,11 +178,23 @@ def write_sql(com, model_meta, lot_meta):
            "-- directory fields (db/006_app.sql); comment them out on a database without them",
            f"update communities set code = {q(c['code'])}, source = 'plat', status = 'active', metro = {q(c.get('metro', ''))},"
            f" created_at = {q(c.get('created', '2026-10-01'))} where id = {cid};",
-           "-- onboarding and snapshot fields (db/009_onboarding.sql)",
+           "-- onboarding and snapshot fields (db/009_onboarding.sql); site and open lots need db/013_build.sql",
            f"update communities set address_line = {q(c.get('address_line', ''))}, postal_code = {q(c.get('postal_code', ''))},"
            f" timezone = {q(c.get('timezone', ''))}, lots_planned = {int(c.get('lots_planned') or len(com['lots']))},"
            f" forma_url = 'https://acc.autodesk.com/docs/files/projects/{c['acc_project_id'].removeprefix('b.')}',"
            f" onboarded_at = coalesce(onboarded_at, {q(c.get('created', '2026-10-01'))}) where id = {cid};"]
+    # site layout (blocks, lot sizes, house numbering, setbacks): Plat's sell-a-lot form and the lot plan generator use it
+    site = {"blocks": com["blocks"], "setbacks_ft": com["setbacks_ft"]}
+    out.append(f"update communities set site = {q(json.dumps(site))}::jsonb where id = {cid};")
+    sold_keys = {(lot["phase"], lot["block"], lot["lot"]) for lot in com["lots"]}
+    for bk, b in com["blocks"].items():
+        for n in range(1, b.get("lots", 0) + 1):
+            if (b["phase"], bk, f"{n:02d}") in sold_keys:
+                continue
+            addr = f"{b['first_number'] + b['step'] * (n - 1)} {b['street']}"
+            out.append("insert into lots (community_id, phase, block, lot_number, address, status, lot_width_ft, lot_depth_ft)\n"
+                       f"values ({cid}, {q(b['phase'])}, {q(bk)}, {q(f'{n:02d}')}, {q(addr)}, 'available', {b['lot_width']},"
+                       f" {b['lot_depth']}) on conflict (community_id, phase, block, lot_number) do nothing;")
     for m in com["models"]:
         p = PLANS[m["plan_code"]]
         meta = model_meta[m["plan_code"]]
@@ -196,11 +218,12 @@ def write_sql(com, model_meta, lot_meta):
         sold = datetime.fromisoformat(lot["sold"]).replace(hour=15)
         gen = sold + timedelta(days=1, hours=-6)
         out.append(
-            "insert into lots (community_id, phase, block, lot_number, address, status, sold_at)\n"
+            "insert into lots (community_id, phase, block, lot_number, address, status, sold_at, lot_width_ft, lot_depth_ft)\n"
             f"values ({cid}, {q(lot['phase'])}, {q(lot['block'])}, {q(lot['lot'])}, {q(addr)}, {q(lot['status'])},"
-            f" {q(sold.isoformat() + '-06')})\n"
+            f" {q(sold.isoformat() + '-06')}, {com['blocks'][lot['block']]['lot_width']}, {com['blocks'][lot['block']]['lot_depth']})\n"
             "on conflict (community_id, phase, block, lot_number) do update set address = excluded.address,"
-            " status = excluded.status, sold_at = excluded.sold_at;")
+            " status = excluded.status, sold_at = excluded.sold_at, lot_width_ft = excluded.lot_width_ft,"
+            " lot_depth_ft = excluded.lot_depth_ft;")
         job_in = {"community": c["name"], "lot_key": key, "lot": lotplan.lot_label(lot), "model": f"{p['code']} {p['name']}",
                   "facade": lot["facade"], "swing": lot["swing"], "options": lot["options"]}
         job_out = {"dxf": f"{meta['lot_key']}_{p['code']}_{p['name'].replace(' ', '')}_{lot['facade']}_{lot['swing']}.dxf",

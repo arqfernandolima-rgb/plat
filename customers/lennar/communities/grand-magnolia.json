@@ -1,5 +1,5 @@
 {
-  "note": "Sample community for the Plat demo: the Watermill collection at Grand Magnolia (a real Lennar community in Magnolia, TX). Lots, streets and addresses are fictional. Four community models adopted from the template library; Phase 1 has six 45' lots on Cypress Rail Lane (Block A) and three 50' lots on Bluestem Hollow Court (Block B). No two neighboring lots repeat the same plan and facade. The entrance address and the 48 lots planned over four phases are made up too.",
+  "note": "Sample community for the Plat demo: the Watermill collection at Grand Magnolia (a real Lennar community in Magnolia, TX). Lots, streets and addresses are fictional. Four community models adopted from the template library; Phase 1 has six 45' lots on Cypress Rail Lane (Block A) and three 50' lots on Bluestem Hollow Court (Block B), all sold; Phase 2 opens eight 45' lots on Sweetbay Bend (Block C) and four 50' lots on Pinecone Ridge Court (Block D) for selling in Plat. No two neighboring lots repeat the same plan and facade. The entrance address and the 48 lots planned over four phases are made up too.",
   "community": {"name": "Grand Magnolia", "division": "HOU", "collection": "Watermill", "city": "Magnolia", "state": "TX",
                 "code": "GMAG", "metro": "Houston", "created": "2026-10-01", "acc_hub_id": "b.3e435edd-b0b3-48f2-94aa-836934311cd4",
                 "acc_project_id": "b.d9b2d97e-e136-453b-aa8a-d88d7db3beac", "address_line": "21100 Cypress Rail Lane",
@@ -11,8 +11,10 @@
     {"plan_code": "1860", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-19"}
   ],
   "blocks": {
-    "A": {"street": "Cypress Rail Lane", "lot_width": 45, "lot_depth": 110},
-    "B": {"street": "Bluestem Hollow Court", "lot_width": 50, "lot_depth": 120}
+    "A": {"phase": "1", "street": "Cypress Rail Lane", "lot_width": 45, "lot_depth": 110, "lots": 6, "first_number": 21102, "step": 4},
+    "B": {"phase": "1", "street": "Bluestem Hollow Court", "lot_width": 50, "lot_depth": 120, "lots": 3, "first_number": 21203, "step": 4},
+    "C": {"phase": "2", "street": "Sweetbay Bend", "lot_width": 45, "lot_depth": 110, "lots": 8, "first_number": 21302, "step": 4},
+    "D": {"phase": "2", "street": "Pinecone Ridge Court", "lot_width": 50, "lot_depth": 120, "lots": 4, "first_number": 21403, "step": 4}
   },
   "setbacks_ft": {"front": 20, "side": 4, "rear": 10},
   "lots": [

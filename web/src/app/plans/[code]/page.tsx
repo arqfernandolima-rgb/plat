@@ -371,9 +371,10 @@ function TakeoffSection({ code, info }: { code: string; info: TakeoffInfo | null
       </SectionTitle>
       <p className="mt-3 max-w-3xl text-graphite">
         {tk.package_id
-          ? <>Estimators measure the sheets in Forma Takeoff with types classified by Plat&apos;s cost items; reading the package
-              back replaces the generated quantities with the measured ones (facade from the elevation sheet, options from the type
-              name) and prices them with the division&apos;s unit costs.</>
+          ? <>Estimators measure the sheets in Forma Takeoff with types classified by Plat&apos;s cost items. Reading the package
+              back compares each measurement with the quantity Plat took from the drawing and puts the measured one in the cost:
+              a floor plan measurement replaces the whole line; an elevation shows only the front, so it replaces the front part
+              and the generated sides and rear stay. Options come from the type name (OPT-...).</>
           : <>Publishes Plat&apos;s cost items to the plan library project as a classification and creates this plan&apos;s takeoff
               package, ready for an estimator to measure its sheets.</>}
       </p>
@@ -383,25 +384,33 @@ function TakeoffSection({ code, info }: { code: string; info: TakeoffInfo | null
       </div>
       {measured.length > 0 && (
         <div className="mt-5 overflow-x-auto">
-          <table className="w-full min-w-[36rem] text-left">
+          <table className="w-full min-w-[44rem] text-left">
             <thead className="text-sm text-graphite">
               <tr className="border-b border-ink">
-                {["Cost item", "Facade or option", "Measured", "Generated", "Difference"].map((h, i) => (
+                {["Cost item", "Measured on", "Measured", "From the drawing", "Difference", "In the cost"].map((h, i) => (
                   <th key={h} scope="col" className={`py-2 font-normal ${i > 1 ? "pl-4 text-right" : "pr-3"}`}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {measured.map((m) => {
-                const diff = m.generated ? (m.qty - m.generated) / m.generated : null;
+                const value = m.measured ?? m.qty;
+                const diff = m.compare ? (value - m.compare) / m.compare : null;
+                const front = m.scope === "front";
                 return (
-                  <tr key={`${m.item}-${m.facade}-${m.option}`} className="border-b border-poche/60">
+                  <tr key={`${m.item}-${m.facade}-${m.option}`} className="border-b border-poche/60 align-top">
                     <td className="py-2 pr-3">{m.description}</td>
-                    <td className="py-2 pr-3 text-graphite">{m.option || (m.facade ? `Facade ${m.facade}` : "Every facade")}</td>
-                    <td className="py-2 pl-4 text-right">{qtyFmt(m.qty)} {m.unit}</td>
-                    <td className="py-2 pl-4 text-right text-graphite">{m.generated != null ? `${qtyFmt(m.generated)} ${m.unit}` : "None"}</td>
+                    <td className="py-2 pr-3 text-graphite">
+                      {front ? `Facade ${m.facade}, front elevation` : m.option || (m.facade ? `Facade ${m.facade}` : "Floor plan")}
+                    </td>
+                    <td className="py-2 pl-4 text-right">{qtyFmt(value)} {m.unit}</td>
+                    <td className="py-2 pl-4 text-right text-graphite">{m.compare != null ? `${qtyFmt(m.compare)} ${m.unit}` : "None"}</td>
                     <td className={`py-2 pl-4 text-right ${diff != null && Math.abs(diff) > 0.1 ? "font-semibold" : "text-graphite"}`}>
                       {diff == null ? "–" : `${diff > 0 ? "+" : ""}${Math.round(diff * 100)}%`}
+                    </td>
+                    <td className="py-2 pl-4 text-right">
+                      {qtyFmt(m.qty)} {m.unit}
+                      {front && <span className="block text-sm text-graphite">with the generated sides and rear</span>}
                     </td>
                   </tr>
                 );
@@ -409,6 +418,11 @@ function TakeoffSection({ code, info }: { code: string; info: TakeoffInfo | null
             </tbody>
           </table>
         </div>
+      )}
+      {(tk.skipped?.length ?? 0) > 0 && (
+        <p className="mt-3 text-sm text-graphite">
+          Left out: {tk.skipped!.map((x) => `${x.item}${x.facade ? ` (Facade ${x.facade})` : ""}, ${x.why}`).join("; ")}.
+        </p>
       )}
     </section>
   );

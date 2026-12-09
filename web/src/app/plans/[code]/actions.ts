@@ -31,9 +31,10 @@ export async function readTakeoffBack(code: string): Promise<Step> {
     const r = await readTakeoff(await accessToken(), code, session.user ?? "Autodesk user");
     updateTag(DATA_TAG);
     if (!r.ok) return fail(r.error ?? "Forma said no.");
-    const s = r.summary as { types: number; items: number; lines: number; skipped: string[] };
+    const s = r.summary as { types: number; items: number; lines: number; unclassified: string[]; skipped: string[] };
     return { ok: true, message: `${s.items} takeoff items in ${s.types} types became ${s.lines} quantity lines`
-      + (s.skipped.length ? `; not classified with a cost item: ${s.skipped.join(", ")}.` : ".") };
+      + (s.unclassified.length ? `; not classified with a cost item: ${s.unclassified.join(", ")}` : "")
+      + (s.skipped.length ? `; left out: ${s.skipped.join("; ")}` : "") + "." };
   } catch (e) {
     return fail((e as Error).message);
   }

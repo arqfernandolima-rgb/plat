@@ -123,6 +123,16 @@ def base(lay, plans, p):
     return {k: round(v, 1) for k, v in q.items() if v}
 
 
+def front(elev):
+    """The front-elevation part of each facade cladding line (what an estimator measures on the elevation sheet)."""
+    q = {}
+    for code, a in elev["areas"].items():
+        item = CLADDING.get(code)
+        if item:
+            q[item] = q.get(item, 0) + a
+    return {k: round(v, 1) for k, v in q.items() if v > 0.05}
+
+
 def facade(lay, fac, elev, base_q):
     """Quantities that change with the facade: front materials as drawn, the field material on the sides and rear,
     roof covering. elev: elevation.draw() result (its 'areas' are front-face areas per material code)."""

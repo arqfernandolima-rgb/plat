@@ -252,8 +252,11 @@ export async function getCommunity(slug: string) {
 export type TakeoffInfo = {
   plan_code: string;
   takeoff: { project?: string; package_id?: string; package_name?: string; url?: string; synced_at?: string; rows?: number;
-    items?: number; types?: number; set_up_at?: string };
-  measured: { item: string; description: string; unit: string; facade: string; option: string; qty: number; generated: number | null }[];
+    items?: number; types?: number; set_up_at?: string; skipped?: { item: string; facade: string | null; why: string }[] };
+  /** scope "front": measured on the facade's elevation sheet, compared with Plat's front part; qty adds the generated
+   * sides and rear. scope "all": measured whole, compared with the generated line. */
+  measured: { item: string; description: string; unit: string; facade: string; option: string; scope: "all" | "front" | null;
+    measured: number | null; compare: number | null; qty: number; generated: number | null }[];
 };
 
 /** The plan's package in Forma Takeoff and what was measured there, if it has one. */

@@ -71,8 +71,13 @@ export function setupTakeoff(token: string, code: string, by: string) {
   });
 }
 
-/** The cost item a takeoff type stands for: its classification code (any field that holds one), else its name. */
-function costItemOf(type: any, codes: Set<string>): string | null {
+/** The cost item a takeoff type stands for: the node its primary quantity is classified with (Forma Classifications:
+ * structureId + nodeId, looked up in the tree), a legacy classification code, else a code in its name. */
+function costItemOf(type: any, codes: Set<string>, nodeCode: Map<string, string>): string | null {
+  for (const cl of type.primaryQuantityDefinition?.classifications ?? []) {
+    const code = nodeCode.get(String(cl.nodeId));
+    if (code && codes.has(code)) return code;
+  }
   const seen: string[] = [];
   const walk = (v: any) => {
     if (typeof v === "string") seen.push(v);
@@ -98,29 +103,44 @@ export function readTakeoff(token: string, code: string, by: string) {
     const types = await all(c, `${TK(project)}/packages/${tk.package_id}/takeoff-types`);
     const items = await all(c, `${TK(project)}/packages/${tk.package_id}/takeoff-items`);
     const views = await all(c, `${TK(project)}/content-views`).catch(() => []);
-    const viewName = new Map(views.map((v: any) => [String(v.id), JSON.stringify([v.name, v.title, v.sheetName, v.sheetTitle, v.displayName, v.sheet])]));
+    // classification node ids -> cost item codes, for every tree the types use
+    const nodeCode = new Map<string, string>();
+    const structures = new Set<string>(types.flatMap((t: any) => (t.primaryQuantityDefinition?.classifications ?? []).map((x: any) => String(x.structureId))));
+    for (const sid of structures) {
+      for (const n of await all(c, `${CLS(project)}/trees/${sid}/versions/tip/nodes`).catch(() => [])) if (n.nodeCode) nodeCode.set(String(n.id), n.nodeCode);
+    }
+    // sheet of each takeoff item -> facade: a content view carries only the sheet number ("A2.1"); the plan's facades
+    // know their layout ("A2.1 Elevation - Facade P"), per the drawing standard
+    const sheetOf = new Map(views.map((v: any) => [String(v.id), String(v.view?.sheetName ?? v.name ?? v.title ?? "")]));
+    const facades = await serviceRows<{ label: string; layout_name: string | null }>(
+      `facades?select=label,layout_name,templates!inner(plan_code)&templates.plan_code=eq.${enc(code)}`);
+    const facadeOf = (sheet: string) =>
+      facades.find((f) => f.layout_name && (f.layout_name === sheet || f.layout_name.startsWith(`${sheet} `)))?.label
+      ?? sheet.match(/Facade ([A-Z]{1,3})\b/)?.[1] ?? "";
     const byType = new Map(types.map((t: any) => [String(t.id), t]));
-    const sums = new Map<string, { item: string; facade: string; option: string; qty: number }>();
-    const skipped: string[] = [];
+    // facade = measured on that facade's elevation sheet, which shows the front only (scope "front")
+    const sums = new Map<string, { item: string; facade: string; option: string; qty: number; scope: "all" | "front" }>();
+    const unclassified: string[] = [];
     for (const it of items) {
       const type = byType.get(String(it.takeoffTypeId));
-      const item = type ? costItemOf(type, codes) : null;
-      if (!item) { skipped.push(type?.name ?? "unknown type"); continue; }
+      const item = type ? costItemOf(type, codes, nodeCode) : null;
+      if (!item) { unclassified.push(type?.name ?? "unknown type"); continue; }
       const qty = Number(it.primaryQuantity?.quantity ?? it.quantity ?? 0);
       if (!qty) continue;
-      const where = viewName.get(String(it.contentView?.id ?? it.contentViewId)) ?? "";
-      const facade = where.match(/Facade ([A-Z]{1,3})\b/)?.[1] ?? "";
+      const facade = facadeOf(sheetOf.get(String(it.contentView?.id ?? it.contentViewId)) ?? "");
       const option = String(type.name ?? "").match(/\b(OPT-[A-Z0-9-]+)/i)?.[1]?.toUpperCase() ?? "";
       const key = `${item}|${facade}|${option}`;
-      const s = sums.get(key) ?? { item, facade, option, qty: 0 };
+      const s = sums.get(key) ?? { item, facade, option, qty: 0, scope: facade ? "front" as const : "all" as const };
       s.qty += qty;
       sums.set(key, s);
     }
     const rows = [...sums.values()];
-    const r = await rpc<{ rows: number; restored: number }>("takeoff_record", {
-      plan_code: code, by, rows, takeoff: { items: items.length, types: types.length, read_at: new Date().toISOString() },
-    });
+    const r = await rpc<{ rows: number; restored: number; skipped: { item: string; facade: string | null; why: string }[] }>(
+      "takeoff_record", {
+        plan_code: code, by, rows, takeoff: { items: items.length, types: types.length, read_at: new Date().toISOString() },
+      });
     return { types: types.length, items: items.length, lines: r.rows, restored: r.restored,
-      skipped: [...new Set(skipped)].slice(0, 10) };
+      unclassified: [...new Set(unclassified)].slice(0, 10),
+      skipped: (r.skipped ?? []).map((s) => `${s.item}${s.facade ? ` (Facade ${s.facade})` : ""}: ${s.why}`) };
   });
 }

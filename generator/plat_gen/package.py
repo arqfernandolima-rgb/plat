@@ -155,7 +155,8 @@ def build(p, facades, builder, mats, out_dir, community=None, date="2026-12-07",
                         "elevation_tops_ft": [round(t, 2) for t in tops]},
         "takeoff": {"base": base_q, "facades": {lb: takeoff.facade(lay, f, elevs[lb], base_q)
                                                 for lb, f in ((f["label"], f) for f in facades)},
-                    "options": takeoff.options(lay, p)},
+                    "options": takeoff.options(lay, p),
+                    "front": {f["label"]: takeoff.front(elevs[f["label"]]) for f in facades}},
     }
     json.dump(meta, open(out / f"{base}.meta.json", "w"), indent=2)
     return out / f"{base}.dxf", meta

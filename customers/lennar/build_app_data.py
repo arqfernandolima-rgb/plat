@@ -53,6 +53,14 @@ JOIN_T = ("join divisions d on d.code = v.div join templates t on t.division_id 
           "and t.revision = v.rev")
 
 
+# A line measured in Forma Takeoff (db/014) keeps its measured quantity; only its generated value is refreshed.
+ON_CONFLICT_QTY = (
+    "on conflict (template_id, facade_label, option_code, item_code) do update set\n"
+    "  qty = case when template_quantities.source = 'generated' then excluded.qty else template_quantities.qty end,\n"
+    "  generated_qty = case when template_quantities.source = 'generated' then null else excluded.qty end,\n"
+    "  front_qty = excluded.front_qty")
+
+
 def values(rows):
     return ",\n  ".join(rows)
 
@@ -82,14 +90,15 @@ def costs_sql(metas):
         if not tk:
             continue
         k = key(m)[1:-1]
-        rows += [f"({k}, '', '', {q(i)}, {v})" for i, v in tk["base"].items()]
-        rows += [f"({k}, {q(lb)}, '', {q(i)}, {v})" for lb, fq in tk["facades"].items() for i, v in fq.items()]
-        rows += [f"({k}, '', {q(oc)}, {q(i)}, {v})" for oc, oq in tk["options"].items() for i, v in oq.items()]
+        front = tk.get("front", {})
+        rows += [f"({k}, '', '', {q(i)}, {v}, null::numeric)" for i, v in tk["base"].items()]
+        rows += [f"({k}, {q(lb)}, '', {q(i)}, {v}, {q(front.get(lb, {}).get(i))})"
+                 for lb, fq in tk["facades"].items() for i, v in fq.items()]
+        rows += [f"({k}, '', {q(oc)}, {q(i)}, {v}, null)" for oc, oq in tk["options"].items() for i, v in oq.items()]
     n = len(rows)
-    out.append("insert into template_quantities (template_id, facade_label, option_code, item_code, qty)\n"
-               "select t.id, v.facade, v.opt, v.item, v.qty from (values\n  " + values(rows) +
-               f"\n) v(div, plan, rev, facade, opt, item, qty)\n{JOIN_T}\n"
-               "on conflict (template_id, facade_label, option_code, item_code) do update set qty = excluded.qty;")
+    out.append("insert into template_quantities (template_id, facade_label, option_code, item_code, qty, front_qty)\n"
+               "select t.id, v.facade, v.opt, v.item, v.qty, v.front from (values\n  " + values(rows) +
+               f"\n) v(div, plan, rev, facade, opt, item, qty, front)\n{JOIN_T}\n" + ON_CONFLICT_QTY + ";")
     out.append("commit;")
     (HERE / "costs.sql").write_text("\n".join(out) + "\n")
     return n

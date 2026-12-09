@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { readTakeoffBack, setUpTakeoff } from "./actions";
+import { checkPlanInForma, readTakeoffBack, setUpTakeoff } from "./actions";
 
 const quiet = "h-9 border border-ink px-3 text-sm hover:bg-trace disabled:border-poche disabled:text-graphite";
 
@@ -33,5 +33,26 @@ export function TakeoffButtons({ code, ready, signedIn }: { code: string; ready:
       )}
       {message && <span role="status" className="text-sm">{message}</span>}
     </span>
+  );
+}
+
+/** Reads a new version of the plan's drawing from Forma now, instead of waiting for the webhook. */
+export function CheckFormaButton({ code, signedIn }: { code: string; signedIn: boolean }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [message, setMessage] = useState("");
+  if (!signedIn) return null;
+  return (
+    <div className="mt-3">
+      <button type="button" className={`${quiet} w-full`} disabled={pending} onClick={() => start(async () => {
+        setMessage("");
+        const r = await checkPlanInForma(code).catch((e: Error) => ({ ok: false, message: e.message }));
+        setMessage(r.message);
+        router.refresh();
+      })}>
+        {pending ? "Reading Forma, up to a minute" : "Check Forma for a new version"}
+      </button>
+      {message && <p role="status" className="mt-2 text-sm">{message}</p>}
+    </div>
   );
 }

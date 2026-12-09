@@ -5,14 +5,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { readSession } from "@/lib/aps/session";
 import {
-  type TakeoffInfo, type Template, getTakeoff, assetsFor, baths, beds, costRange, day, feet, garage, getApprovedRenderings, getForma, getLibrary, getTemplate, keeps, moneyRange, openIssues, usedIn,
+  type FormaFile, type FormaVersion, type TakeoffInfo, type Template, getTakeoff, assetsFor, baths, beds, costRange, day, feet, garage, getApprovedRenderings, getForma, getLibrary, getTemplate, keeps, moneyRange, openIssues, shortDay, usedIn,
   sf, statusLabel, stories,
 } from "@/lib/library";
 import { link, Score, SectionTitle } from "../../ui";
 import { DecideForm } from "../review/decide";
 import { CostBreakdown } from "./cost";
 import { StyleStrip } from "./styles";
-import { TakeoffButtons } from "./takeoff";
+import { CheckFormaButton, TakeoffButtons } from "./takeoff";
 
 export const maxDuration = 120; // reading a takeoff package walks its types and items
 
@@ -32,8 +32,9 @@ const feetIn = (v: number) => {
   return `${Math.floor(inches / 12)}'-${inches % 12}"`;
 };
 const FORMA_ROLE: Record<string, string> = {
-  plan_dwg: "Drawing (DXF)", sheets_pdf: "Sheets (PDF)", takeoff: "Quantity takeoff (Excel)", other: "Plot style (CTB)",
+  plan_dwg: "Drawing", sheets_pdf: "Sheets (PDF)", takeoff: "Quantity takeoff (Excel)", other: "Plot style (CTB)",
 };
+const formaLabel = (f: FormaFile) => f.role === "plan_dwg" ? `Drawing (${f.name.split(".").pop()!.toUpperCase()})` : FORMA_ROLE[f.role] ?? f.name;
 const kb = (n: number) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.round(n / 1e3)} KB`);
 const AREA: Record<string, string> = {
   drawings: "Drawings", standard: "Drawing standard", metadata: "Metadata", renderings: "Renderings", cost: "Cost",
@@ -205,13 +206,18 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
                 {forma.files.map((f) => (
                   <li key={f.name} className="border-b border-poche/60">
                     <a href={f.url ?? forma.folder!.url!} target="_blank" rel="noreferrer" className="flex justify-between gap-3 py-2 hover:bg-trace">
-                      <span className="underline decoration-npblue decoration-2 underline-offset-4">{FORMA_ROLE[f.role] ?? f.name}</span>
-                      <span className="text-graphite">version {f.version}</span>
+                      <span className="underline decoration-npblue decoration-2 underline-offset-4">{formaLabel(f)}</span>
+                      <span className="text-right text-graphite">
+                        version {f.version}
+                        {f.role === "plan_dwg" && f.at && <span className="block text-sm">{shortDay(f.at)}{f.by ? `, ${f.by}` : ""}</span>}
+                      </span>
                     </a>
                   </li>
                 ))}
               </ul>
               <p className="mt-2 break-words text-sm text-graphite">{forma.folder.path}</p>
+              {forma.latest && <LatestVersion v={forma.latest} />}
+              <Suspense fallback={null}><CheckForma code={t.plan_code} /></Suspense>
             </>
           ) : (
             <p className="mt-2 border-t border-ink pt-2 text-graphite">Not in the plan library project yet. Publishing it is step 7 of Forma setup.</p>
@@ -434,4 +440,24 @@ function TakeoffSection({ code, info }: { code: string; info: TakeoffInfo | null
 async function TakeoffControls({ code, ready }: { code: string; ready: boolean }) {
   const session = await readSession();
   return <TakeoffButtons code={code} ready={ready} signedIn={Boolean(session)} />;
+}
+
+/** What the latest version saved in Forma changed, as Plat read it. */
+function LatestVersion({ v }: { v: FormaVersion }) {
+  const n = (x: string | number | null, unit?: string) => x == null ? "–" : unit === "sf" ? `${Number(x).toLocaleString("en-US")} sf` : `${x}${unit ? ` ${unit}` : ""}`;
+  return (
+    <div className="mt-3 border-l-4 border-ink bg-trace px-3 py-2 text-sm">
+      <p className="font-semibold">Version {v.number} saved in Forma {shortDay(v.at)}{v.by ? ` by ${v.by}` : ""}</p>
+      {v.read_error ? <p>Not read: {v.read_error}</p>
+        : v.changes.length ? (
+          <ul className="mt-1">{v.changes.map((c) => <li key={c.field}>{c.field}: {n(c.from, c.unit)} → {n(c.to, c.unit)}</li>)}</ul>
+        ) : <p>Area, rooms and program unchanged.</p>}
+      {v.models_behind > 0 && <p className="mt-1">{v.models_behind} community model{v.models_behind === 1 ? "" : "s"} built from an earlier version.</p>}
+    </div>
+  );
+}
+
+async function CheckForma({ code }: { code: string }) {
+  const session = await readSession();
+  return <CheckFormaButton code={code} signedIn={Boolean(session)} />;
 }

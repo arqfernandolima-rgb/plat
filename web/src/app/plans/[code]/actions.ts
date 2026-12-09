@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { checkForma } from "@/lib/aps/forma-sync";
 import { readTakeoff, setupTakeoff } from "@/lib/aps/forma-takeoff";
 import { accessToken, readSession } from "@/lib/aps/session";
 import { DATA_TAG } from "@/lib/library";
@@ -35,6 +36,22 @@ export async function readTakeoffBack(code: string): Promise<Step> {
     return { ok: true, message: `${s.items} takeoff items in ${s.types} types became ${s.lines} quantity lines`
       + (s.unclassified.length ? `; not classified with a cost item: ${s.unclassified.join(", ")}` : "")
       + (s.skipped.length ? `; left out: ${s.skipped.join("; ")}` : "") + "." };
+  } catch (e) {
+    return fail((e as Error).message);
+  }
+}
+
+/** Looks for a version of this plan's drawing that Plat hasn't read yet (the webhook does the same on its own). */
+export async function checkPlanInForma(code: string): Promise<Step> {
+  const session = await readSession();
+  if (!session) return fail("Sign in with Autodesk first.");
+  try {
+    const r = await checkForma(await accessToken(), { plan: code, budgetMs: 200_000 });
+    updateTag(DATA_TAG);
+    if (!r.ok) return fail(r.error ?? "Forma said no.");
+    const s = r.summary as { newVersions: number; outcomes: { file: string; version: number; state: string; note?: string }[] };
+    if (!s.newVersions) return { ok: true, message: "No new version in Forma: Plat has the latest." };
+    return { ok: true, message: s.outcomes.map((o) => `${o.file} version ${o.version}: ${o.state}${o.note ? ` (${o.note})` : ""}`).join("; ") };
   } catch (e) {
     return fail((e as Error).message);
   }

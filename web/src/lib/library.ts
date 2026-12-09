@@ -201,11 +201,16 @@ export async function getApprovedRenderings(): Promise<Record<string, Record<str
   return out;
 }
 
-export type FormaFile = { role: "plan_dwg" | "sheets_pdf" | "takeoff" | "other"; name: string; url: string | null; version: number };
+export type FormaFile = { role: "plan_dwg" | "sheets_pdf" | "takeoff" | "other"; name: string; url: string | null; version: number;
+  by?: string | null; at?: string | null };
+/** The latest version of the plan's drawing saved in Forma, as Plat read it (db/015 forma_version_record). */
+export type FormaVersion = { number: number; by: string | null; at: string; file: string; read: boolean; read_error: string | null;
+  changes: { field: string; from: string | number | null; to: string | number; unit?: string }[]; models_behind: number };
 export type Forma = {
   folder: { url: string | null; path: string } | null;
   files: FormaFile[];
   renderings: Record<string, { url: string | null; version: number }>;
+  latest?: FormaVersion | null;
 };
 
 /** Where each plan lives in the plan library project in Forma (ACC Docs), by plan code; empty until published. */
@@ -216,8 +221,8 @@ export async function getForma(): Promise<Record<string, Forma>> {
   if (!supabase()) return {};
   try {
     const out: Record<string, Forma> = {};
-    for (const r of await rows<Forma & { plan_code: string }>("v_forma?select=plan_code,folder,files,renderings")) {
-      if (r.folder || r.files.length) out[r.plan_code] = { folder: r.folder, files: r.files, renderings: r.renderings };
+    for (const r of await rows<Forma & { plan_code: string }>("v_forma?select=plan_code,folder,files,renderings,latest")) {
+      if (r.folder || r.files.length) out[r.plan_code] = { folder: r.folder, files: r.files, renderings: r.renderings, latest: r.latest };
     }
     return out;
   } catch {

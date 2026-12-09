@@ -8,8 +8,11 @@ import { link, LotBar, Score } from "./ui";
 const KIND: Record<string, string> = {
   audit_run: "Audit", review_decided: "Decision", rendering_approved: "Rendering", plan_added: "New plan", plan_revised: "Revision",
   plan_submitted: "For review", plan_released: "Released", community_added: "Community", models_adopted: "Models",
-  lot_sold: "Lot sold", lot_plan_generated: "Lot plan",
+  lot_sold: "Lot sold", lot_plan_generated: "Lot plan", field_issue: "From the field", takeoff_measured: "Takeoff",
+  forma_version: "New version", community_onboarded: "Community",
 };
+/** Kinds that come in runs (a review session approves dozens of renderings): three or more in a row fold into one row. */
+const FOLD: Record<string, (n: number) => string> = { rendering_approved: (n) => `${n} renderings approved` };
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
 
 export default function HomePage() {
@@ -126,6 +129,17 @@ function ReviewRow({ t }: { t: Template }) {
   );
 }
 
+/** Consecutive items of a foldable kind, three or more, as one run; everything else on its own. */
+function runs(acts: Activity[]): Activity[][] {
+  const out: Activity[][] = [];
+  for (const a of acts) {
+    const last = out[out.length - 1];
+    if (last && FOLD[a.kind] && last[0].kind === a.kind) last.push(a);
+    else out.push([a]);
+  }
+  return out.flatMap((r) => (r.length >= 3 ? [r] : r.map((a) => [a])));
+}
+
 function Feed({ items }: { items: Activity[] }) {
   const days = new Map<string, Activity[]>();
   for (const a of items) days.set(shortDay(a.at), [...(days.get(shortDay(a.at)) ?? []), a]);
@@ -135,17 +149,35 @@ function Feed({ items }: { items: Activity[] }) {
         <li key={d} className="mt-6">
           <h3 className="condensed text-lg font-semibold text-graphite">{d}</h3>
           <ol className="mt-1 border-t border-poche">
-            {acts.map((a, i) => (
-              <li key={i} className="grid grid-cols-[5.5rem_1fr] gap-3 border-b border-poche/60 py-3 sm:grid-cols-[5.5rem_6.5rem_1fr]">
-                <span className="condensed text-graphite">{time(a.at)}</span>
-                <span className="hidden text-sm text-graphite sm:block">{KIND[a.kind] ?? a.kind}</span>
-                <span className="min-w-0">
-                  {a.href ? <Link href={a.href} className="hover:underline hover:decoration-npblue hover:decoration-2 hover:underline-offset-4">{a.title}</Link> : a.title}
-                  {a.detail && <span className="block text-sm text-graphite">{a.detail}</span>}
-                  {a.actor && <span className="block text-sm text-graphite">{a.actor}</span>}
-                </span>
-              </li>
-            ))}
+            {runs(acts).map((run, i) => {
+              const a = run[0];
+              const folded = run.length > 1;
+              return (
+                <li key={i} className="grid grid-cols-[5.5rem_1fr] gap-3 border-b border-poche/60 py-3 sm:grid-cols-[5.5rem_6.5rem_1fr]">
+                  <span className="condensed text-graphite">{folded ? `${time(run[run.length - 1].at)}–${time(a.at)}` : time(a.at)}</span>
+                  <span className="hidden text-sm text-graphite sm:block">{KIND[a.kind] ?? a.kind}</span>
+                  {folded ? (
+                    <details className="min-w-0">
+                      <summary className="cursor-pointer">{FOLD[a.kind](run.length)}</summary>
+                      <ul className="mt-1 text-sm">
+                        {run.map((x, j) => (
+                          <li key={j}>
+                            {x.href ? <Link href={x.href} className="hover:underline hover:decoration-npblue hover:decoration-2 hover:underline-offset-4">{x.title}</Link> : x.title}
+                            {x.actor && <span className="text-graphite">, {x.actor}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ) : (
+                    <span className="min-w-0">
+                      {a.href ? <Link href={a.href} className="hover:underline hover:decoration-npblue hover:decoration-2 hover:underline-offset-4">{a.title}</Link> : a.title}
+                      {a.detail && <span className="block text-sm text-graphite">{a.detail}</span>}
+                      {a.actor && <span className="block text-sm text-graphite">{a.actor}</span>}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ol>
         </li>
       ))}

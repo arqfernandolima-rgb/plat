@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { convertDrawings } from "@/lib/aps/convert";
+import { dxfFromDwg, isDwg } from "@/lib/aps/dwg";
 import { publishLibrary } from "@/lib/aps/library";
 import { serviceRpc } from "@/lib/aps/onboard";
 import { accessToken, readSession } from "@/lib/aps/session";
@@ -27,20 +28,26 @@ const fail = (message: string) => ({ ok: false as const, message });
 
 async function readFiles(form: FormData) {
   const dxf = form.get("dxf"), pdf = form.get("pdf");
-  if (!(dxf instanceof File) || !dxf.size) throw new Error("Pick a DXF file.");
-  if (!/\.dxf$/i.test(dxf.name)) throw new Error("The drawing has to be a DXF (in AutoCAD: Save As, DXF). DWG files come with the AutoCAD plugin.");
-  if (dxf.size > MAX) throw new Error("That DXF is over 3 MB. Purge it and save again, or leave the sheets PDF out.");
+  if (!(dxf instanceof File) || !dxf.size) throw new Error("Pick a DWG or DXF file.");
+  if (!/\.(dxf|dwg)$/i.test(dxf.name)) throw new Error("The drawing has to be a DWG or a DXF.");
+  if (dxf.size > MAX) throw new Error("That drawing is over 3 MB. Purge it and save again, or leave the sheets PDF out.");
   const sheets = pdf instanceof File && pdf.size ? pdf : null;
   if (sheets && !/\.pdf$/i.test(sheets.name)) throw new Error("The sheet set has to be a PDF.");
   if (sheets && sheets.size > MAX) throw new Error("That PDF is over 3 MB.");
   return { dxf, sheets };
 }
 
+/** The drawing as DXF text: a DXF as is, a DWG saved out as DXF by cloud AutoCAD (about ten seconds). */
+async function dxfText(file: File): Promise<{ text: string; name: string }> {
+  if (!isDwg(file.name)) return { text: await file.text(), name: file.name };
+  return { text: await dxfFromDwg(Buffer.from(await file.arrayBuffer()), file.name), name: file.name.replace(/\.dwg$/i, ".dxf") };
+}
+
 /** Reads the drawing, checks it against the standard and compares it with the library. Saves nothing. */
 export async function analyzePlan(form: FormData): Promise<Analysis> {
   try {
     const { dxf, sheets } = await readFiles(form);
-    const drawing = readDrawing(await dxf.text(), { sheets: !!sheets });
+    const drawing = readDrawing((await dxfText(dxf)).text, { sheets: !!sheets });
     const { templates } = await getLibrary();
     const taken = templates.find((t) => t.plan_code === drawing.facts.plan_code && t.status !== "retired");
     return {
@@ -82,7 +89,8 @@ export async function addPlan(form: FormData): Promise<Added> {
     const code = f.plan_code.trim(), name = f.plan_name.trim();
     if (!/^[A-Za-z0-9-]{2,12}$/.test(code)) return fail("The plan code is 2 to 12 letters, digits or dashes.");
     if (name.length < 2) return fail("Give the plan a name.");
-    const drawing = readDrawing(await dxf.text(), { sheets: !!sheets });
+    const read = await dxfText(dxf);
+    const drawing = readDrawing(read.text, { sheets: !!sheets });
     const facts = drawing.facts;
     if (!facts.rooms.length) return fail("The drawing has no rooms on A-AREA, so Plat can't read its program. Check it against the drawing standard.");
     const { templates } = await getLibrary();
@@ -105,7 +113,10 @@ export async function addPlan(form: FormData): Promise<Added> {
     // files and preview images (rasterized in the browser) go to storage under uploads/<code>/
     const base = `uploads/${safe(code)}`;
     const files: { label: string; kind: string; href: string; bytes: number }[] = [];
-    files.push({ label: "Drawing (DXF)", kind: "dxf", href: await store(`${base}/${safe(dxf.name)}`, dxf, "application/dxf"), bytes: dxf.size });
+    // a DWG is kept as the DXF AutoCAD saved from it; publishing puts it in Forma and cloud AutoCAD saves it as DWG again
+    const drawingFile = isDwg(dxf.name) ? Buffer.from(read.text) : dxf;
+    files.push({ label: "Drawing (DXF)", kind: "dxf", href: await store(`${base}/${safe(read.name)}`, drawingFile, "application/dxf"),
+      bytes: isDwg(dxf.name) ? Buffer.byteLength(read.text) : dxf.size });
     if (sheets) files.push({ label: "Sheets (PDF)", kind: "pdf", href: await store(`${base}/${safe(sheets.name)}`, sheets, "application/pdf"), bytes: sheets.size });
     const elevations: Record<string, { src: string; w: number; h: number }> = {};
     const plans: { level: number; label: string; src: string; w: number; h: number }[] = [];

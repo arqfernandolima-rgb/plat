@@ -6,7 +6,7 @@
 import "server-only";
 import { convert, reportTail } from "./automation";
 import { type Client, enc } from "./checks";
-import { serviceDb } from "./db";
+import { serviceDb, storeFile } from "./db";
 import { downloadVersion } from "./files";
 
 const JSONAPI = "application/vnd.api+json";
@@ -67,16 +67,34 @@ export async function drawingText(c: Client, project: string, version: string): 
     const bytes = await downloadVersion(c, project, version);
     return { text: bytes.toString("utf8"), via: "file", seconds: Math.round((Date.now() - t0) / 1000), ...meta };
   }
+  const text = await dxfFromUrl(src.url, src.name);
+  return { text, via: "automation", seconds: Math.round((Date.now() - t0) / 1000), ...meta };
+}
+
+/** A DWG at `url` as DXF text: cloud AutoCAD's DXFOUT, with a short stop in Plat's storage bucket. */
+async function dxfFromUrl(url: string, name: string): Promise<string> {
   const d = serviceDb();
   const path = `forma-reads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.dxf`;
   const sign = await fetch(`${d.url}/storage/v1/object/upload/sign/renderings/${path}`, { method: "POST", headers: d.headers, body: "{}", cache: "no-store" });
   const signed = await sign.json().catch(() => ({}));
   if (!sign.ok || !signed.url) throw new Error(`Couldn't make an upload URL for the DXF (${sign.status}).`);
-  const w = await convert(src.url, "dwg", "dxf", `${d.url}/storage/v1${signed.url}`);
-  if (w.status !== "success") throw new Error(`AutoCAD couldn't read ${src.name} (${w.status}). ${await reportTail(w.report, 300)}`);
+  const w = await convert(url, "dwg", "dxf", `${d.url}/storage/v1${signed.url}`);
+  if (w.status !== "success") throw new Error(`AutoCAD couldn't read ${name} (${w.status}). ${await reportTail(w.report, 300)}`);
   const res = await fetch(`${d.url}/storage/v1/object/renderings/${path}`, { headers: d.auth, cache: "no-store" });
   if (!res.ok) throw new Error(`The DXF from AutoCAD wasn't stored (${res.status}).`);
   const text = await res.text();
   await fetch(`${d.url}/storage/v1/object/renderings/${path}`, { method: "DELETE", headers: d.auth, cache: "no-store" }).catch(() => null);
-  return { text, via: "automation", seconds: Math.round((Date.now() - t0) / 1000), ...meta };
+  return text;
+}
+
+/** A DWG someone picked (add a plan) as DXF text; the DWG waits in the storage bucket while AutoCAD reads it. */
+export async function dxfFromDwg(bytes: Buffer, name: string): Promise<string> {
+  const path = `forma-reads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.dwg`;
+  const url = await storeFile(path, bytes, "application/acad");
+  try {
+    return await dxfFromUrl(url, name);
+  } finally {
+    const d = serviceDb();
+    await fetch(`${d.url}/storage/v1/object/renderings/${path}`, { method: "DELETE", headers: d.auth, cache: "no-store" }).catch(() => null);
+  }
 }

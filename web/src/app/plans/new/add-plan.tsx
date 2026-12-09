@@ -59,7 +59,7 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
   const pdfInput = useRef<HTMLInputElement>(null);
 
   async function check(d = dxf, p = pdf) {
-    if (!d) { setError("Pick a DXF file."); return; }
+    if (!d) { setError("Pick a DWG or DXF file."); return; }
     setBusy("Reading the drawing");
     setError("");
     const fd = new FormData();
@@ -156,12 +156,12 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
       <section className="mt-10 max-w-3xl" aria-labelledby="drawing">
         <h2 id="drawing" className="condensed border-b border-ink pb-2 text-3xl font-semibold tracking-tight">The drawing</h2>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          <FilePick label="Drawing (DXF)" required file={dxf} accept=".dxf" input={dxfInput} onPick={setDxf} />
+          <FilePick label="Drawing (DWG or DXF)" required file={dxf} accept=".dwg,.dxf" input={dxfInput} onPick={setDxf} />
           <FilePick label="Sheet set (PDF), optional" file={pdf} accept=".pdf,application/pdf" input={pdfInput} onPick={setPdf} />
         </div>
         <p className="mt-4 text-sm text-graphite">
           Plat reads the title block, the rooms on A-AREA, one elevation layout per facade, the material keynotes and the option
-          layers. DWG files come with the AutoCAD plugin; save as DXF for now.
+          layers. A DWG is opened by cloud AutoCAD first, which adds about ten seconds.
         </p>
         {error && <p role="alert" className="mt-6 border-l-4 border-ink bg-trace px-4 py-3">{error}</p>}
         <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-poche pt-6">
@@ -248,7 +248,7 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
           </div>
           {preview && (
             // eslint-disable-next-line @next/next/no-img-element -- an SVG drawn from the uploaded DXF
-            <img src={svgUrl(preview.svg)} alt={`${preview.title}, drawn from the DXF`} className={`mt-4 w-full border border-poche bg-paper ${preview.kind === "plan" ? "max-h-[46rem] object-contain" : ""}`} />
+            <img src={svgUrl(preview.svg)} alt={`${preview.title}, drawn from the drawing`} className={`mt-4 w-full border border-poche bg-paper ${preview.kind === "plan" ? "max-h-[46rem] object-contain" : ""}`} />
           )}
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
             {[

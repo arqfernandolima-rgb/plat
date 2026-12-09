@@ -1,0 +1,173 @@
+{
+  "Uuid": "4e0ffac78cfd4056a3e8b53362a25f37",
+  "IsCustomNode": false,
+  "Description": "Plat: builds a Revit model from a plan's building data (JSON from Plat). Set the path, then Run.",
+  "Name": "Plat - Build Revit model",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "CoreNodeModels.Input.StringInput, CoreNodeModels",
+      "NodeType": "StringInputNode",
+      "InputValue": "D:\\Apps\\plat\\revit\\2186_Bayberry_P_revit.json",
+      "Id": "d8fb5f6fb3dc4c5e8b233f542b323976",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "c8dda8852bab4123bce90a0b049969c8",
+          "Name": "",
+          "Description": "String",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Creates a string."
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "# Plat: build a Revit model from a plan's building data (customers/<builder>/export_revit.py -> *_revit.json).\n#\n# Runs inside Revit 2025-2027 as a Dynamo Python node (PythonNet3 or CPython3): IN[0] is the path of the JSON file.\n# It makes levels, materials and wall/floor/roof types, then walls, floors, doors and windows (families from the model,\n# else loaded from Revit's library, else a plain opening), rooms named and numbered like the plan (with separation\n# lines between open rooms), the hip roof with the front gable over the garage, the patio roof, a floor plan and a 3D\n# view. Everything it makes carries Comments = \"Plat <code>\", and a run first deletes what an earlier run made, so it can\n# run again after a change. OUT is a short report, including Revit's room areas next to the plan's.\nimport clr\nimport json\nimport math\nimport os\n\nclr.AddReference(\"RevitAPI\")\nclr.AddReference(\"RevitServices\")\nfrom Autodesk.Revit.DB import *  # noqa: F401,F403\nfrom Autodesk.Revit.DB.Structure import StructuralType\nfrom RevitServices.Persistence import DocumentManager\nfrom RevitServices.Transactions import TransactionManager\nfrom System.Collections.Generic import List\n\ndoc = DocumentManager.Instance.CurrentDBDocument\ndata = json.load(open(IN[0]))  # noqa: F821  (Dynamo input)\nplan = data[\"plan\"]\nTAG = \"Plat \" + plan[\"code\"]\nreport = []\n\n\ndef note(s):\n    report.append(s)\n\n\ndef hexcolor(h):\n    h = h.lstrip(\"#\")\n    return Color(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))\n\n\ndef xyz(p, z=0.0):\n    return XYZ(float(p[0]), float(p[1]), float(z))\n\n\ndef tag(e):\n    prm = e.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)\n    if prm and not prm.IsReadOnly:\n        prm.Set(TAG)\n    return e\n\n\ndef of_class(cls):\n    return list(FilteredElementCollector(doc).OfClass(cls))\n\n\ndef by_name(cls, name):\n    for e in of_class(cls):\n        if e.Name == name:\n            return e\n    return None\n\n\ndef loop(points, z=0.0):\n    cl = CurveLoop()\n    n = len(points)\n    for i in range(n):\n        cl.Append(Line.CreateBound(xyz(points[i], z), xyz(points[(i + 1) % n], z)))\n    return cl\n\n\ndef inside(pt, poly):\n    x, y = pt\n    c = False\n    j = len(poly) - 1\n    for i in range(len(poly)):\n        xi, yi = poly[i]\n        xj, yj = poly[j]\n        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi + 1e-12) + xi:\n            c = not c\n        j = i\n    return c\n\n\nTransactionManager.Instance.EnsureInTransaction(doc)\n\n# ---------------------------------------------------------------- clear an earlier run\nold = []\nfor bic in (BuiltInCategory.OST_Walls, BuiltInCategory.OST_Floors, BuiltInCategory.OST_Roofs, BuiltInCategory.OST_Rooms,\n            BuiltInCategory.OST_RoomSeparationLines, BuiltInCategory.OST_Doors, BuiltInCategory.OST_Windows):\n    for e in FilteredElementCollector(doc).OfCategory(bic).WhereElementIsNotElementType():\n        prm = e.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)\n        if prm and prm.AsString() == TAG:\n            old.append(e.Id)\nfor i in old:\n    try:\n        doc.Delete(i)\n    except Exception:\n        pass\nif old:\n    note(\"Cleared %d elements from an earlier run.\" % len(old))\n\n# ---------------------------------------------------------------- levels\nlv_data = {l[\"name\"]: l[\"elevation\"] for l in data[\"levels\"]}\nlevels = {}\nfor name, elev in lv_data.items():\n    lv = by_name(Level, name)\n    if lv is None:\n        lv = Level.Create(doc, float(elev))\n        lv.Name = name\n    else:\n        lv.Elevation = float(elev)\n    levels[name] = lv\nL1, PLATE = levels[\"Level 1\"], levels[\"Plate\"]\nZ1 = L1.Elevation\n\n# ---------------------------------------------------------------- materials\nmats = {}\nfor m in data[\"facade\"][\"materials\"]:\n    name = \"Plat %s %s\" % (m[\"code\"], m[\"name\"])\n    mat = by_name(Material, name)\n    if mat is None:\n        mat = doc.GetElement(Material.Create(doc, name))\n    mat.Color = hexcolor(m[\"color\"])\n    mat.Transparency = 0\n    mats[m[\"role\"].split(\" to \")[0]] = mat\n    mats[m[\"code\"]] = mat\n\n\ndef plain_mat(name, color):\n    mat = by_name(Material, name)\n    if mat is None:\n        mat = doc.GetElement(Material.Create(doc, name))\n    mat.Color = hexcolor(color)\n    return mat\n\n\ngyp = plain_mat(\"Plat Gypsum board\", \"#F3F1EC\")\nconc = plain_mat(\"Plat Concrete slab\", \"#B8B4AC\")\nstud = plain_mat(\"Plat Wood framing\", \"#C9A77C\")\nfield = mats.get(\"wall field\") or plain_mat(\"Plat Exterior finish\", \"#B0A89A\")\nroof_mat = mats.get(\"roof\") or plain_mat(\"Plat Roofing\", \"#6E665C\")\ngable_mat = mats.get(\"gable fill\") or field\n\n\n# ---------------------------------------------------------------- types\ndef basic_wall_base():\n    for wt in of_class(WallType):\n        if wt.Kind == WallKind.Basic:\n            return wt\n\n\ndef wall_type(name, layers):\n    wt = by_name(WallType, name)\n    if wt is None:\n        wt = doc.GetElement(basic_wall_base().Duplicate(name).Id)\n    ls = List[CompoundStructureLayer]()\n    for w, fn, mat in layers:\n        ls.Add(CompoundStructureLayer(float(w), fn, mat.Id))\n    wt.SetCompoundStructure(CompoundStructure.CreateSimpleCompoundStructure(ls))\n    return wt\n\n\nFn = MaterialFunctionAssignment\nwtypes = data[\"wall_types\"]\nt_ext = wtypes[\"exterior\"][\"thickness\"]\nWT = {\n    \"exterior\": wall_type(\"Plat Exterior 6in - %s\" % field.Name.replace(\"Plat \", \"\"),\n                          [(0.29, Fn.Finish1, field), (t_ext - 0.29 - 0.05, Fn.Structure, stud), (0.05, Fn.Finish2, gyp)]),\n    \"garage\": wall_type(\"Plat Garage 6in\", [(0.29, Fn.Finish1, field), (wtypes[\"garage\"][\"thickness\"] - 0.34, Fn.Structure, stud),\n                                            (0.05, Fn.Finish2, gyp)]),\n    \"interior\": wall_type(\"Plat Interior 4in\", [(0.05, Fn.Finish1, gyp), (wtypes[\"interior\"][\"thickness\"] - 0.1, Fn.Structure, stud),\n                                                (0.05, Fn.Finish2, gyp)]),\n    \"gable\": wall_type(\"Plat Gable 6in - %s\" % gable_mat.Name.replace(\"Plat \", \"\"),\n                       [(0.1, Fn.Finish1, gable_mat), (t_ext - 0.15, Fn.Structure, stud), (0.05, Fn.Finish2, gyp)]),\n}\n\n\ndef floor_type(name, thickness, mat):\n    ft = by_name(FloorType, name)\n    if ft is None:\n        cands = [f for f in of_class(FloorType) if not f.IsFoundationSlab]\n        base = next((f for f in cands if f.FamilyName == \"Floor\"), cands[0])\n        ft = doc.GetElement(base.Duplicate(name).Id)\n    ft.SetCompoundStructure(CompoundStructure.CreateSingleLayerCompoundStructure(Fn.Structure, float(thickness), mat.Id))\n    return ft\n\n\ndef roof_type(name, thickness, mat):\n    rt = by_name(RoofType, name)\n    if rt is None:\n        cands = of_class(RoofType)\n        rt = doc.GetElement(next((r for r in cands if r.FamilyName == \"Basic Roof\"), cands[0]).Duplicate(name).Id)\n    rt.SetCompoundStructure(CompoundStructure.CreateSingleLayerCompoundStructure(Fn.Structure, float(thickness), mat.Id))\n    return rt\n\n\nFT_SLAB = floor_type(\"Plat Slab 4in\", 0.33, conc)\nRT = roof_type(\"Plat Roof - %s\" % roof_mat.Name.replace(\"Plat \", \"\"), 0.75, roof_mat)\n\n# ---------------------------------------------------------------- walls\nslab = next(f for f in data[\"floors\"] if f[\"id\"] == \"slab\")[\"boundary\"]\nH = float(data[\"wall_height\"])\nwalls = {}\nfor w in data[\"walls\"]:\n    line = Line.CreateBound(xyz(w[\"start\"], Z1), xyz(w[\"end\"], Z1))\n    wall = Wall.Create(doc, line, WT[w[\"type\"]].Id, L1.Id, H, 0.0, False, False)\n    tag(wall)\n    walls[w[\"id\"]] = wall\ndoc.Regenerate()\nflipped = 0\nfor w in data[\"walls\"]:\n    if w[\"type\"] != \"exterior\":\n        continue\n    wall = walls[w[\"id\"]]\n    mid = [(w[\"start\"][0] + w[\"end\"][0]) / 2.0, (w[\"start\"][1] + w[\"end\"][1]) / 2.0]\n    o = wall.Orientation  # points to the wall's exterior side\n    if inside([mid[0] + o.X * 1.0, mid[1] + o.Y * 1.0], slab):\n        wall.Flip()\n        flipped += 1\nnote(\"%d walls (%d exterior turned to face out).\" % (len(walls), flipped))\n\n# ---------------------------------------------------------------- floors\nfor f in data[\"floors\"]:\n    loops = List[CurveLoop]()\n    loops.Add(loop(f[\"boundary\"], Z1))\n    fl = Floor.Create(doc, loops, FT_SLAB.Id, L1.Id)\n    fl.get_Parameter(BuiltInParameter.FLOOR_HEIGHTABOVELEVEL_PARAM).Set(float(f[\"top\"]))\n    tag(fl)\nnote(\"%d floors: %s.\" % (len(data[\"floors\"]), \", \".join(f[\"name\"] for f in data[\"floors\"])))\n\n\n# ---------------------------------------------------------------- doors and windows\ndef symbols(bic):\n    return [s for s in FilteredElementCollector(doc).OfCategory(bic).OfClass(FamilySymbol)]\n\n\nLIBS = [r\"C:\\ProgramData\\Autodesk\\RVT %s\\Libraries\" % v for v in (\"2027\", \"2026\", \"2025\")]\n\n\ndef load_family(folder, words):\n    for root in LIBS:\n        base = os.path.join(root, \"English-Imperial\", folder)\n        if not os.path.isdir(base):\n            base = os.path.join(root, \"English_I\", folder)\n        if not os.path.isdir(base):\n            continue\n        for dirpath, _, files in os.walk(base):\n            for fn in files:\n                if fn.lower().endswith(\".rfa\") and all(w in fn.lower() for w in words):\n                    res = doc.LoadFamily(os.path.join(dirpath, fn))\n                    if (res[0] if isinstance(res, tuple) else res):\n                        note(\"Loaded family %s.\" % fn)\n                        return True\n    return False\n\n\nPREFS = {  # family-name words in order of preference, and library words to load when none is in the model\n    \"garage\": ([\"overhead\", \"garage\", \"sectional\"], (\"Doors\", [\"overhead\"])),\n    \"slider\": ([\"sliding\", \"slider\"], (\"Doors\", [\"sliding\"])),\n    \"closet\": ([\"bifold\", \"sliding\", \"closet\", \"bi-fold\"], (\"Doors\", [\"bifold\"])),\n    \"entry\": ([\"single-panel\", \"single-flush\", \"single\", \"entry\"], (\"Doors\", [\"single-flush\"])),\n    \"door\": ([\"single-flush\", \"single\", \"passage\"], (\"Doors\", [\"single-flush\"])),\n    \"window\": ([\"double hung\", \"double-hung\", \"single hung\", \"casement\", \"fixed\"], (\"Windows\", [\"double hung\"])),\n}\n\n\ndef pick_family(kind, bic):\n    words, (folder, lib) = PREFS[kind]\n    for attempt in range(2):\n        syms = symbols(bic)\n        for w in words:\n            for s in syms:\n                if w in (s.FamilyName + \" \" + s.Name).lower():\n                    return s\n        if attempt == 0 and not load_family(folder, lib):\n            break\n    syms = symbols(bic)\n    return syms[0] if syms and kind not in (\"garage\",) else None\n\n\ndef set_len(e, bips, names, v):\n    for b in bips:\n        p = e.get_Parameter(b)\n        if p and not p.IsReadOnly:\n            p.Set(float(v))\n            return True\n    for n in names:\n        p = e.LookupParameter(n)\n        if p and not p.IsReadOnly and p.StorageType == StorageType.Double:\n            p.Set(float(v))\n            return True\n    return False\n\n\ndef sized(sym, w, h, bic):\n    name = \"%s x %s Plat\" % (int(round(w * 12)), int(round(h * 12)))\n    for s in symbols(bic):\n        if s.FamilyName == sym.FamilyName and s.Name == name:\n            return s\n    s = doc.GetElement(sym.Duplicate(name).Id)\n    wb = [BuiltInParameter.DOOR_WIDTH, BuiltInParameter.WINDOW_WIDTH, BuiltInParameter.FAMILY_WIDTH_PARAM]\n    hb = [BuiltInParameter.DOOR_HEIGHT, BuiltInParameter.WINDOW_HEIGHT, BuiltInParameter.FAMILY_HEIGHT_PARAM]\n    set_len(s, wb, [\"Width\", \"Rough Width\"], w)\n    set_len(s, hb, [\"Height\", \"Rough Height\"], h)\n    return s\n\n\nroom_pts = {r[\"id\"]: r[\"point\"] for r in data[\"rooms\"]}\nmade = {\"door\": 0, \"window\": 0, \"opening\": 0}\n\n\ndef place(o, bic, kind, sill=0.0):\n    wall = walls[o[\"wall\"]]\n    sym = pick_family(kind, bic)\n    if sym is not None:\n        try:\n            s = sized(sym, o[\"width\"], o[\"height\"], bic)\n            if not s.IsActive:\n                s.Activate()\n                doc.Regenerate()\n            inst = doc.Create.NewFamilyInstance(xyz(o[\"at\"], Z1), s, wall, L1, StructuralType.NonStructural)\n            if sill:\n                inst.get_Parameter(BuiltInParameter.INSTANCE_SILL_HEIGHT_PARAM).Set(float(sill))\n            tag(inst)\n            doc.Regenerate()\n            # doors swing into their room: facing points away from it\n            if bic == BuiltInCategory.OST_Doors and o.get(\"room\") in room_pts:\n                rp = room_pts[o[\"room\"]]\n                f = inst.FacingOrientation\n                if f.X * (rp[0] - o[\"at\"][0]) + f.Y * (rp[1] - o[\"at\"][1]) > 0:\n                    inst.flipFacing()\n            made[\"window\" if bic == BuiltInCategory.OST_Windows else \"door\"] += 1\n            return\n        except Exception as e:\n            note(\"%s %s: family did not take it (%s); cut an opening instead.\" % (o[\"id\"], kind, str(e)[:80]))\n    # no family: a plain opening of the right size\n    lc = wall.Location.Curve\n    d = (lc.GetEndPoint(1) - lc.GetEndPoint(0)).Normalize()\n    c = xyz(o[\"at\"], Z1)\n    p1 = c - d * (o[\"width\"] / 2.0) + XYZ(0, 0, sill)\n    p2 = c + d * (o[\"width\"] / 2.0) + XYZ(0, 0, sill + o[\"height\"])\n    tag(doc.Create.NewOpening(wall, p1, p2))\n    made[\"opening\"] += 1\n\n\nfor o in data[\"doors\"]:\n    place(o, BuiltInCategory.OST_Doors, o[\"kind\"] if o[\"kind\"] in PREFS else \"door\")\nfor o in data[\"windows\"]:\n    place(o, BuiltInCategory.OST_Windows, \"window\", o[\"sill\"])\nnote(\"%d doors, %d windows, %d plain openings.\" % (made[\"door\"], made[\"window\"], made[\"opening\"]))\n\n# ---------------------------------------------------------------- views\nvft = {t.ViewFamily: t for t in of_class(ViewFamilyType)}\nplan_name = \"%s %s - Level 1\" % (TAG, plan[\"name\"])\nvp = by_name(ViewPlan, plan_name)\nif vp is None:\n    vp = ViewPlan.Create(doc, vft[ViewFamily.FloorPlan].Id, L1.Id)\n    vp.Name = plan_name\nv3_name = \"%s %s - 3D\" % (TAG, plan[\"name\"])\nv3 = by_name(View3D, v3_name)\nif v3 is None:\n    v3 = View3D.CreateIsometric(doc, vft[ViewFamily.ThreeDimensional].Id)\n    v3.Name = v3_name\nv3.DisplayStyle = DisplayStyle.ShadingWithEdges\n# look from the street, at the front left corner, a little above the roof\neye = XYZ(-45.0, -55.0, 40.0)\nfwd = (XYZ(plan[\"width\"] / 2.0, plan[\"depth\"] / 3.0, 6.0) - eye).Normalize()\nup = (XYZ.BasisZ - fwd * fwd.DotProduct(XYZ.BasisZ)).Normalize()\nv3.SetOrientation(ViewOrientation3D(eye, up, fwd))\n\n# ---------------------------------------------------------------- rooms\nsp = SketchPlane.Create(doc, Plane.CreateByNormalAndOrigin(XYZ.BasisZ, XYZ(0, 0, Z1)))\nca = CurveArray()\nfor s in data[\"room_separators\"]:\n    ca.Append(Line.CreateBound(xyz(s[\"start\"], Z1), xyz(s[\"end\"], Z1)))\nif ca.Size:\n    for mc in doc.Create.NewRoomBoundaryLines(sp, ca, vp):\n        tag(mc)\ndoc.Regenerate()\nrows = []\nfor r in data[\"rooms\"]:\n    room = doc.Create.NewRoom(L1, UV(float(r[\"point\"][0]), float(r[\"point\"][1])))\n    room.Name = r[\"name\"]\n    room.Number = r[\"number\"]\n    tag(room)\n    rows.append((room, r))\ndoc.Regenerate()\ntotal_rv, total_plan = 0.0, 0.0\nlines = []\nfor room, r in rows:\n    a = room.Area\n    if r[\"heated\"]:\n        total_rv += a\n        total_plan += r[\"area_sf\"]\n    lines.append(\"%s %s: Revit %.1f sf, plan %.1f sf\" % (r[\"number\"], r[\"name\"], a, r[\"area_sf\"]))\nnote(\"%d rooms. Heated: Revit %.0f sf to the wall faces, plan %.0f sf to the wall centerlines.\" % (len(rows), total_rv, total_plan))\n\n# ---------------------------------------------------------------- roof\nrf = data[\"roof\"]\nfp = CurveArray()\npts = rf[\"footprint\"]\nfor i in range(len(pts)):\n    fp.Append(Line.CreateBound(xyz(pts[i], PLATE.Elevation), xyz(pts[(i + 1) % len(pts)], PLATE.Elevation)))\nres = doc.Create.NewFootPrintRoof(fp, PLATE, RT, ModelCurveArray())\nroof, mca = res if isinstance(res, tuple) else (res, None)\nif mca is not None:\n    for mc in mca:\n        roof.set_DefinesSlope(mc, True)\n        roof.set_SlopeAngle(mc, float(rf[\"pitch\"]))\ntag(roof)\nnote(\"Hip roof %s over %d x %d ft with 1 ft eaves.\" % (rf[\"pitch_text\"], plan[\"width\"], plan[\"depth\"]))\n\nfor g in rf.get(\"front_gables\", []):\n    try:\n        x0, x1 = float(g[\"x0\"]), float(g[\"x1\"])\n        y0 = -float(rf[\"overhang\"])\n        z0 = PLATE.Elevation\n        mid = (x0 + x1) / 2.0\n        peak = z0 + (mid - x0) * float(g[\"pitch\"])\n        rp = doc.Create.NewReferencePlane(XYZ(x0, y0, z0), XYZ(x1, y0, z0), XYZ(0, 0, 1), vp)\n        prof = CurveArray()\n        prof.Append(Line.CreateBound(XYZ(x0, y0, z0), XYZ(mid, y0, peak)))\n        prof.Append(Line.CreateBound(XYZ(mid, y0, peak), XYZ(x1, y0, z0)))\n        run = (peak - z0) / float(rf[\"pitch\"]) + 1.0  # until its ridge dies into the main roof\n        ext = doc.Create.NewExtrusionRoof(prof, rp, PLATE, RT, 0.0, -run)\n        doc.Regenerate()\n        bb = ext.get_BoundingBox(None)\n        if bb is not None and bb.Max.Y < 1.0:  # went toward the street: extrude the other way\n            doc.Delete(ext.Id)\n            ext = doc.Create.NewExtrusionRoof(prof, rp, PLATE, RT, 0.0, run)\n        tag(ext)\n        # gable fill: a wall in the gable's finish from the plate up, attached to the gable roof\n        gw = next(w for w in data[\"walls\"] if w[\"type\"] == \"exterior\" and abs(w[\"start\"][1] - w[\"end\"][1]) < 1e-6\n                  and min(w[\"start\"][1], w[\"end\"][1]) < 1.0 and min(w[\"start\"][0], w[\"end\"][0]) < mid < max(w[\"start\"][0], w[\"end\"][0]))\n        a = [max(min(gw[\"start\"][0], gw[\"end\"][0]), x0 + 1.0), gw[\"start\"][1]]\n        b = [min(max(gw[\"start\"][0], gw[\"end\"][0]), x1 - 0.5), gw[\"start\"][1]]\n        fill = Wall.Create(doc, Line.CreateBound(xyz(a, Z1), xyz(b, Z1)), WT[\"gable\"].Id, L1.Id, peak - z0, H, False, False)\n        tag(fill)\n        doc.Regenerate()\n        if inside([(a[0] + b[0]) / 2 + fill.Orientation.X, a[1] + fill.Orientation.Y], slab):\n            fill.Flip()\n        try:\n            fill.AddAttachment(ext.Id, AttachmentLocation.Top)\n        except Exception:\n            pass\n        note(\"Front gable %d:12 over the %s, filled with %s.\" % (round(float(g[\"pitch\"]) * 12), g[\"over\"], gable_mat.Name.replace(\"Plat \", \"\")))\n    except Exception as e:\n        note(\"Front gable skipped: %s\" % str(e)[:120])\n\nif rf.get(\"patio\"):\n    try:\n        pa = rf[\"patio\"]\n        fp2 = CurveArray()\n        p2 = pa[\"footprint\"]\n        for i in range(len(p2)):\n            fp2.Append(Line.CreateBound(xyz(p2[i], PLATE.Elevation), xyz(p2[(i + 1) % len(p2)], PLATE.Elevation)))\n        res2 = doc.Create.NewFootPrintRoof(fp2, PLATE, RT, ModelCurveArray())\n        proof, mca2 = res2 if isinstance(res2, tuple) else (res2, None)\n        ymax = max(p[1] for p in p2)\n        rise = (ymax - min(p[1] for p in p2)) * float(pa[\"pitch\"])\n        for mc in mca2:\n            c = mc.GeometryCurve\n            rear = abs(c.GetEndPoint(0).Y - ymax) < 1e-3 and abs(c.GetEndPoint(1).Y - ymax) < 1e-3\n            proof.set_DefinesSlope(mc, rear)\n            if rear:\n                proof.set_SlopeAngle(mc, float(pa[\"pitch\"]))\n        proof.get_Parameter(BuiltInParameter.ROOF_LEVEL_OFFSET_PARAM).Set(-rise - 0.25)\n        tag(proof)\n        note(\"Patio roof %d:12, sloping to the rear.\" % round(float(pa[\"pitch\"]) * 12))\n    except Exception as e:\n        note(\"Patio roof skipped: %s\" % str(e)[:120])\n\nTransactionManager.Instance.TransactionTaskDone()\nnote(\"Views: '%s' and '%s'.\" % (plan_name, v3_name))\nOUT = report + [\"\"] + lines\n",
+      "Engine": "PythonNet3",
+      "EngineName": "PythonNet3",
+      "VariableInputPorts": true,
+      "Id": "525e10615bde4d1b93de642c38cc6100",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "3a5068c3a62546da9ea24674fa1b5b26",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "6f6cf8bc096d43e8b087e53cf55c7d29",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 520.0,
+      "WatchHeight": 420.0,
+      "Id": "3fdf0309194d4cc2848afd6252cc9ef1",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "0b26d4fa0eff4ae683e7d7fcfebceef3",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "e55439d8740e4730a21ea592cd4ecba8",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "c8dda8852bab4123bce90a0b049969c8",
+      "End": "3a5068c3a62546da9ea24674fa1b5b26",
+      "Id": "9a574fb25f1f40cba95356fdf5383c4f",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "6f6cf8bc096d43e8b087e53cf55c7d29",
+      "End": "0b26d4fa0eff4ae683e7d7fcfebceef3",
+      "Id": "8139ddee52fc4303b499216c71dc1b15",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "3.0.0.0",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Id": "d8fb5f6fb3dc4c5e8b233f542b323976",
+        "Name": "Plat building data (JSON)",
+        "IsSetAsInput": true,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 0.0,
+        "Y": 0.0
+      },
+      {
+        "Id": "525e10615bde4d1b93de642c38cc6100",
+        "Name": "Plat: build the model",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 520.0,
+        "Y": 0.0
+      },
+      {
+        "Id": "3fdf0309194d4cc2848afd6252cc9ef1",
+        "Name": "Report",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": true,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 820.0,
+        "Y": 0.0
+      }
+    ],
+    "Annotations": [],
+    "X": 40.0,
+    "Y": 120.0,
+    "Zoom": 0.9
+  }
+}

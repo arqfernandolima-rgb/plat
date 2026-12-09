@@ -203,6 +203,12 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   materials, quantities) to the database, then check again. Generating needs an Autodesk
   sign-in and stops at 120 a day; 429/500/503 are retried. A key on Google's free tier gets 429 "limit: 0" for image
   models: billing must be on. Archive copies (legacy imports) are rendered like any other plan.
+- **Revit (test):** `generator/plat_gen/revit_export.py` turns a plan into Revit building data (walls by centerline,
+  doors and windows by host wall, rooms and separation lines, floors, hip roof with front gables, patio roof, facade
+  materials with colors read off the approved rendering); `customers/lennar/export_revit.py <code> <facade> [--stretch
+  y,d]`. `revit/plat_build.py` builds it in Revit (Dynamo Python node, `revit/Plat - Build Revit model.dyn`; files
+  copied to D:\Apps\plat\revit on Fernando's machine). Autodesk's Revit Public MCP has no geometry or code tools; a
+  community MCP with `send_code_to_revit` can run the same steps live. See `revit/README.md`.
 - **AutoCAD plugin:** AutoCAD 2025/2026, .NET 8 (`plugin/`, not started). WebView2 palette hosts the web app.
   UI-free core library shared with Automation API for AutoCAD (engine 25_x, also .NET 8).
 - **Generator:** Python + ezdxf (`generator/plat_gen/`). Plan program (beds, baths, garage, SF, flex, next gen)

@@ -123,6 +123,7 @@ export type Site = {
  * a problem in a plan template (every lot built from that plan carries it), green = on track. */
 export type Attention = "red" | "yellow" | "green";
 export const DUE_SOON_DAYS = 7;
+const LEVEL_ORDER: Record<Attention, number> = { red: 0, yellow: 1, green: 2 };
 
 /** Community health, from Plat and Forma Build: the community page and the Forma Insights card. */
 export type CommunityHealth = {
@@ -297,7 +298,7 @@ export async function getCommunityHealth(slug: string): Promise<CommunityHealth 
       const level: Attention = (days != null && days < 0) || x.priority === "critical" ? "red"
         : (days != null && days <= DUE_SOON_DAYS) || x.priority === "high" || x.plan_code ? "yellow" : "green";
       return { ...x, days, overdue: days != null && days < 0, level };
-    }) };
+    }).sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || (a.days ?? 9999) - (b.days ?? 9999)) };
   } catch {
     return null; // a database without db/013_build.sql yet
   }

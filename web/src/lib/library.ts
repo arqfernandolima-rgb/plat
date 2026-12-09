@@ -119,13 +119,20 @@ export type Site = {
     first_number?: number; step?: number }>;
   setbacks_ft?: { front: number; side: number; rear: number };
 };
+/** How much an open field item needs attention: red = overdue or critical, yellow = due within a week, high priority or
+ * a problem in a plan template (every lot built from that plan carries it), green = on track. */
+export type Attention = "red" | "yellow" | "green";
+export const DUE_SOON_DAYS = 7;
+
 /** Community health, from Plat and Forma Build: the community page and the Forma Insights card. */
 export type CommunityHealth = {
   slug: string; name: string; code: string | null; city: string | null; state: string | null; forma_url: string | null;
   lots_planned: number | null; sold: number; by_status: Record<string, number>;
   issues_open: number; issues_overdue: number; rfis_open: number; rfis_overdue: number; template_issues: number;
   important: { kind: "issue" | "rfi"; number: string | null; title: string; status: string; priority: string | null;
-    due: string | null; url: string | null; lot: string | null; plan_code: string | null; overdue: boolean | null }[];
+    due: string | null; url: string | null; lot: string | null; plan_code: string | null; overdue: boolean | null;
+    /** days until due (negative = overdue), counted in the community's day; set by getCommunityHealth */
+    days?: number | null; level?: Attention }[];
   models_behind: number; lot_plans_behind: number; synced_at: string | null; build_connected: boolean;
 };
 export type Community = {
@@ -281,7 +288,16 @@ export async function getCommunityHealth(slug: string): Promise<CommunityHealth 
   if (!supabase()) return null;
   try {
     const [r] = await rows<{ doc: CommunityHealth }>(`v_community_health?select=doc&slug=eq.${encodeURIComponent(slug)}`);
-    return r?.doc ?? null;
+    if (!r?.doc) return null;
+    // levels are dated here, inside the cache, so a cached card and its levels agree (the day as seen in Central time,
+    // like the card's "as of" line)
+    const today = Date.parse(new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" }));
+    return { ...r.doc, important: r.doc.important.map((x) => {
+      const days = x.due ? Math.round((Date.parse(x.due.slice(0, 10)) - today) / 86_400_000) : null;
+      const level: Attention = (days != null && days < 0) || x.priority === "critical" ? "red"
+        : (days != null && days <= DUE_SOON_DAYS) || x.priority === "high" || x.plan_code ? "yellow" : "green";
+      return { ...x, days, overdue: days != null && days < 0, level };
+    }) };
   } catch {
     return null; // a database without db/013_build.sql yet
   }

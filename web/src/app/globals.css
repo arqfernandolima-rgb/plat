@@ -9,6 +9,11 @@
   --poche: #b6b6b6;
   --trace: #f1f1f1;
   --npblue: #a4dded;
+  /* Attention levels (field issues and RFIs): red = act now, yellow = keep an eye on it, green = on track. */
+  --alert: #c62828;
+  --caution: #f2c230;
+  --ok: #1b6e35;
+  --ok-tint: #e2f3e6;
 }
 
 @theme inline {
@@ -18,6 +23,10 @@
   --color-poche: var(--poche);
   --color-trace: var(--trace);
   --color-npblue: var(--npblue);
+  --color-alert: var(--alert);
+  --color-caution: var(--caution);
+  --color-ok: var(--ok);
+  --color-ok-tint: var(--ok-tint);
   --font-sans: "Archivo Variable", system-ui, sans-serif;
 }
 

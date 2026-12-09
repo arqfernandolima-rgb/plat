@@ -1,0 +1,22 @@
+{
+ "ROF-01": "Dimensional asphalt shingle roof",
+ "ROF-02": "3-tab asphalt shingle roof, installed per manufacturer's specifications",
+ "ROF-03": "Concrete tile roof",
+ "ROF-04": "Standing seam metal roof at porch",
+ "STC-01": "Textured cementitious finish (stucco) on CMU",
+ "BRK-01": "Brick veneer",
+ "STN-01": "Manufactured stone veneer accent",
+ "SID-01": "Fiber cement horizontal lap siding",
+ "SID-02": "Fiber cement board-and-batten siding",
+ "TRM-01": "6\" fascia, typical",
+ "TRM-02": "Stucco bands and horizontal accents",
+ "TRM-03": "Exposed rafter tails and decorative brackets",
+ "SHT-01": "Louvered vinyl shutters",
+ "POR-01": "Covered front porch",
+ "WIN-01": "Low-E insulated vinyl windows",
+ "WIN-02": "Impact-resistant windows",
+ "DOR-01": "Insulated fiberglass front door",
+ "GAR-01": "Sectional garage door with opener",
+ "DRV-01": "Brick paver driveway and walkway",
+ "ELV-01": "Roof pitch 5:12 U.N.O., 12\" overhang U.N.O."
+}

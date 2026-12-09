@@ -410,4 +410,6 @@ export const lotStatusLabel: Record<string, string> = {
 };
 export const LOT_STATUSES = ["sold", "plans_generated", "permitted", "started", "closed"];
 export const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" });
-export const shortDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
+/** "Dec 5". A plain date ("2026-12-05", a due date) is that calendar day; a timestamp is the day in New York time. */
+export const shortDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", {
+  month: "short", day: "numeric", timeZone: /^\d{4}-\d{2}-\d{2}$/.test(iso) ? "UTC" : "America/New_York" });

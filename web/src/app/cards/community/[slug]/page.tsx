@@ -15,10 +15,12 @@ export default async function HealthCard({ params }: PageProps<"/cards/community
   const h = await getCommunityHealth(slug);
   if (!h) notFound();
   return (
-    <main className="flex h-dvh flex-col bg-paper p-3">
-      <header className="flex items-baseline justify-between gap-3 pb-2">
-        <h1 className="condensed truncate text-xl font-semibold leading-tight">{h.name}</h1>
-        <p className="shrink-0 text-xs text-graphite">{[h.city && `${h.city}, ${h.state ?? ""}`, h.code].filter(Boolean).join(", ")}</p>
+    <main className="flex h-dvh flex-col bg-paper px-4 py-3">
+      <header className="flex items-baseline justify-between gap-3 border-b border-ink pb-2 mb-3">
+        <h1 className="condensed truncate text-xl font-semibold leading-tight">
+          {h.name} <span className="font-normal text-graphite">{[h.city && `${h.city}, ${h.state ?? ""}`, h.code].filter(Boolean).join(", ")}</span>
+        </h1>
+        <p className="condensed shrink-0 text-lg font-bold tracking-tight">Plat</p>
       </header>
       <div className="min-h-0 flex-1">
         <HealthPanel h={h} compact plat={`/communities/${h.slug}`} />

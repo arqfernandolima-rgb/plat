@@ -22,7 +22,8 @@ export function HealthPanel({ h, compact = false, plat }: { h: CommunityHealth; 
   const planned = Math.max(h.lots_planned ?? 0, h.sold);
   const stale = h.models_behind + h.lot_plans_behind;
   return (
-    <div className={compact ? "flex h-full flex-col gap-3" : "grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}>
+    <div className={compact ? "grid h-full grid-rows-[auto_1fr_auto] gap-3 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:grid-rows-[1fr_auto] sm:gap-x-6"
+      : "grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}>
       <div className="flex flex-col gap-4">
         <div>
           <p>
@@ -51,17 +52,18 @@ export function HealthPanel({ h, compact = false, plat }: { h: CommunityHealth; 
               .filter(Boolean).join(", ") || "None"} alert={h.template_issues + stale > 0} />
         </div>
       </div>
-      <div className={compact ? "min-h-0 flex-1" : ""}>
+      <div className={compact ? "min-h-0 overflow-hidden" : ""}>
         <p className="text-sm text-graphite">{h.important.length ? "Needs attention" : "Nothing open in Forma Build"}</p>
         {h.important.length > 0 && (
           <ul className="mt-1">
-            {h.important.slice(0, compact ? 3 : 5).map((x, i) => (
+            {h.important.slice(0, compact ? 4 : 5).map((x, i) => (
               <li key={`${x.kind}-${x.number}-${i}`} className="flex items-baseline gap-2 border-b border-poche/60 py-1.5 text-sm last:border-b-0">
                 <span className="w-16 shrink-0 text-xs text-graphite">{x.kind === "rfi" ? "RFI" : "Issue"}{x.number ? ` #${x.number}` : ""}</span>
                 <span className="min-w-0 flex-1">
                   {x.url ? <a href={x.url} target="_blank" rel="noreferrer" className="underline decoration-npblue decoration-2 underline-offset-2 hover:decoration-ink">{x.title}</a> : x.title}
                   <span className="block text-xs text-graphite">
-                    {[x.lot ? `Lot ${x.lot}` : null, x.plan_code ? "plan template" : null, x.priority === "high" || x.priority === "critical" ? `${x.priority} priority` : null]
+                    {[x.lot ? `Lot ${x.lot}` : null, x.plan_code ? `plan template ${x.plan_code}` : null, x.status === "draft" ? "draft" : null,
+                      x.priority === "high" || x.priority === "critical" ? `${x.priority} priority` : null]
                       .filter(Boolean).join(", ")}
                   </span>
                 </span>
@@ -72,7 +74,7 @@ export function HealthPanel({ h, compact = false, plat }: { h: CommunityHealth; 
         )}
       </div>
       {compact && (
-        <p className="border-t border-poche pt-2 text-xs text-graphite">
+        <p className="border-t border-poche pt-2 text-xs text-graphite sm:col-span-2">
           {h.synced_at ? `Forma Build as of ${when(h.synced_at)}. ` : "Not read from Forma Build yet. "}
           {plat && <a href={plat} target="_blank" rel="noreferrer" className="underline decoration-npblue decoration-2 underline-offset-2">Open in Plat</a>}
         </p>

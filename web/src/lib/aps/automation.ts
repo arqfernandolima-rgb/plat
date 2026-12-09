@@ -105,16 +105,18 @@ export type WorkItem = { id: string; status: string; seconds: number; report?: s
 
 /**
  * Opens `inputUrl` (a signed download) in cloud AutoCAD and PUTs it, saved as `to`, at `resultUrl` (a signed upload).
- * Waits until the work item ends or `timeoutMs` passes.
+ * `before` runs first (script lines, for the dev console's simulated edits). Waits until the work item ends or
+ * `timeoutMs` passes.
  */
-export async function convert(inputUrl: string, from: Target, to: Target, resultUrl: string, timeoutMs = 150_000): Promise<WorkItem> {
+export async function convert(inputUrl: string, from: Target, to: Target, resultUrl: string, timeoutMs = 150_000,
+  before = ""): Promise<WorkItem> {
   const { id: activity } = await ensureActivity();
   const t0 = Date.now();
   const w = await must("POST", "/workitems", {
     activityId: activity,
     arguments: {
       input: { url: inputUrl, localName: `input.${from}` },
-      script: { url: `data:text/plain,${encodeURIComponent(SCRIPTS[to])}` },
+      script: { url: `data:text/plain,${encodeURIComponent(before + SCRIPTS[to])}` },
       result: { verb: "put", url: resultUrl, localName: `result.${to}` },
     },
   });

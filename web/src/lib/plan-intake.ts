@@ -47,14 +47,16 @@ const inside = ([x, y]: Pt, pts: Pt[]) => {
   return hit;
 };
 
-/** Reads a DXF and returns the plan it describes, its checks against the standard and previews. */
-export function readDrawing(text: string, files: { sheets: boolean }): Drawing {
+/** Reads a DXF and returns the plan it describes, its checks against the standard and previews. `areas`: "stated" takes
+ * each zone's area from its PLANLIB data (intake checks it against the outline); "drawn" measures the outline, for a
+ * version edited in AutoCAD, where the data doesn't follow a stretched room. */
+export function readDrawing(text: string, files: { sheets: boolean }, areas: "stated" | "drawn" = "stated"): Drawing {
   const dxf = parseDxf(text);
-  const facts = readFacts(dxf);
+  const facts = readFacts(dxf, areas);
   return { facts, checks: drawingChecks(dxf, facts, files), previews: previews(dxf, facts) };
 }
 
-function readFacts(dxf: Dxf): Facts {
+function readFacts(dxf: Dxf, areas: "stated" | "drawn" = "stated"): Facts {
   const model = dxf.entities.filter((e) => e.owner === dxf.modelSpace);
   const onLayer = (l: string) => model.filter((e) => e.layer === l);
   const layouts = dxf.layouts.map((l) => l.name).filter((n) => n && n !== "Model");
@@ -74,7 +76,7 @@ function readFacts(dxf: Dxf): Facts {
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     const tag = tags.find((t) => inside([num(t, 10), num(t, 20)], pts));
     rooms.push({
-      id: x[0], type: x[1], area_sf: Number(x[2]), level: Number(x[3] ?? 1) || 1,
+      id: x[0], type: x[1], area_sf: areas === "drawn" ? Math.round((area(pts) / 144) * 100) / 100 : Number(x[2]), level: Number(x[3] ?? 1) || 1,
       name: tag?.attribs?.NAME?.text ? titleCase(tag.attribs.NAME.text) : titleCase(x[0].replace(/(\d+)$/, " $1")),
       w_ft: Math.round(((Math.max(...xs) - Math.min(...xs)) / 12) * 100) / 100,
       d_ft: Math.round(((Math.max(...ys) - Math.min(...ys)) / 12) * 100) / 100,

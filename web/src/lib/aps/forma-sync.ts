@@ -48,7 +48,7 @@ export async function processVersion(c: Client, v: VersionSeen): Promise<Outcome
   let facts: Record<string, unknown> | undefined;
   let readError: string | undefined;
   try {
-    const d = readDrawing(read.text, { sheets: true }).facts;
+    const d = readDrawing(read.text, { sheets: true }, "drawn").facts;
     facts = {
       heated_sf: d.heated_sf, beds: d.beds, baths_full: d.baths_full, baths_half: d.baths_half, garage_bays: d.garage_bays,
       stories: d.stories, footprint_w_ft: d.footprint_w_ft, footprint_d_ft: d.footprint_d_ft, revision: d.revision || null,

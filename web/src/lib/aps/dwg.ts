@@ -28,8 +28,9 @@ export async function versionDownload(c: Client, project: string, version: strin
     by: (a.lastModifiedUserName ?? a.createUserName ?? null) as string | null, at: (a.lastModifiedTime ?? a.createTime ?? null) as string | null };
 }
 
-/** Same drawing, new version, as DWG. Returns the new version's URN and name. */
-export async function toDwg(c: Client, project: string, file: { folder_urn: string; item_urn: string; version_urn: string; file_name: string }) {
+/** Same drawing, new version, as DWG (after `edit`, script lines AutoCAD runs first). Returns the new version. */
+export async function toDwg(c: Client, project: string, file: { folder_urn: string; item_urn: string; version_urn: string; file_name: string },
+  edit = "") {
   const name = asDwg(file.file_name);
   const src = await versionDownload(c, project, file.version_urn);
   const storage = await c.must("POST", `/data/v1/projects/${enc(project)}/storage`, {
@@ -39,7 +40,7 @@ export async function toDwg(c: Client, project: string, file: { folder_urn: stri
   const urn: string = storage.data.id;
   const { bucket, key } = object(urn);
   const up = await c.must("GET", `/oss/v2/buckets/${bucket}/objects/${enc(key)}/signeds3upload?minutesExpiration=60`);
-  const w = await convert(src.url, "dxf", "dwg", up.urls[0]);
+  const w = await convert(src.url, isDwg(src.name) ? "dwg" : "dxf", "dwg", up.urls[0], 150_000, edit);
   if (w.status !== "success") throw new Error(`AutoCAD couldn't save ${file.file_name} as DWG (${w.status}). ${await reportTail(w.report, 300)}`);
   await c.must("POST", `/oss/v2/buckets/${bucket}/objects/${enc(key)}/signeds3upload`, { uploadKey: up.uploadKey });
   for (let i = 0; ; i++) {

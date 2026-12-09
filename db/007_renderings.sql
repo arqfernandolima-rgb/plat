@@ -69,6 +69,9 @@ begin
          detail = case when v_done < v_total then v_done || ' of ' || v_total || ' facades rendered' end,
          checked_at = now()
    where template_id = v_template and code = 'REND-FACADES';
+  -- the "render the facades" task (opened when a plan is added) follows: done once every facade has one
+  update plan_tasks set status = case when v_done >= v_total then 'done' else 'open' end
+   where template_id = v_template and check_code = 'REND-FACADES' and status in ('open', 'done');
 
   if p_decision = 'approve' then
     insert into activity (kind, title, detail, template_id, actor, href)

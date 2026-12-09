@@ -51,11 +51,12 @@ begin
          size_bytes = nullif(p ->> 'size', '')::bigint, modified_by = 'Plat (saved as DWG)', modified_at = now(),
          plat_write_at = null, last_seen_at = now()
   where id = f.id;
-  -- same drawing, new format: what was current stays current
-  update community_models cm set source_version_urn = p ->> 'version_urn', source_version_number = v_new
+  -- same drawing, new format: what was current stays current (directory communities too, which keep their
+  -- plat:library/... source)
+  update community_models cm set source_version_number = v_new,
+         source_version_urn = case when cm.source_version_urn like 'urn:%' then p ->> 'version_urn' else cm.source_version_urn end
   from templates t
-  where cm.template_id = t.id and t.dwg_file_id = f.id and cm.source_version_urn like 'urn:%'
-    and cm.source_version_number = f.version_number;
+  where cm.template_id = t.id and t.dwg_file_id = f.id and cm.source_version_number = f.version_number;
   get diagnostics v_mod = row_count;
   update lot_plans lp set source_version_number = v_new
   from community_models cm

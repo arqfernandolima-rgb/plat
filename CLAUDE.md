@@ -92,6 +92,27 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   Library (`publishLibrary(..., only)`). Sample drawings: `customers/lennar/make_samples.py` writes Bayberry (new,
   clean), Sandpiper (Oxford's plan with Tampa facades) and Linden (legacy layers, loose notes, blank title fields) to
   `web/public/samples/`. Server action bodies are capped at 4 MB (`experimental.serverActions.bodySizeLimit`).
+- **Forma round trip: real DWGs and new versions.** The generator and intake write DXF; cloud AutoCAD (Automation API
+  for AutoCAD, `lib/aps/automation.ts`, activity `PlatConvert+plat` on the APS app's own `code:all` token, engine
+  AutoCAD 2026) opens a drawing and saves it as DWG: `/admin` step 8 (`lib/aps/convert.ts`, `toDwg()` in `lib/aps/dwg.ts`)
+  posts the DWG as a new version of the same Forma item renamed `.dwg` (history, links and custom attributes carry on,
+  about 7 s per drawing), `forma_converted()` (`db/015`) records it and keeps current community models and lot plans
+  current. Newly added plans (after publishing) and filed lot plans are converted right away; onboarding copies keep the
+  library file's extension; the sample fill and the library publisher treat a `.dwg` as the same file and never write over
+  it. Step 9 turns on `dm.version.added` webhooks on each project's Project Files folder (`registerHooks`, secret
+  `hookSecret()`); `/api/forma/hook` checks `x-adsk-signature`, stores the event once (`webhook_events`) and, after the
+  response, reads the version with the stored service session (`service_tokens`, the signed-in user's tokens sealed like
+  the cookie, saved at sign-in and on every refresh, since refresh tokens are single-use): `processVersion()`
+  (`lib/aps/forma-sync.ts`) skips Plat's own writes (`acc_files.plat_write_at`, 15 min), reads a DWG through DXFOUT
+  in cloud AutoCAD (via a short stop in the storage bucket), runs the intake reader with areas measured from the room
+  outlines (`"drawn"`: an AutoCAD stretch doesn't update PLANLIB data), and `forma_version_record()` updates the template
+  (heated area, rooms, program, footprint, revision; `extra.forma_version` with the changes), community model or lot,
+  counts what is now behind, posts "New version" to the feed and writes Heated SF, Beds, Baths, Garage and Revision back
+  onto that version's Forma attributes. The plan page shows "Version N saved in Forma ... by ..." with the changes and a
+  "Check Forma for a new version" button (same path without a webhook; step 9 also has "Check now"). `/api/aps/edit`
+  (console header) simulates an architect's edit: cloud AutoCAD runs script lines (e.g. a STRETCH) on the latest version
+  and saves a new DWG version that the webhook reads like any other. Bayberry 2186 is the live example (rear stretched
+  2 ft: 2,185 -> 2,265 sf, version 3).
 - **Showcases: lot sale, Forma Build, Forma Takeoff, Insights card.** A builder runs the business in other systems, so
   these show how Plat would connect, not a full workflow. Sell a lot (`/communities/<slug>`, open lots from
   `communities.site` blocks; `lib/aps/lots.ts`): pick plan, facade, swing and options -> the Python function
@@ -220,6 +241,14 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   (`view.sheetName` "A2.1"), not its title. Sheet scale is set per sheet in the UI.
 - Forma Home partner cards are iframes of any https URL (vercel.app works); the page must allow framing by
   `*.autodesk.com`.
+- Automation API for AutoCAD: a script passed as a `data:text/plain,` URL reached accoreconsole garbled (no command ran,
+  or it stalled at the first prompt), so the script is a file the work item downloads (storage bucket, deleted after).
+  Answers go through LISP (`(command "_.SAVEAS" "2018" (strcat (getvar "DWGPREFIX") "result.dwg"))`); set OSMODE 0 and
+  ZOOM E before crossing selections. A missing result shows as `failedInstructions` with "Non-optional output ... is
+  missing" in the report. A new version may change the file extension (.dxf -> .dwg) on the same item.
+- Webhooks: a `dm.version.added` hook on Project Files covers every subfolder; events came in about 6 s after a version,
+  signed with `x-adsk-signature: sha1hash=<HMAC-SHA1 of the body>`, payload with `lineageUrn`, `source` (version URN),
+  `version` and the version's custom attributes.
 
 ## Drawing standard (what the generator writes and the checker enforces)
 - Units inches (`INSUNITS=1`). One text style `PLAN-TEXT` (arial.ttf, width 0.9 set on every TEXT/ATTRIB,
@@ -229,7 +258,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   dimstyle `PLOT-DIM`) and keep only `A2.1` for the chosen facade. Title block block `TB_ARCH_D` with attributes
   DIVISION, COLLECTION, PLAN_NAME, PLAN_CODE, FACADE, SWING, REVISION, DATE, COMMUNITY, LOT, SCALE, SHEET_TITLE,
   SHEET (COMMUNITY and LOT are "-" on templates).
-- File names: template `<code>_<Name>_L.dxf`; community model `<community code>_<code>_<Name>.dxf`; lot plan
+- File names: template `<code>_<Name>_L.dxf` (in Forma `.dwg` once cloud AutoCAD has saved it); community model `<community code>_<code>_<Name>.dxf`; lot plan
   `P<phase>-<block>-<lot>_<code>_<Name>_<facade>_<swing>.dxf` with `_plot-plan.pdf` and `_permit-set.pdf`.
 - Rooms: `ROOM_TAG` block (NAME, SIZE, AREA) plus a closed polyline on `A-AREA` (no-plot) with XDATA app
   `PLANLIB`: [zone id, zone type, area]. Room areas must sum to heated SF.
@@ -245,9 +274,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
   `003_attribute_map.sql`, `004_library_view.sql` (web read model), `005_rls.sql` (row level security),
   `006_app.sql` (app areas, see Architecture), `007_renderings.sql`, `008_forma.sql` (Forma links: `acc_folders`,
-  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding), `010_community_files.sql` (community Forma links), `011_takeoff.sql` (takeoff file role, `v_forma` folder), `012_plan_intake.sql` (`plan_add()`, `v_library` assets), `013_build.sql` (community site plan, lot sale `lot_sell()`, Forma Build ids `build_record()`, `field_items` and `field_record()`, `v_community_health`), `014_forma_takeoff.sql` (measured quantities: `takeoff_record()`, `v_takeoff`).
+  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding), `010_community_files.sql` (community Forma links), `011_takeoff.sql` (takeoff file role, `v_forma` folder), `012_plan_intake.sql` (`plan_add()`, `v_library` assets), `013_build.sql` (community site plan, lot sale `lot_sell()`, Forma Build ids `build_record()`, `field_items` and `field_record()`, `v_community_health`), `014_forma_takeoff.sql` (measured quantities: `takeoff_record()`, `v_takeoff`), `015_forma_sync.sql` (DWG conversion and new versions from Forma: `service_tokens`, `forma_converted()`, `forma_version_record()`; `webhook_events` is in 001).
   Then a customer seed. Supabase project `plat` (ref
-  `nunifwhnaadjiqrrjbxr`) has 001, 003-014 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
+  `nunifwhnaadjiqrrjbxr`) has 001, 003-015 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
   costs, health, activity). `examples.sql` has
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
   `snapshot.sh` exports `v_library`, `v_communities` and `v_activity` to the web app's bundled snapshots.
@@ -273,7 +302,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `costs.sql` (cost items, `unit_costs.json` simulated Houston prices with division factors, quantities),
   `health.sql` (audit run: checks, similarity, findings) and `activity.sql` (Home feed history).
   Rebuild order: `build_catalog.py`, `make_seed.py`, `build_community.py`, `build_directory.py`,
-  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `010`, `011`, `012`, `013`, `014`, `seed.sql`,
+  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `010`, `011`, `012`, `013`, `014`, `015`, `seed.sql`,
   `communities/grand-magnolia.sql`, `communities/directory.sql`, `costs.sql`, `health.sql`, `activity.sql`,
   `samples_takeoff.sql` (generated quantities of the sample plans once added; `make_samples.py --sql-only`), then
   `db/snapshot.sh`. All of them are idempotent and can be re-run.

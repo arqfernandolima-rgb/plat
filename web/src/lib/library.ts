@@ -249,6 +249,27 @@ export async function getCommunity(slug: string) {
   return (await getCommunities()).find((c) => c.slug === slug);
 }
 
+export type TakeoffInfo = {
+  plan_code: string;
+  takeoff: { project?: string; package_id?: string; package_name?: string; url?: string; synced_at?: string; rows?: number;
+    items?: number; types?: number; set_up_at?: string };
+  measured: { item: string; description: string; unit: string; facade: string; option: string; qty: number; generated: number | null }[];
+};
+
+/** The plan's package in Forma Takeoff and what was measured there, if it has one. */
+export async function getTakeoff(code: string): Promise<TakeoffInfo | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(DATA_TAG);
+  if (!supabase()) return null;
+  try {
+    const [r] = await rows<TakeoffInfo>(`v_takeoff?select=plan_code,takeoff,measured&plan_code=eq.${encodeURIComponent(code)}`);
+    return r ?? null;
+  } catch {
+    return null; // a database without db/014_forma_takeoff.sql yet
+  }
+}
+
 /** Community health (sold lots, field issues and RFIs, out-of-date models) for the page and the Forma Insights card. */
 export async function getCommunityHealth(slug: string): Promise<CommunityHealth | null> {
   "use cache";

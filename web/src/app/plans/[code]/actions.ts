@@ -1,0 +1,40 @@
+"use server";
+
+import { updateTag } from "next/cache";
+import { readTakeoff, setupTakeoff } from "@/lib/aps/forma-takeoff";
+import { accessToken, readSession } from "@/lib/aps/session";
+import { DATA_TAG } from "@/lib/library";
+
+type Step = { ok: boolean; message: string };
+const fail = (message: string): Step => ({ ok: false, message });
+
+/** Publishes the cost items as a classification and creates the plan's package in Forma Takeoff. */
+export async function setUpTakeoff(code: string): Promise<Step> {
+  const session = await readSession();
+  if (!session) return fail("Sign in with Autodesk first.");
+  try {
+    const r = await setupTakeoff(await accessToken(), code, session.user ?? "Autodesk user");
+    updateTag(DATA_TAG);
+    if (!r.ok) return fail(r.error ?? "Forma said no.");
+    const s = r.summary as { package: string; classification: string };
+    return { ok: true, message: `Package ${s.package} is ready in Forma Takeoff, classified with ${s.classification}.` };
+  } catch (e) {
+    return fail((e as Error).message);
+  }
+}
+
+/** Reads the measured quantities back from Forma Takeoff. */
+export async function readTakeoffBack(code: string): Promise<Step> {
+  const session = await readSession();
+  if (!session) return fail("Sign in with Autodesk first.");
+  try {
+    const r = await readTakeoff(await accessToken(), code, session.user ?? "Autodesk user");
+    updateTag(DATA_TAG);
+    if (!r.ok) return fail(r.error ?? "Forma said no.");
+    const s = r.summary as { types: number; items: number; lines: number; skipped: string[] };
+    return { ok: true, message: `${s.items} takeoff items in ${s.types} types became ${s.lines} quantity lines`
+      + (s.skipped.length ? `; not classified with a cost item: ${s.skipped.join(", ")}.` : ".") };
+  } catch (e) {
+    return fail((e as Error).message);
+  }
+}

@@ -2,14 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { readSession } from "@/lib/aps/session";
 import {
-  type Template, assetsFor, baths, beds, costRange, day, feet, garage, getApprovedRenderings, getForma, getLibrary, getTemplate, keeps, moneyRange, openIssues, usedIn,
+  type TakeoffInfo, type Template, getTakeoff, assetsFor, baths, beds, costRange, day, feet, garage, getApprovedRenderings, getForma, getLibrary, getTemplate, keeps, moneyRange, openIssues, usedIn,
   sf, statusLabel, stories,
 } from "@/lib/library";
 import { link, Score, SectionTitle } from "../../ui";
 import { DecideForm } from "../review/decide";
 import { CostBreakdown } from "./cost";
 import { StyleStrip } from "./styles";
+import { TakeoffButtons } from "./takeoff";
+
+export const maxDuration = 120; // reading a takeoff package walks its types and items
 
 export async function generateStaticParams() {
   const { templates } = await getLibrary();
@@ -123,6 +128,8 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
                 styles={Object.fromEntries(t.facades.map((f) => [f.label, f.style]))} />
             </section>
           )}
+
+          <TakeoffSection code={t.plan_code} info={await getTakeoff(t.plan_code)} />
 
           <HealthSection t={t} library={(await getLibrary()).templates} />
 
@@ -349,4 +356,65 @@ function HealthSection({ t, library }: { t: Template; library: Template[] }) {
       )}
     </section>
   );
+}
+
+const qtyFmt = (n: number) => Math.round(n).toLocaleString("en-US");
+
+/** The plan's package in Forma Takeoff: set it up, read the estimator's quantities back, compare with the generated ones. */
+function TakeoffSection({ code, info }: { code: string; info: TakeoffInfo | null }) {
+  const tk = info?.takeoff ?? {};
+  const measured = info?.measured ?? [];
+  return (
+    <section className="mt-14 scroll-mt-6" id="takeoff" aria-labelledby="takeoff-title">
+      <SectionTitle id="takeoff-title" aside={tk.url ? <a href={tk.url} target="_blank" rel="noreferrer" className={link}>Package {tk.package_name} in Forma Takeoff</a> : undefined}>
+        Forma Takeoff
+      </SectionTitle>
+      <p className="mt-3 max-w-3xl text-graphite">
+        {tk.package_id
+          ? <>Estimators measure the sheets in Forma Takeoff with types classified by Plat&apos;s cost items; reading the package
+              back replaces the generated quantities with the measured ones (facade from the elevation sheet, options from the type
+              name) and prices them with the division&apos;s unit costs.</>
+          : <>Publishes Plat&apos;s cost items to the plan library project as a classification and creates this plan&apos;s takeoff
+              package, ready for an estimator to measure its sheets.</>}
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <Suspense fallback={null}><TakeoffControls code={code} ready={Boolean(tk.package_id)} /></Suspense>
+        {tk.synced_at && <span className="text-sm text-graphite">Read {day(tk.synced_at)}: {tk.items ?? 0} takeoff items in {tk.types ?? 0} types</span>}
+      </div>
+      {measured.length > 0 && (
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full min-w-[36rem] text-left">
+            <thead className="text-sm text-graphite">
+              <tr className="border-b border-ink">
+                {["Cost item", "Facade or option", "Measured", "Generated", "Difference"].map((h, i) => (
+                  <th key={h} scope="col" className={`py-2 font-normal ${i > 1 ? "pl-4 text-right" : "pr-3"}`}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {measured.map((m) => {
+                const diff = m.generated ? (m.qty - m.generated) / m.generated : null;
+                return (
+                  <tr key={`${m.item}-${m.facade}-${m.option}`} className="border-b border-poche/60">
+                    <td className="py-2 pr-3">{m.description}</td>
+                    <td className="py-2 pr-3 text-graphite">{m.option || (m.facade ? `Facade ${m.facade}` : "Every facade")}</td>
+                    <td className="py-2 pl-4 text-right">{qtyFmt(m.qty)} {m.unit}</td>
+                    <td className="py-2 pl-4 text-right text-graphite">{m.generated != null ? `${qtyFmt(m.generated)} ${m.unit}` : "None"}</td>
+                    <td className={`py-2 pl-4 text-right ${diff != null && Math.abs(diff) > 0.1 ? "font-semibold" : "text-graphite"}`}>
+                      {diff == null ? "–" : `${diff > 0 ? "+" : ""}${Math.round(diff * 100)}%`}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+async function TakeoffControls({ code, ready }: { code: string; ready: boolean }) {
+  const session = await readSession();
+  return <TakeoffButtons code={code} ready={ready} signedIn={Boolean(session)} />;
 }

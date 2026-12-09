@@ -113,6 +113,18 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   (console header) simulates an architect's edit: cloud AutoCAD runs script lines (e.g. a STRETCH) on the latest version
   and saves a new DWG version that the webhook reads like any other. Bayberry 2186 is the live example (rear stretched
   2 ft: 2,185 -> 2,265 sf, version 3).
+- **Takeoff workbooks edited in Forma.** A new version of a plan's takeoff workbook (Excel through Desktop Connector, or
+  an upload) comes in on the same webhook: `processVersion()` reads the Takeoff sheet (`readTakeoffWorkbook()` in
+  `lib/takeoff.ts` over `readSheet()` in `lib/xlsx.ts`, columns found by header name, Excel's shared strings or Plat's
+  inline strings) and `takeoff_workbook_record()` (`db/016`) compares it: a unit cost that differs from the division's
+  price changes it for the whole division (`unit_costs`, `edited_at`/`edited_by`), a quantity that differs changes that
+  plan's line (`template_quantities`); it records the version, posts "Cost update" to the feed and puts `extra.cost_update`
+  on every repriced plan (the plan page's cost section shows it, via `v_forma.cost_update`). The hook then publishes the
+  repriced plans' workbooks again (`republishTakeoffs()`, `publishLibrary(..., [codes])`), so every workbook in Forma
+  carries the new price. The plan page's "Check Forma for a new version" reads workbooks too. `/api/aps/edit` with
+  `{item, cells: {"H17": 9.75}}` sets cells of the Takeoff sheet and uploads a new version (`patchCells()`), standing in
+  for an estimator. Live example: Houston brick veneer $8.50-$11.00 -> $9.75-$12.50 per sf from Bayberry's workbook
+  (version 2): 10 Houston plans repriced, 10 workbooks versioned in 23 s.
 - **Showcases: lot sale, Forma Build, Forma Takeoff, Insights card.** A builder runs the business in other systems, so
   these show how Plat would connect, not a full workflow. Sell a lot (`/communities/<slug>`, open lots from
   `communities.site` blocks; `lib/aps/lots.ts`): pick plan, facade, swing and options -> the Python function
@@ -136,8 +148,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   shows measured vs. drawing. Bayberry 2186 is the live example (slab 2,571 sf vs 2,625, Facade P front brick 231 sf vs
   197). `/api/aps` is a Forma API console for the signed-in user (POST `{method, path, body}` with header
   `x-plat-console: 1`, paths under construction/, data/v1/, project/v1/, bim360/docs/v1/; logged as `[plat-console]`).
-- **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Pages: Home feed (`/`: key numbers,
-  what changed, active projects, needs review, library health), Plan Library (`/plans`, search with state,
+- **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Pages: Home (`/`: a headline sentence with
+  the key numbers as links, the plans in the news as renderings (newest event biggest, archive copies left out), what
+  changed with plan or community thumbnails, active projects with their pictures, needs review, library health), Plan Library (`/plans`, search with state,
   price and health filters; plans carry only the states they are used in, no community or city), plan detail
   (`/plans/<code>`: cost to build per facade/option, takeoff in Forma, used in (states),
   library health with decisions), review queue (`/plans/review`), renderings (`/plans/renderings`: generate queue,
@@ -274,9 +287,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
   `003_attribute_map.sql`, `004_library_view.sql` (web read model), `005_rls.sql` (row level security),
   `006_app.sql` (app areas, see Architecture), `007_renderings.sql`, `008_forma.sql` (Forma links: `acc_folders`,
-  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding), `010_community_files.sql` (community Forma links), `011_takeoff.sql` (takeoff file role, `v_forma` folder), `012_plan_intake.sql` (`plan_add()`, `v_library` assets), `013_build.sql` (community site plan, lot sale `lot_sell()`, Forma Build ids `build_record()`, `field_items` and `field_record()`, `v_community_health`), `014_forma_takeoff.sql` (measured quantities: `takeoff_record()`, `v_takeoff`), `015_forma_sync.sql` (DWG conversion and new versions from Forma: `service_tokens`, `forma_converted()`, `forma_version_record()`; `webhook_events` is in 001).
+  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding), `010_community_files.sql` (community Forma links), `011_takeoff.sql` (takeoff file role, `v_forma` folder), `012_plan_intake.sql` (`plan_add()`, `v_library` assets), `013_build.sql` (community site plan, lot sale `lot_sell()`, Forma Build ids `build_record()`, `field_items` and `field_record()`, `v_community_health`), `014_forma_takeoff.sql` (measured quantities: `takeoff_record()`, `v_takeoff`), `015_forma_sync.sql` (DWG conversion and new versions from Forma: `service_tokens`, `forma_converted()`, `forma_version_record()`; `webhook_events` is in 001), `016_takeoff_sync.sql` (takeoff workbooks edited in Forma: `takeoff_workbook_record()`, `v_forma.cost_update`).
   Then a customer seed. Supabase project `plat` (ref
-  `nunifwhnaadjiqrrjbxr`) has 001, 003-015 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
+  `nunifwhnaadjiqrrjbxr`) has 001, 003-016 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
   costs, health, activity). `examples.sql` has
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
   `snapshot.sh` exports `v_library`, `v_communities` and `v_activity` to the web app's bundled snapshots.
@@ -302,7 +315,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `costs.sql` (cost items, `unit_costs.json` simulated Houston prices with division factors, quantities),
   `health.sql` (audit run: checks, similarity, findings) and `activity.sql` (Home feed history).
   Rebuild order: `build_catalog.py`, `make_seed.py`, `build_community.py`, `build_directory.py`,
-  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `010`, `011`, `012`, `013`, `014`, `015`, `seed.sql`,
+  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `010`, `011`, `012`, `013`, `014`, `015`, `016`, `seed.sql`,
   `communities/grand-magnolia.sql`, `communities/directory.sql`, `costs.sql`, `health.sql`, `activity.sql`,
   `samples_takeoff.sql` (generated quantities of the sample plans once added; `make_samples.py --sql-only`), then
   `db/snapshot.sh`. All of them are idempotent and can be re-run.

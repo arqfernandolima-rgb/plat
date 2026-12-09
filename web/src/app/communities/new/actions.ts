@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { type CheckResult } from "@/lib/aps/checks";
+import { registerHooks } from "@/lib/aps/forma-sync";
 import {
   copyModels, createProject, formaOptions, loadCommunity, onboardRpc, projectReady, setupFolders, STATES,
 } from "@/lib/aps/onboard";
@@ -112,8 +113,11 @@ export async function runFinish(id: string): Promise<Step> {
   if (!session) return fail("Sign in with Autodesk first (Forma setup page).");
   try {
     const r = await onboardRpc({ action: "done", id, actor: session.user ?? "Plat" });
+    // the new project gets its Forma webhook, so versions saved there come back to Plat (same as Forma setup, step 9)
+    const hooks = await registerHooks(await accessToken(), `${await siteOrigin()}/api/forma/hook`).catch(() => null);
     updateTag(DATA_TAG);
-    return { ok: true, message: "Onboarded.", summary: { slug: r.slug } };
+    return { ok: true, message: hooks?.ok ? "Onboarded; new versions saved in Forma come back to Plat." : "Onboarded.",
+      summary: { slug: r.slug } };
   } catch (e) {
     return fail((e as Error).message);
   }

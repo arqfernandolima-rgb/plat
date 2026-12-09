@@ -266,7 +266,7 @@ export function Wizard({ plans, divisions, states, takenCodes, prefill, homeHub,
             <li key={s} className="shrink-0">
               <button type="button" disabled={!can} onClick={() => setStep(i)} aria-current={step === i ? "step" : undefined}
                 className={`flex w-full items-baseline gap-3 py-2 pr-3 text-left ${step === i ? "text-ink" : "text-graphite"} ${can ? "hover:text-ink" : ""}`}>
-                <span className={`condensed grid h-7 w-7 shrink-0 place-items-center border text-sm font-semibold ${step === i ? "border-ink bg-ink text-paper" : "border-poche"}`}>{i + 1}</span>
+                <span className={`lettering grid h-7 w-7 shrink-0 place-items-center border text-sm font-semibold ${step === i ? "border-ink bg-ink text-paper" : "border-poche"}`}>{i + 1}</span>
                 <span>
                   <span className={`block ${step === i ? "font-semibold" : ""}`}>{s}</span>
                   {summaries[i] && <span className="hidden text-sm text-graphite lg:block">{summaries[i]}</span>}
@@ -373,7 +373,7 @@ export function Wizard({ plans, divisions, states, takenCodes, prefill, homeHub,
               </div>
             )}
             <div className="mt-8">
-                <h3 className="condensed text-xl font-semibold">What happens next</h3>
+                <h3 className="lettering text-xl font-semibold">What happens next</h3>
                 <ul className="mt-2 flex flex-col gap-1.5">
                   <li>{project ? "Reuses the project" : <>Creates <span className="font-semibold">{projectName}</span>{currentHub ? ` in ${currentHub.name}` : ""}</>}
                     {form.city && <> at {[form.address_line, form.city, form.state, form.postal_code].filter(Boolean).join(", ")}</>}, with you as project admin.</li>
@@ -388,7 +388,7 @@ export function Wizard({ plans, divisions, states, takenCodes, prefill, homeHub,
 
         {step === 3 && (
           <section aria-labelledby="run">
-            <h2 id="run" className="condensed border-b border-ink pb-2 text-3xl font-semibold tracking-tight">
+            <h2 id="run" className="lettering border-b border-ink pb-2 text-3xl font-semibold tracking-tight">
               {result ? `${form.name} is in Forma` : `Onboarding ${form.name}`}
             </h2>
             <ol className="mt-4" aria-live="polite">
@@ -430,7 +430,7 @@ function Panel({ title, problems, back, next, nextLabel, children }: {
   const [tried, setTried] = useState(false);
   return (
     <section aria-labelledby="panel">
-      <h2 id="panel" className="condensed border-b border-ink pb-2 text-3xl font-semibold tracking-tight">{title}</h2>
+      <h2 id="panel" className="lettering border-b border-ink pb-2 text-3xl font-semibold tracking-tight">{title}</h2>
       <div className="mt-6">{children}</div>
       {tried && problems.length > 0 && (
         <ul role="alert" className="mt-6 border-l-4 border-ink bg-trace px-4 py-3">
@@ -516,7 +516,7 @@ function ModelPicker({ plans, division, chosen, onChange }: {
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <input type="checkbox" className="sr-only" checked={on} disabled={!p.inForma} onChange={() => toggle(p.code)} />
-                  <span className="condensed text-xl font-semibold">{p.name}</span>
+                  <span className="lettering text-xl font-semibold">{p.name}</span>
                   <span className="text-sm text-graphite">{p.code}</span>
                 </div>
                 <p className="text-sm text-graphite">

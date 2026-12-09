@@ -67,14 +67,14 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
     <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b border-ink pb-4">
       <div>
         <p className="text-graphite">{[t.collection, `${t.division.name} (${t.division.code})`].filter(Boolean).join(", ")}</p>
-        <h1 className="condensed mt-1 text-6xl font-semibold leading-none tracking-tight">{t.plan_name}</h1>
-        <p className="condensed mt-2 text-xl">
+        <h1 className="lettering mt-1 text-6xl font-semibold leading-none tracking-tight">{t.plan_name}</h1>
+        <p className="lettering mt-2 text-xl">
           Plan {t.plan_code}, revision {t.revision}
           <span className="ml-3 bg-npblue px-2 py-0.5 text-base">{statusLabel[t.status]}</span>
         </p>
         {t.legacy && <p className="mt-2 text-sm text-graphite">Legacy import from a division archive.</p>}
       </div>
-      <p className="condensed text-xl sm:text-right">
+      <p className="lettering text-xl sm:text-right">
         {sf(t.heated_sf)} sf, {stories(t)}<br />
         {beds(t)} bedrooms, {baths(t)} baths, {t.garage_bays ? `${garage(t)} garage` : "no garage"}
       </p>
@@ -93,18 +93,18 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
       <div className="mt-14 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
           <section aria-labelledby="plan">
-            <h2 id="plan" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
+            <h2 id="plan" className="lettering border-b border-ink pb-2 text-2xl font-semibold">
               {plans.length > 1 ? "Floor plans" : "Floor plan"}{" "}
               <span className="font-normal text-graphite">{plans.map((p) => `A1.${p.level - 1}`).join(", ") || "A1.0"}</span>
             </h2>
             {plans.length ? (
-              <div className={`mt-6 grid items-start gap-8 ${plans.length > 1 ? "sm:grid-cols-2" : ""}`}>
+              <div className={`mt-6 grid grid-cols-1 items-start gap-8 ${plans.length > 1 ? "sm:grid-cols-2" : ""}`}>
                 {plans.map((p) => (
                   <figure key={p.src} className="min-w-0">
                     <Image src={p.src} width={p.w} height={p.h} alt={`${t.plan_name} ${p.label.toLowerCase()} plan`}
                       className="mx-auto h-auto max-h-[44rem] w-auto max-w-full object-contain" />
                     {plans.length > 1 && (
-                      <figcaption className="condensed mt-3 border-t border-poche pt-2 text-lg">
+                      <figcaption className="lettering mt-3 border-t border-poche pt-2 text-lg">
                         {p.label} <span className="text-graphite">A1.{p.level - 1}, {sf(levelArea(p.level))} sf heated</span>
                       </figcaption>
                     )}
@@ -139,7 +139,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
           <HealthSection t={t} library={(await getLibrary()).templates} />
 
           <section className="mt-14" aria-labelledby="rooms">
-            <h2 id="rooms" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
+            <h2 id="rooms" className="lettering border-b border-ink pb-2 text-2xl font-semibold">
               Room schedule <span className="font-normal text-graphite">{heated.length} heated rooms</span>
             </h2>
             <table className="mt-2 w-full text-left">
@@ -154,7 +154,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
                 <tbody key={lv}>
                   {levels.length > 1 && (
                     <tr>
-                      <th colSpan={3} scope="rowgroup" className="condensed pb-1 pt-5 text-lg font-semibold">
+                      <th colSpan={3} scope="rowgroup" className="lettering pb-1 pt-5 text-lg font-semibold">
                         {lv === 1 ? "First floor" : "Second floor"}
                       </th>
                     </tr>
@@ -162,8 +162,8 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
                   {t.rooms.filter((r) => r.level === lv).map((r) => (
                     <tr key={r.id} className="border-b border-poche/60">
                       <td className="py-2">{r.name}{r.type === "uncond" && <span className="text-graphite"> (unheated)</span>}</td>
-                      <td className="condensed py-2 text-lg">{r.w_ft && r.d_ft ? `${feetIn(Number(r.w_ft))} x ${feetIn(Number(r.d_ft))}` : "–"}</td>
-                      <td className="condensed py-2 text-right text-lg">{sf(Math.round(Number(r.area_sf)))} sf</td>
+                      <td className="lettering py-2 text-lg">{r.w_ft && r.d_ft ? `${feetIn(Number(r.w_ft))} x ${feetIn(Number(r.d_ft))}` : "–"}</td>
+                      <td className="lettering py-2 text-right text-lg">{sf(Math.round(Number(r.area_sf)))} sf</td>
                     </tr>
                   ))}
                 </tbody>
@@ -173,7 +173,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
 
           {t.options.length > 0 && (
             <section className="mt-14" aria-labelledby="options">
-              <h2 id="options" className="condensed border-b border-ink pb-2 text-2xl font-semibold">Options</h2>
+              <h2 id="options" className="lettering border-b border-ink pb-2 text-2xl font-semibold">Options</h2>
               <ul className="mt-2">
                 {t.options.map((o) => (
                   <li key={o.code} className="flex justify-between gap-4 border-b border-poche/60 py-2">
@@ -196,7 +196,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
             ))}
           </dl>
 
-          <h2 className="condensed mt-8 text-xl font-semibold">In Forma</h2>
+          <h2 className="lettering mt-8 text-xl font-semibold">In Forma</h2>
           {forma?.folder?.url ? (
             <>
               <a href={forma.folder.url} target="_blank" rel="noreferrer"
@@ -224,7 +224,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
             <p className="mt-2 border-t border-ink pt-2 text-graphite">Not in the plan library project yet. Publishing it is step 7 of Forma setup.</p>
           )}
 
-          <h2 className="condensed mt-8 text-xl font-semibold">Files</h2>
+          <h2 className="lettering mt-8 text-xl font-semibold">Files</h2>
           <ul className="mt-2 border-t border-ink">
             {files.map((f) => (
               <li key={f.href} className="border-b border-poche/60">
@@ -277,19 +277,19 @@ function HealthSection({ t, library }: { t: Template; library: Template[] }) {
                         <span className="absolute inset-y-0 left-0 bg-ink" style={{ width: `${(a.earned / a.points) * 100}%` }} />
                       </span>
                     </td>
-                    <td className="condensed w-20 py-2 text-right text-lg">{Number(a.earned)} / {Number(a.points)}</td>
+                    <td className="lettering w-20 py-2 text-right text-lg">{Number(a.earned)} / {Number(a.points)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <div>
-            <h3 className="condensed text-lg font-semibold">What is missing</h3>
+            <h3 className="lettering text-lg font-semibold">What is missing</h3>
             {h.missing.length ? (
               <ul className="mt-2">
                 {h.missing.map((m) => (
                   <li key={m.code} className="border-b border-poche/60 py-2">
-                    {m.label} <span className="condensed text-graphite">−{Number(m.missing)}</span>
+                    {m.label} <span className="lettering text-graphite">−{Number(m.missing)}</span>
                     {m.detail && <span className="block text-sm text-graphite">{m.detail}</span>}
                   </li>
                 ))}
@@ -300,7 +300,7 @@ function HealthSection({ t, library }: { t: Template; library: Template[] }) {
       )}
       {(t.similar?.length ?? 0) > 0 && (
         <>
-          <h3 className="condensed mt-8 text-lg font-semibold">Similar plans</h3>
+          <h3 className="lettering mt-8 text-lg font-semibold">Similar plans</h3>
           <ul className="mt-2">
             {t.similar!.map((s) => {
               const same = (s.parts.plan ?? 0) >= 0.92;
@@ -328,7 +328,7 @@ function HealthSection({ t, library }: { t: Template; library: Template[] }) {
       )}
       {(t.decisions?.length ?? 0) > 0 && (
         <>
-          <h3 className="condensed mt-8 text-lg font-semibold">Decisions</h3>
+          <h3 className="lettering mt-8 text-lg font-semibold">Decisions</h3>
           <ul className="mt-2">
             {t.decisions!.map((d, i) => (
               <li key={i} className="border-b border-poche/60 py-2">
@@ -343,7 +343,7 @@ function HealthSection({ t, library }: { t: Template; library: Template[] }) {
       )}
       {(t.tasks?.filter((x) => x.status === "open").length ?? 0) > 0 && (
         <>
-          <h3 className="condensed mt-8 text-lg font-semibold">Open tasks</h3>
+          <h3 className="lettering mt-8 text-lg font-semibold">Open tasks</h3>
           <ul className="mt-2">
             {t.tasks!.filter((x) => x.status === "open").map((x, i) => (
               <li key={i} className="flex justify-between gap-4 border-b border-poche/60 py-2">
@@ -356,7 +356,7 @@ function HealthSection({ t, library }: { t: Template; library: Template[] }) {
       )}
       {issues.length > 0 && (
         <div className="mt-8 max-w-xl border border-ink p-4">
-          <h3 className="condensed text-lg font-semibold">Needs a decision</h3>
+          <h3 className="lettering text-lg font-semibold">Needs a decision</h3>
           <ul className="mt-1 text-sm text-graphite">
             {issues.map((f, i) => <li key={i}>{f.message}</li>)}
           </ul>

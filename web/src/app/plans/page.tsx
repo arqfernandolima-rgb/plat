@@ -16,7 +16,7 @@ export default function LibraryPage({ searchParams }: PageProps<"/plans">) {
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <h1 className="condensed text-5xl font-semibold tracking-tight sm:text-6xl">Plan Library</h1>
+          <h1 className="lettering text-5xl font-semibold tracking-tight sm:text-6xl">Plan Library</h1>
           <p className="mt-3 max-w-2xl text-lg text-graphite">
             Every plan the builder owns, whichever division drew it, with its facades, drawing set, cost range and the
             states it&apos;s used in.
@@ -44,7 +44,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/plans">["se
     <>
       <SearchForm query={query} states={states} />
       <div className="mt-10 flex flex-wrap items-baseline justify-between gap-4 border-b border-ink pb-2">
-        <p className="condensed text-xl font-semibold">
+        <p className="lettering text-xl font-semibold">
           {hits.length} {hits.length === 1 ? "plan" : "plans"}
           {filtered && <span className="font-normal text-graphite"> of {templates.length}</span>}
         </p>
@@ -123,7 +123,7 @@ function Card({ t, renderings, inForma }: { t: Template; renderings: Record<stri
   const cost = costRange(t);
   const states = usedIn(t);
   const specs: [string, string][] = [
-    ["Beds", beds(t)], ["Baths", baths(t)], ["Garage", garage(t)], ["Heated", `${sf(t.heated_sf)} sf`],
+    ["Beds", beds(t)], ["Baths", baths(t)], ["Garage", garage(t)], ["Heated sf", sf(t.heated_sf)],
     ["Lot", feet(t.min_lot_width_ft)],
   ];
   return (
@@ -142,10 +142,10 @@ function Card({ t, renderings, inForma }: { t: Template; renderings: Record<stri
           {inForma && <span className="absolute left-0 top-0 bg-paper/90 px-2 py-0.5 text-xs text-ink">In Forma</span>}
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-3">
-          <h2 className="condensed text-3xl font-semibold tracking-tight group-hover:underline group-hover:decoration-npblue group-hover:decoration-4 group-hover:underline-offset-4">
+          <h2 className="lettering text-3xl font-semibold tracking-tight group-hover:underline group-hover:decoration-npblue group-hover:decoration-4 group-hover:underline-offset-4">
             {t.plan_name}
           </h2>
-          <span className="condensed shrink-0 text-lg text-graphite">
+          <span className="lettering shrink-0 text-lg text-graphite">
             {t.status !== "released" && <span className="mr-2 bg-npblue px-1.5 py-0.5 text-sm text-ink">{statusLabel[t.status]}</span>}
             {t.plan_code}
           </span>
@@ -153,16 +153,16 @@ function Card({ t, renderings, inForma }: { t: Template; renderings: Record<stri
         <p className="text-graphite">
           {[t.collection, t.division.name, stories(t)].filter(Boolean).join(", ")}
         </p>
-        <dl className="mt-3 grid grid-cols-5 border-t border-ink">
+        <dl className="mt-3 grid grid-cols-[1fr_1fr_1.25fr_1.4fr_1fr] border-t border-ink">
           {specs.map(([k, v]) => (
             <div key={k} className="border-r border-poche py-2 pr-2 last:border-r-0 [&:not(:first-child)]:pl-2">
               <dt className="text-xs text-graphite">{k}</dt>
-              <dd className="condensed text-lg font-semibold">{v}</dd>
+              <dd className="lettering whitespace-nowrap text-lg font-semibold">{v}</dd>
             </div>
           ))}
         </dl>
         <div className="flex items-baseline justify-between gap-3 border-t border-poche pt-2">
-          <span className="condensed text-lg">{cost ? moneyRange(cost) : <span className="text-graphite">No cost yet</span>}
+          <span className="lettering text-lg">{cost ? moneyRange(cost) : <span className="text-graphite">No cost yet</span>}
             {cost && <span className="ml-1 text-sm text-graphite">to build</span>}</span>
           <Score health={t.health} size="sm" />
         </div>

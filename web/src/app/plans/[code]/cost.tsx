@@ -24,8 +24,8 @@ export function CostBreakdown({ cost, sf, options, styles }: {
             <th scope="col" className="w-40 py-2 font-normal text-graphite">Category</th>
             {facades.map((f) => (
               <th key={f.label} scope="col" className="py-2 pl-4 text-right font-normal">
-                <span className="condensed block text-sm text-graphite">Facade {f.label}</span>
-                <span className="condensed block font-semibold">{styles[f.label] ?? ""}</span>
+                <span className="lettering block text-sm text-graphite">Facade {f.label}</span>
+                <span className="lettering block font-semibold">{styles[f.label] ?? ""}</span>
               </th>
             ))}
           </tr>
@@ -36,7 +36,7 @@ export function CostBreakdown({ cost, sf, options, styles }: {
               <th scope="row" className="py-2 font-normal">{r.name}</th>
               {r.cells.map((c, i) => (
                 <td key={i} className="py-2 pl-4 text-right">
-                  <span className="condensed text-lg">{k(c.low)}–{k(c.high)}</span>
+                  <span className="lettering text-lg">{k(c.low)}–{k(c.high)}</span>
                   <span className="relative ml-auto mt-1 block h-1.5 w-full max-w-40" aria-hidden>
                     <span className="absolute inset-y-0 bg-ink" style={{ left: 0, width: `${(c.low / max) * 100}%` }} />
                     <span className="absolute inset-y-0 bg-poche" style={{ left: `${(c.low / max) * 100}%`, width: `${((c.high - c.low) / max) * 100}%` }} />
@@ -46,10 +46,10 @@ export function CostBreakdown({ cost, sf, options, styles }: {
             </tr>
           ))}
           <tr className="border-b border-ink">
-            <th scope="row" className="condensed py-3 text-lg font-semibold">Total</th>
+            <th scope="row" className="lettering py-3 text-lg font-semibold">Total</th>
             {facades.map((f) => (
               <td key={f.label} className="py-3 pl-4 text-right">
-                <span className="condensed block text-2xl font-semibold">{k(f.low)}–{k(f.high)}</span>
+                <span className="lettering block text-2xl font-semibold">{k(f.low)}–{k(f.high)}</span>
                 <span className="block text-sm text-graphite">${Math.round(f.low / sf)}–${Math.round(f.high / sf)} per sf</span>
               </td>
             ))}
@@ -58,12 +58,12 @@ export function CostBreakdown({ cost, sf, options, styles }: {
       </table>
       {cost.options.length > 0 && (
         <>
-          <h3 className="condensed mt-6 text-lg font-semibold">Options, any facade</h3>
+          <h3 className="lettering mt-6 text-lg font-semibold">Options, any facade</h3>
           <ul className="mt-1">
             {cost.options.map((o) => (
               <li key={o.code} className="flex justify-between gap-4 border-b border-poche/60 py-2">
                 <span>{options.find((x) => x.code === o.code)?.label ?? o.code}</span>
-                <span className="condensed text-lg">+${o.low.toLocaleString("en-US")}–${o.high.toLocaleString("en-US")}</span>
+                <span className="lettering text-lg">+${o.low.toLocaleString("en-US")}–${o.high.toLocaleString("en-US")}</span>
               </li>
             ))}
           </ul>

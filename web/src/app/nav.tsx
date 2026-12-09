@@ -14,8 +14,8 @@ export function SiteHeader({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   if (path.startsWith("/cards/")) return null;
   return (
-    <header className="border-b border-ink">
-      <div className="mx-auto flex w-full max-w-7xl items-baseline gap-8 px-4 py-3 sm:px-6">{children}</div>
+    <header className="site-header bg-ink text-paper">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 sm:gap-x-8 py-3 sm:px-6">{children}</div>
     </header>
   );
 }
@@ -23,18 +23,18 @@ export function SiteHeader({ children }: { children: React.ReactNode }) {
 export function Nav() {
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="flex flex-1 items-baseline gap-6 text-sm">
+    <nav aria-label="Main" className="flex flex-1 flex-wrap items-baseline gap-x-4 gap-y-1 sm:gap-x-6 text-[15px]">
       {LINKS.map((l) => {
         const on = l.match(path);
         return (
           <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}
-            className={on ? "underline decoration-npblue decoration-4 underline-offset-8" : "text-graphite hover:text-ink"}>
+            className={on ? "underline decoration-npblue decoration-[3px] underline-offset-[6px]" : "hover:underline hover:decoration-npblue hover:decoration-[3px] hover:underline-offset-[6px]"}>
             {l.label}
           </Link>
         );
       })}
       <Link href="/admin" aria-current={path.startsWith("/admin") ? "page" : undefined}
-        className={`ml-auto ${path.startsWith("/admin") ? "underline decoration-npblue decoration-4 underline-offset-8" : "text-graphite hover:text-ink"}`}>
+        className={`ml-auto ${path.startsWith("/admin") ? "underline decoration-npblue decoration-[3px] underline-offset-[6px]" : "text-[#cfcfcf] hover:text-paper"}`}>
         Forma setup
       </Link>
     </nav>

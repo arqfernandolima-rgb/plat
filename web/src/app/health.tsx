@@ -54,7 +54,7 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-US", {
 function Count({ n, label, note, level }: { n: number; label: string; note: string; level: Attention }) {
   return (
     <div className="min-w-0">
-      <p className="condensed text-3xl font-semibold leading-none">{n}</p>
+      <p className="lettering text-3xl font-semibold leading-none">{n}</p>
       <p className="mt-1 text-sm leading-tight">{label}</p>
       <p className="mt-0.5"><Chip level={level}>{note}</Chip></p>
     </div>
@@ -70,7 +70,7 @@ export function HealthPanel({ h, compact = false, plat }: { h: CommunityHealth; 
       <div className="flex flex-col gap-4">
         <div>
           <p>
-            <span className="condensed text-3xl font-semibold">{h.sold}</span>
+            <span className="lettering text-3xl font-semibold">{h.sold}</span>
             <span className="text-graphite"> of {planned} homesites sold</span>
           </p>
           <div className="mt-1.5 flex h-3 border border-ink bg-paper" role="img"

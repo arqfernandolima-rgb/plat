@@ -22,7 +22,7 @@ export default function CommunitiesPage({ searchParams }: PageProps<"/communitie
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <h1 className="condensed text-5xl font-semibold tracking-tight sm:text-6xl">Communities</h1>
+          <h1 className="lettering text-5xl font-semibold tracking-tight sm:text-6xl">Communities</h1>
           <p className="mt-3 max-w-2xl text-lg text-graphite">
             Where the library&apos;s plans are built. Communities in Forma run through Plat lot by lot; the directory
             shows which library plans the others offer.
@@ -59,7 +59,7 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/communiti
   return (
     <>
       <section className="mt-10" aria-labelledby="forma">
-        <h2 id="forma" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
+        <h2 id="forma" className="lettering border-b border-ink pb-2 text-2xl font-semibold">
           In Forma <span className="font-normal text-graphite">{live.length}</span>
         </h2>
         {live.length ? (
@@ -71,7 +71,7 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/communiti
         )}
         {started.length > 0 && (
           <div className="mt-10 border-l-4 border-npblue pl-4">
-            <h3 className="condensed text-xl font-semibold">Onboarding not finished</h3>
+            <h3 className="lettering text-xl font-semibold">Onboarding not finished</h3>
             <ul className="mt-1">
               {started.map((c) => (
                 <li key={c.id}>
@@ -85,7 +85,7 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/communiti
       </section>
 
       <section className="mt-16" aria-labelledby="directory">
-        <h2 id="directory" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
+        <h2 id="directory" className="lettering border-b border-ink pb-2 text-2xl font-semibold">
           Directory <span className="font-normal text-graphite">{all.length} communities in {states.length} states</span>
         </h2>
         <nav aria-label="State" className="mt-4 flex flex-wrap gap-2">
@@ -94,7 +94,7 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/communiti
         </nav>
         {[...byState.entries()].map(([state, cs]) => (
           <div key={state} className="mt-8">
-            <h3 className="condensed text-xl font-semibold">{STATE_NAMES[state] ?? state}</h3>
+            <h3 className="lettering text-xl font-semibold">{STATE_NAMES[state] ?? state}</h3>
             <div className="overflow-x-auto">
               <table className="mt-2 w-full min-w-[40rem] text-left">
                 <thead className="text-sm text-graphite">
@@ -168,7 +168,7 @@ function FormaCard({ c, picture }: { c: Community; picture: (m: CommunityModel) 
       <div className="flex flex-col border-t border-ink lg:border-l lg:border-t-0">
         <div className="p-5">
           <p className="text-sm text-graphite">{c.division.name} division{c.code ? `, code ${c.code}` : ""}</p>
-          <h3 className="condensed mt-1 text-4xl font-semibold leading-none tracking-tight">
+          <h3 className="lettering mt-1 text-4xl font-semibold leading-none tracking-tight">
             <Link href={`/communities/${c.slug}`} className="hover:underline hover:decoration-npblue hover:decoration-4 hover:underline-offset-4">{c.name}</Link>
           </h3>
           <p className="mt-2">{[c.address_line, c.city && `${c.city}, ${c.state ?? ""}`, c.postal_code].filter(Boolean).join(", ")}</p>

@@ -14,6 +14,9 @@
   --caution: #f2c230;
   --ok: #1b6e35;
   --ok-tint: #e2f3e6;
+  /* Tints behind the feed icons: Forma round trips, the field. */
+  --npblue-tint: #dff2f8;
+  --caution-tint: #fbe9a6;
 }
 
 @theme inline {
@@ -27,25 +30,31 @@
   --color-caution: var(--caution);
   --color-ok: var(--ok);
   --color-ok-tint: var(--ok-tint);
-  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --color-npblue-tint: var(--npblue-tint);
+  --color-caution-tint: var(--caution-tint);
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
 }
 
 body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-stretch: 100%;
 }
 
-/* Condensed Archivo for names, numbers and schedules, like the lettering on the sheets. */
-.condensed {
-  font-stretch: 72%;
+/* Names, numbers and schedules: figures line up in columns, like the lettering on the sheets. */
+.lettering {
+  font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
   box-shadow: 0 0 0 5px var(--npblue);
+}
+
+/* Ink outline vanishes on the black header: paper there, same blue ring. */
+.site-header :focus-visible {
+  outline-color: var(--paper);
 }
 
 ::selection {

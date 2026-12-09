@@ -148,9 +148,15 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   shows measured vs. drawing. Bayberry 2186 is the live example (slab 2,571 sf vs 2,625, Facade P front brick 231 sf vs
   197). `/api/aps` is a Forma API console for the signed-in user (POST `{method, path, body}` with header
   `x-plat-console: 1`, paths under construction/, data/v1/, project/v1/, bim360/docs/v1/; logged as `[plat-console]`).
-- **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Pages: Home (`/`: a headline sentence with
-  the key numbers as links, a short intro to Plat, what changed, active projects with their pictures, needs review,
-  library health), Plan Library (`/plans`, search with state,
+- **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Brand: the Plat mark is a plat map of three
+  lots in a row, the last one sold in non-photo blue (`src/app/brand.tsx`, `PlatMark`; a 16-grid drawing below 24 px), in
+  a black header; favicon.ico (16 + 32), `icon.svg` (white lines in dark mode), `apple-icon.png`, `manifest.ts` with
+  `public/icon-192.png` and `icon-512.png`. Type is IBM Plex Sans (`@fontsource-variable/ibm-plex-sans`); the `lettering`
+  class sets tabular figures for names, numbers and schedules. Page icons (24 px grid, 1.75 stroke, square ends) are in
+  `src/app/icons.tsx`. The design canvas "Plat home and brand" holds the options. Pages: Home (`/`: "Every plan, from
+  template to lot.", a short intro, the key numbers as links, "Needs you today" (overdue and soon-due field items from
+  Forma Build, then the review queue), what Plat does, what changed with an icon per kind, active projects, library
+  health), Plan Library (`/plans`, search with state,
   price and health filters; plans carry only the states they are used in, no community or city), plan detail
   (`/plans/<code>`: cost to build per facade/option, takeoff in Forma, used in (states),
   library health with decisions), review queue (`/plans/review`), renderings (`/plans/renderings`: generate queue,

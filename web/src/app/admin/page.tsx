@@ -10,7 +10,7 @@ export const maxDuration = 300; // server actions here walk ACC folder trees one
 export default function AdminPage({ searchParams }: PageProps<"/admin">) {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-10 sm:px-6">
-      <h1 className="condensed text-5xl font-semibold tracking-tight">Forma setup</h1>
+      <h1 className="lettering text-5xl font-semibold tracking-tight">Forma setup</h1>
       <p className="mt-3 max-w-2xl text-lg text-graphite">
         Checks the Autodesk platform behavior Plat depends on, sets up community projects and publishes the plan
         library to Forma, against your hub, with your Autodesk sign-in. Use a throwaway folder for the checks: they create attributes and upload a test file.

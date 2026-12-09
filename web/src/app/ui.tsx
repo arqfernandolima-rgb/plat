@@ -12,12 +12,12 @@ export function Score({ health, size = "md" }: { health?: Health | null; size?: 
   if (!health) return <span className="text-sm text-graphite">Not audited</span>;
   const w = size === "sm" ? "w-16" : "w-28";
   return (
-    <span className="inline-flex items-center gap-2" title={`Completeness ${health.score} of 100`}>
+    <span className="inline-flex flex-wrap items-center gap-x-2" title={`Completeness ${health.score} of 100`}>
       <span className={`relative h-2 ${w} border border-ink bg-paper`} aria-hidden>
         <span className="absolute inset-y-0 left-0 bg-ink" style={{ width: `${health.score}%` }} />
         <span className="absolute -inset-y-1 w-px bg-graphite" style={{ left: "85%" }} />
       </span>
-      <span className={`condensed font-semibold ${size === "sm" ? "text-base" : "text-lg"}`}>{health.score}</span>
+      <span className={`lettering font-semibold ${size === "sm" ? "text-base" : "text-lg"}`}>{health.score}</span>
       {size === "md" && <span className="text-sm text-graphite">{BAND[health.band]}</span>}
     </span>
   );
@@ -30,7 +30,7 @@ export function ReviewTag({ t }: { t: Template }) {
 
 export function SectionTitle({ id, children, aside }: { id: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <h2 id={id} className="condensed flex items-baseline justify-between gap-4 border-b border-ink pb-2 text-2xl font-semibold">
+    <h2 id={id} className="lettering flex items-baseline justify-between gap-4 border-b border-ink pb-2 text-2xl font-semibold">
       <span>{children}</span>
       {aside && <span className="text-base font-normal text-graphite">{aside}</span>}
     </h2>
@@ -53,7 +53,7 @@ export function LotMeter({ c }: { c: Community }) {
   return (
     <div>
       <p className="text-sm">
-        <span className="condensed text-2xl font-semibold">{sold}</span>
+        <span className="lettering text-2xl font-semibold">{sold}</span>
         <span className="text-graphite"> of {planned} homesites sold</span>
       </p>
       <div className="mt-1 flex h-3 border border-ink bg-paper" role="img"

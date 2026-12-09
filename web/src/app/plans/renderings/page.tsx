@@ -18,7 +18,7 @@ export default function RenderingsPage() {
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">
       <Link href="/plans" className={`text-sm text-graphite ${link}`}>Plan Library</Link>
-      <h1 className="condensed mt-4 text-5xl font-semibold tracking-tight">Renderings</h1>
+      <h1 className="lettering mt-4 text-5xl font-semibold tracking-tight">Renderings</h1>
       <p className="mt-3 max-w-2xl text-lg text-graphite">
         AI renderings of each facade. The elevation drawing sets the house; the builder&apos;s listing images set the
         camera, light and landscaping. Each one is checked against the drawing automatically, then waits for a person to
@@ -69,7 +69,7 @@ async function List() {
     && !approvedKeys.has(`${r.plan_code}/${r.facade}`)).map((r) => `${r.plan_code}/${r.facade}`));
   return (
     <section className="mt-12" aria-labelledby="list">
-      <h2 id="list" className="condensed flex flex-wrap items-center justify-between gap-3 border-b border-ink pb-2 text-2xl font-semibold">
+      <h2 id="list" className="lettering flex flex-wrap items-center justify-between gap-3 border-b border-ink pb-2 text-2xl font-semibold">
         <span>
           {items.length} {items.length === 1 ? "rendering" : "renderings"}
           {waiting > 0 && <span className="font-normal text-graphite"> {waiting} waiting for approval</span>}
@@ -112,7 +112,7 @@ function Item({ r, plan }: { r: Rendering; plan?: Template }) {
       </div>
       <div className="space-y-5">
         <div>
-          <h3 className="condensed text-3xl font-semibold tracking-tight">
+          <h3 className="lettering text-3xl font-semibold tracking-tight">
             <Link href={`/plans/${r.plan_code}`} className="hover:underline hover:decoration-npblue hover:decoration-4 hover:underline-offset-4">{r.plan_name}</Link>{" "}
             <span className="text-xl font-normal text-graphite">{r.plan_code}, facade {r.facade}</span>
           </h3>

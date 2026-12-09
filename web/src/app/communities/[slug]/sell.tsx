@@ -67,7 +67,7 @@ export function SellLots({ slug, lots, models, signedIn, inForma }: {
   if (!lots.length) return null;
   return (
     <section className="mt-12" aria-labelledby="open-lots">
-      <h2 id="open-lots" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
+      <h2 id="open-lots" className="lettering border-b border-ink pb-2 text-2xl font-semibold">
         Open lots <span className="font-normal text-graphite">{lots.length} for sale</span>
       </h2>
       <p className="mt-3 max-w-3xl text-graphite">
@@ -105,7 +105,7 @@ export function SellLots({ slug, lots, models, signedIn, inForma }: {
 
       {lot && (
         <div id="sell-panel" className="mt-6 scroll-mt-6 border border-ink p-4 sm:p-6" aria-live="polite">
-          <h3 className="condensed text-2xl font-semibold">
+          <h3 className="lettering text-2xl font-semibold">
             Sell lot {lot.block}-{lot.lot} <span className="font-normal text-graphite">{lot.address}, {Number(lot.lot_width)}&apos; wide</span>
           </h3>
           {!stages ? (
@@ -118,7 +118,7 @@ export function SellLots({ slug, lots, models, signedIn, inForma }: {
                       onClick={() => { setPlan(x.plan_code); setFacade(x.facades[0]?.label ?? ""); setOptions([]); }}
                       className={`${choice(plan === x.plan_code)} disabled:opacity-40`}>
                       {x.facades[0]?.img && <img src={x.facades[0].img} alt="" className="mb-2 aspect-[2/1] w-full object-cover" />}
-                      <span className="condensed block text-lg font-semibold">{x.plan_name} <span className="font-normal text-graphite">{x.plan_code}</span></span>
+                      <span className="lettering block text-lg font-semibold">{x.plan_name} <span className="font-normal text-graphite">{x.plan_code}</span></span>
                       <span className="block text-graphite">{x.beds} beds, {x.heated_sf.toLocaleString("en-US")} sf</span>
                       {!fits(x) && <span className="block text-graphite">Needs a {Number(x.min_lot_width)}&apos; lot</span>}
                     </button>

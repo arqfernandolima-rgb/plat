@@ -13,7 +13,7 @@ export default function AddPlanPage() {
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">
       <Link href="/plans" className={`text-sm text-graphite ${link}`}>Plan Library</Link>
-      <h1 className="condensed mt-6 text-5xl font-semibold tracking-tight sm:text-6xl">Add a plan</h1>
+      <h1 className="lettering mt-6 text-5xl font-semibold tracking-tight sm:text-6xl">Add a plan</h1>
       <p className="mt-3 max-w-2xl text-lg text-graphite">
         Upload the plan&apos;s drawing. Plat reads it against the drawing standard, compares the floor plan with every
         plan in the library and gives it a first score. A clean, new plan goes into the library; a possible duplicate or

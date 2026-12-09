@@ -16,7 +16,7 @@ export default function ReviewPage() {
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">
       <Link href="/plans" className={`text-sm text-graphite ${link}`}>Plan Library</Link>
-      <h1 className="condensed mt-4 text-5xl font-semibold tracking-tight">Needs review</h1>
+      <h1 className="lettering mt-4 text-5xl font-semibold tracking-tight">Needs review</h1>
       <p className="mt-3 max-w-2xl text-lg text-graphite">
         Plans the library audit flagged: possible duplicates of another plan, and plans missing drawings, standards or
         metadata. Each one waits for a decision: complete it, keep both, merge, or retire it.
@@ -41,7 +41,7 @@ async function Queue() {
   }
   return (
     <>
-      <p className="condensed mt-8 border-b border-ink pb-2 text-xl font-semibold">
+      <p className="lettering mt-8 border-b border-ink pb-2 text-xl font-semibold">
         {items.length} plans <span className="font-normal text-graphite">{dupPlans} with a possible duplicate, {items.length - dupPlans} with gaps only</span>
       </p>
       <ul>
@@ -66,7 +66,7 @@ function Item({ t, issues, byCode }: { t: Template; issues: ReturnType<typeof op
           : <span className="block py-10 text-center text-sm text-graphite">No elevation</span>}
       </Link>
       <div className="min-w-0">
-        <h2 className="condensed text-3xl font-semibold tracking-tight">
+        <h2 className="lettering text-3xl font-semibold tracking-tight">
           <Link href={`/plans/${t.plan_code}`} className="hover:underline hover:decoration-npblue hover:decoration-4 hover:underline-offset-4">{t.plan_name}</Link>{" "}
           <span className="text-xl font-normal text-graphite">{t.plan_code}, {t.division.name}{t.legacy ? ", legacy import" : ""}</span>
         </h2>
@@ -99,7 +99,7 @@ function Item({ t, issues, byCode }: { t: Template; issues: ReturnType<typeof op
         {used === 0 && incomplete && <p className="mt-3 text-sm text-graphite">Unused and incomplete: a retire candidate.</p>}
       </div>
       <div>
-        <h3 className="condensed text-lg font-semibold">Decision</h3>
+        <h3 className="lettering text-lg font-semibold">Decision</h3>
         <DecideForm plan={t.plan_code} name={t.plan_name} others={others} canComplete={incomplete} />
       </div>
     </li>

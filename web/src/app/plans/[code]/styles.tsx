@@ -37,12 +37,12 @@ export function StyleStrip({ t, elevations, renderings, forma }: {
               </figure>
               <div className="mt-3 flex items-baseline justify-between gap-3 border-b border-ink pb-2">
                 <p className="min-w-0">
-                  <span className="condensed block text-sm text-graphite">A2.{i + 1} Facade {f.label}</span>
-                  <span className="condensed block truncate text-2xl font-semibold">{f.style}</span>
+                  <span className="lettering block text-sm text-graphite">A2.{i + 1} Facade {f.label}</span>
+                  <span className="lettering block truncate text-2xl font-semibold">{f.style}</span>
                 </p>
                 {cost && (
                   <p className="shrink-0 text-right">
-                    <span className="condensed block text-2xl font-semibold">{k(cost.low)}–{k(cost.high)}</span>
+                    <span className="lettering block text-2xl font-semibold">{k(cost.low)}–{k(cost.high)}</span>
                     <span className="block text-sm text-graphite">
                       ${Math.round(cost.low / t.heated_sf)}–${Math.round(cost.high / t.heated_sf)} per sf
                     </span>
@@ -63,7 +63,7 @@ export function StyleStrip({ t, elevations, renderings, forma }: {
                 <ul className="mt-2">
                   {f.materials.map((m) => (
                     <li key={m.code} className="flex items-center gap-3 border-b border-poche/60 py-1.5">
-                      <span className="condensed w-16 shrink-0 rounded-full border border-ink px-2 text-center">{m.code}</span>
+                      <span className="lettering w-16 shrink-0 rounded-full border border-ink px-2 text-center">{m.code}</span>
                       <span>{m.description}</span>
                     </li>
                   ))}

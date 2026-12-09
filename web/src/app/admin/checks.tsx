@@ -348,7 +348,7 @@ function FolderTree({ rows, dryRun }: { rows?: TreeRow[]; dryRun: boolean }) {
 function Step({ n, title, check, children }: { n: number; title: string; check: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={`step-${n}`}>
-      <h2 id={`step-${n}`} className="condensed flex items-baseline gap-3 border-b border-ink pb-2 text-2xl font-semibold">
+      <h2 id={`step-${n}`} className="lettering flex items-baseline gap-3 border-b border-ink pb-2 text-2xl font-semibold">
         <span>{n}. {title}</span>
         {check && <span className="text-base font-normal text-graphite">{check}</span>}
       </h2>

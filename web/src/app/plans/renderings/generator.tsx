@@ -58,7 +58,7 @@ export function Generator({ plans, pilot, photoPlans, done, missing }: {
 
   return (
     <section className="mt-10 border border-ink bg-paper p-5 sm:p-6" aria-labelledby="gen">
-      <h2 id="gen" className="condensed text-2xl font-semibold">Generate</h2>
+      <h2 id="gen" className="lettering text-2xl font-semibold">Generate</h2>
       <p className="mt-1 text-sm text-graphite">
         Needs an Autodesk sign-in. Each rendering is checked against its drawing and redone once if it doesn&apos;t match.
       </p>

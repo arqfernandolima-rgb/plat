@@ -154,7 +154,7 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
   if (!a || !form) {
     return (
       <section className="mt-10 max-w-3xl" aria-labelledby="drawing">
-        <h2 id="drawing" className="condensed border-b border-ink pb-2 text-3xl font-semibold tracking-tight">The drawing</h2>
+        <h2 id="drawing" className="lettering border-b border-ink pb-2 text-3xl font-semibold tracking-tight">The drawing</h2>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <FilePick label="Drawing (DWG or DXF)" required file={dxf} accept=".dwg,.dxf" input={dxfInput} onPick={setDxf} />
           <FilePick label="Sheet set (PDF), optional" file={pdf} accept=".pdf,application/pdf" input={pdfInput} onPick={setPdf} />
@@ -168,7 +168,7 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
           <button type="button" className={button} disabled={!dxf || !!busy} onClick={() => check()}>{busy || "Check the drawing"}</button>
         </div>
         <div className="mt-12">
-          <h3 className="condensed text-xl font-semibold">No drawing handy? Try a sample</h3>
+          <h3 className="lettering text-xl font-semibold">No drawing handy? Try a sample</h3>
           <ul className="mt-2 flex flex-col gap-1.5">
             {SAMPLES.map((s) => (
               <li key={s.dxf}>
@@ -190,7 +190,7 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
   if (stages) {
     return (
       <section className="mt-10 max-w-3xl" aria-labelledby="adding">
-        <h2 id="adding" className="condensed border-b border-ink pb-2 text-3xl font-semibold tracking-tight">
+        <h2 id="adding" className="lettering border-b border-ink pb-2 text-3xl font-semibold tracking-tight">
           {result ? (result.route === "library" ? `${form.plan_name} is in the library` : `${form.plan_name} is waiting in Needs review`) : `Adding ${form.plan_name}`}
         </h2>
         <ol className="mt-4" aria-live="polite">
@@ -219,7 +219,7 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
     <div className="mt-10">
       <section aria-labelledby="outcome" className={`border-l-4 px-5 py-4 ${routed?.to === "library" ? "border-ink bg-trace" : "border-npblue bg-npblue/25"}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h2 id="outcome" className="condensed text-3xl font-semibold tracking-tight">
+          <h2 id="outcome" className="lettering text-3xl font-semibold tracking-tight">
             {routed?.to === "library" ? "Goes into the library" : "Goes to Needs review"}
           </h2>
           <ScoreScale score={score} />
@@ -236,7 +236,7 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <section aria-labelledby="previews" className="min-w-0">
-          <h2 id="previews" className="condensed border-b border-ink pb-2 text-2xl font-semibold">From the drawing</h2>
+          <h2 id="previews" className="lettering border-b border-ink pb-2 text-2xl font-semibold">From the drawing</h2>
           <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Preview">
             {a.previews.map((p) => {
               const k = `${p.kind}-${p.key}`;
@@ -256,10 +256,10 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
               ["Heated", `${f.heated_sf.toLocaleString("en-US")} sf`], ["Garage", f.garage_bays ? `${f.garage_bays}-car` : "None"],
               ["Footprint", `${f.footprint_w_ft}' x ${f.footprint_d_ft}'`], ["Roof", f.roof_pitch ?? "–"], ["Rooms", f.rooms.length],
             ].map(([k, v]) => (
-              <div key={String(k)}><dt className="text-sm text-graphite">{k}</dt><dd className="condensed text-xl font-semibold">{v}</dd></div>
+              <div key={String(k)}><dt className="text-sm text-graphite">{k}</dt><dd className="lettering text-xl font-semibold">{v}</dd></div>
             ))}
           </dl>
-          <h3 className="condensed mt-8 text-xl font-semibold">Facades</h3>
+          <h3 className="lettering mt-8 text-xl font-semibold">Facades</h3>
           <ul className="mt-2 flex flex-col gap-2">
             {f.facades.map((x) => (
               <li key={x.label} className="border-b border-poche/60 pb-2">
@@ -272,7 +272,7 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
         </section>
 
         <section aria-labelledby="record" className="min-w-0">
-          <h2 id="record" className="condensed border-b border-ink pb-2 text-2xl font-semibold">The record</h2>
+          <h2 id="record" className="lettering border-b border-ink pb-2 text-2xl font-semibold">The record</h2>
           <div className="mt-5 grid grid-cols-2 gap-4">
             <label className={label}>Plan name<input className={field} value={form.plan_name} onChange={(e) => set("plan_name")(e.target.value)} /></label>
             <label className={label}>Plan code<input className={field} value={form.plan_code} onChange={(e) => set("plan_code")(e.target.value.trim())} /></label>
@@ -311,7 +311,7 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
             {!user && <a href="/api/auth/login?next=%2Fplans%2Fnew" className={`${quiet} inline-flex items-center`}>Sign in with Autodesk</a>}
           </div>
 
-          <h2 className="condensed mt-12 border-b border-ink pb-2 text-2xl font-semibold">Standards report</h2>
+          <h2 className="lettering mt-12 border-b border-ink pb-2 text-2xl font-semibold">Standards report</h2>
           {AREAS.map(([area, name]) => {
             const cs = checks.filter((c) => c.area === area);
             const got = cs.reduce((s, c) => s + c.earned, 0), of = cs.reduce((s, c) => s + c.points, 0);
@@ -319,7 +319,7 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
               <div key={area} className="mt-4">
                 <h3 className="flex items-baseline justify-between text-sm text-graphite">
                   <span>{name}{area === "renderings" || area === "cost" ? ", after intake" : ""}</span>
-                  <span className="condensed text-base font-semibold text-ink">{Math.round(got * 10) / 10} of {of}</span>
+                  <span className="lettering text-base font-semibold text-ink">{Math.round(got * 10) / 10} of {of}</span>
                 </h3>
                 <ul>
                   {cs.map((c) => (
@@ -337,7 +337,7 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
             );
           })}
 
-          <h2 className="condensed mt-12 border-b border-ink pb-2 text-2xl font-semibold">Duplicate check</h2>
+          <h2 className="lettering mt-12 border-b border-ink pb-2 text-2xl font-semibold">Duplicate check</h2>
           <p className="mt-2 text-sm text-graphite">
             Floor plan compared with every plan in the library: footprint, heated area, program and room sizes. {pct(DUP_THRESHOLD)} or more is a possible duplicate.
             Exteriors are compared by materials until the facades are rendered.
@@ -347,7 +347,7 @@ export function AddPlan({ divisions, collections, archetypes, user }: {
               <li key={s.code} className={`border-b border-poche/60 py-2 ${s.parts.plan >= DUP_THRESHOLD ? "font-medium" : ""}`}>
                 <span className="flex items-baseline justify-between gap-3">
                   <Link href={`/plans/${s.code}`} className={linkCls} target="_blank">{s.name} {s.code}</Link>
-                  <span className="condensed text-lg">{pct(s.parts.plan)}{s.parts.plan >= DUP_THRESHOLD && <span className="ml-2 bg-npblue px-1.5 py-0.5 text-sm font-normal">Possible duplicate</span>}</span>
+                  <span className="lettering text-lg">{pct(s.parts.plan)}{s.parts.plan >= DUP_THRESHOLD && <span className="ml-2 bg-npblue px-1.5 py-0.5 text-sm font-normal">Possible duplicate</span>}</span>
                 </span>
                 <span className="block text-sm font-normal text-graphite">
                   {s.division}; footprint {pct(s.parts.footprint)}, area {pct(s.parts.area)}, program {pct(s.parts.program)}, rooms {pct(s.parts.rooms)}, materials {pct(s.parts.materials)}
@@ -370,7 +370,7 @@ function ScoreScale({ score }: { score: number }) {
         <span className="absolute inset-y-0 left-0 bg-ink" style={{ width: `${score}%` }} />
         <span className="absolute -inset-y-1 w-px bg-graphite" style={{ left: "85%" }} />
       </span>
-      <span className="condensed text-2xl font-semibold">{score}</span>
+      <span className="lettering text-2xl font-semibold">{score}</span>
       <span className="text-sm text-graphite">{band(score) === "complete" ? "Complete" : band(score) === "gaps" ? "Gaps" : "Incomplete"}</span>
     </span>
   );

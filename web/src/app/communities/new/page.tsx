@@ -16,7 +16,7 @@ export default function NewCommunityPage({ searchParams }: PageProps<"/communiti
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">
       <Link href="/communities" className={`text-sm text-graphite ${link}`}>Communities</Link>
-      <h1 className="condensed mt-6 text-5xl font-semibold tracking-tight sm:text-6xl">Onboard a community</h1>
+      <h1 className="lettering mt-6 text-5xl font-semibold tracking-tight sm:text-6xl">Onboard a community</h1>
       <p className="mt-3 max-w-2xl text-lg text-graphite">
         Creates the community&apos;s project in Forma with the standard folders and custom attributes, copies in the
         models it builds from the plan library, and paints a picture for its card.

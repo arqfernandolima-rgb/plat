@@ -41,8 +41,8 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
       <div className="mt-6 flex flex-wrap items-end justify-between gap-6 pb-4">
         <div>
           <p className="text-graphite">{[c.metro, c.division.name !== c.metro ? `${c.division.name} division` : null].filter(Boolean).join(", ")}</p>
-          <h1 className="condensed mt-1 text-6xl font-semibold leading-none tracking-tight">{c.name}</h1>
-          <p className="condensed mt-2 text-xl">{c.city}, {c.state}{c.code && <span className="text-graphite">, code {c.code}</span>}</p>
+          <h1 className="lettering mt-1 text-6xl font-semibold leading-none tracking-tight">{c.name}</h1>
+          <p className="lettering mt-2 text-xl">{c.city}, {c.state}{c.code && <span className="text-graphite">, code {c.code}</span>}</p>
         </div>
         <div className="flex flex-col items-end gap-2">
           {live && url ? (
@@ -71,7 +71,7 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
           <dl className="grid sm:grid-cols-2 lg:grid-cols-4">
             <Cell label="Homesites"><LotMeter c={c} /></Cell>
             <Cell label="Models">
-              <span className="condensed text-2xl font-semibold">{c.models.length}</span>
+              <span className="lettering text-2xl font-semibold">{c.models.length}</span>
               <span className="block text-sm text-graphite">{c.models.map((m) => m.plan_name).join(", ")}</span>
             </Cell>
             <Cell label="Address">
@@ -96,7 +96,7 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
 
       {live && health && (
         <section className="mt-12" aria-labelledby="health">
-          <h2 id="health" className="condensed flex flex-wrap items-baseline justify-between gap-x-4 border-b border-ink pb-2 text-2xl font-semibold">
+          <h2 id="health" className="lettering flex flex-wrap items-baseline justify-between gap-x-4 border-b border-ink pb-2 text-2xl font-semibold">
             <span>Community health</span>
             <span className="text-sm font-normal text-graphite">{syncedLabel(health)}</span>
           </h2>
@@ -110,7 +110,7 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
 
       {c.lots.length > 0 && (
         <section className="mt-12" aria-labelledby="lots">
-          <h2 id="lots" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
+          <h2 id="lots" className="lettering border-b border-ink pb-2 text-2xl font-semibold">
             Lots <span className="font-normal text-graphite">{c.lots.length} sold</span>
           </h2>
           <div className="mt-4 max-w-xl"><LotBar c={c} /></div>
@@ -125,7 +125,7 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
       )}
 
       <section className="mt-14" aria-labelledby="models">
-        <h2 id="models" className="condensed border-b border-ink pb-2 text-2xl font-semibold">
+        <h2 id="models" className="lettering border-b border-ink pb-2 text-2xl font-semibold">
           {adopted ? "Plan models" : "Library plans offered here"} <span className="font-normal text-graphite">{c.models.length}</span>
         </h2>
         {!adopted && (
@@ -155,7 +155,7 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
                     <Image src={pic.src} width={pic.w} height={pic.h} alt={`${m.plan_name} front elevation`} className="h-full w-full object-contain p-1" />
                   )}
                 </div>
-                <p className="condensed mt-2 text-2xl font-semibold group-hover:underline group-hover:decoration-npblue group-hover:decoration-4 group-hover:underline-offset-4">
+                <p className="lettering mt-2 text-2xl font-semibold group-hover:underline group-hover:decoration-npblue group-hover:decoration-4 group-hover:underline-offset-4">
                   {m.plan_name} <span className="text-lg font-normal text-graphite">{m.plan_code}</span>
                 </p>
               </>

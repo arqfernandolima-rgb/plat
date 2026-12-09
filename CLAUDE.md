@@ -149,8 +149,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   197). `/api/aps` is a Forma API console for the signed-in user (POST `{method, path, body}` with header
   `x-plat-console: 1`, paths under construction/, data/v1/, project/v1/, bim360/docs/v1/; logged as `[plat-console]`).
 - **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Pages: Home (`/`: a headline sentence with
-  the key numbers as links, the plans in the news as renderings (newest event biggest, archive copies left out), what
-  changed with plan or community thumbnails, active projects with their pictures, needs review, library health), Plan Library (`/plans`, search with state,
+  the key numbers as links, a short intro to Plat, what changed, active projects with their pictures, needs review,
+  library health), Plan Library (`/plans`, search with state,
   price and health filters; plans carry only the states they are used in, no community or city), plan detail
   (`/plans/<code>`: cost to build per facade/option, takeoff in Forma, used in (states),
   library health with decisions), review queue (`/plans/review`), renderings (`/plans/renderings`: generate queue,

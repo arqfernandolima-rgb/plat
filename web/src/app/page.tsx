@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
-  type Activity, type Community, type Template, getActivity, getApprovedRenderings, getCommunities, getLibrary, needsReview,
+  type Activity, type Community, type Template, getActivity, getCommunities, getLibrary, needsReview,
   openIssues, shortDay,
 } from "@/lib/library";
 import { link, LotMeter, Score } from "./ui";
@@ -33,12 +33,8 @@ export default function HomePage() {
   );
 }
 
-type Featured = { t: Template; src: string; facade: string; note: string };
-
 async function Overview() {
-  const [{ templates }, communities, activity, renderings] = await Promise.all([
-    getLibrary(), getCommunities(), getActivity(60), getApprovedRenderings(),
-  ]);
+  const [{ templates }, communities, activity] = await Promise.all([getLibrary(), getCommunities(), getActivity(60)]);
   const review = templates.filter(needsReview);
   const projects = communities.filter((c) => c.acc_project_id);
   const latest = activity.length ? Date.parse(activity[0].at) : 0; // "now" = the latest event, so the page stays cacheable
@@ -46,18 +42,6 @@ async function Overview() {
   const recent = lots.filter((l) => l.sold_at && latest - Date.parse(l.sold_at) <= 30 * 86400e3).length;
   const bands = { complete: 0, gaps: 0, incomplete: 0 };
   for (const t of templates) if (t.health) bands[t.health.band] += 1;
-
-  // The houses up top: plans the feed talks about, newest first, then the rest of the library, each with a rendering.
-  const byCode = new Map(templates.map((t) => [t.plan_code, t]));
-  const featured: Featured[] = [];
-  const add = (t: Template | undefined, note: string) => {
-    if (!t || t.status === "retired" || t.legacy || featured.some((f) => f.t.plan_code === t.plan_code)) return;
-    const mine = renderings[t.plan_code] ?? {};
-    const facade = Object.keys(mine).sort()[0];
-    if (facade) featured.push({ t, src: mine[facade], facade, note });
-  };
-  for (const a of activity) if (featured.length < 5 && a.plan_code) add(byCode.get(a.plan_code), `${KIND[a.kind] ?? a.kind}, ${shortDay(a.at)}`);
-  for (const t of templates) if (featured.length < 5 && t.status === "released") add(t, `${t.division.name}, ${Number(t.stories) === 2 ? "2 stories" : "1 story"}`);
 
   const num = (n: number, href: string, label: string) => (
     <Link href={href} className="underline decoration-npblue decoration-4 underline-offset-[0.12em] hover:decoration-ink">{n} {label}</Link>
@@ -69,6 +53,12 @@ async function Overview() {
         {num(projects.length, "/communities", projects.length === 1 ? "community" : "communities")} in Forma
         {lots.length ? <>, {num(lots.length, projects[0] ? `/communities/${projects[0].slug}` : "/communities", "homes sold")}</> : null}.
       </h1>
+      <p className="mt-5 max-w-3xl text-lg leading-relaxed">
+        Plat is a plan library for production homebuilders. Every template plan lives in Autodesk Forma with its drawings,
+        facades, renderings and cost to build. Plat finds the duplicates and the gaps, carries each plan from template to
+        community to lot, and picks up what changes in Forma on its own: a drawing saved in AutoCAD, a price changed in a
+        takeoff.
+      </p>
       {activity[0] && (
         <p className="mt-4 max-w-3xl text-graphite">
           Latest: {activity[0].href ? <Link href={activity[0].href} className={`text-ink ${hover}`}>{activity[0].title}</Link> : activity[0].title},{" "}
@@ -77,13 +67,10 @@ async function Overview() {
         </p>
       )}
 
-      {featured.length > 0 && <Street items={featured} />}
-
-      <div className="mt-14 grid gap-x-12 gap-y-14 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="mt-12 grid gap-x-12 gap-y-14 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section aria-labelledby="feed">
           <h2 id="feed" className="condensed border-b border-ink pb-2 text-2xl font-semibold">What changed</h2>
-          <Feed items={activity} renderings={renderings}
-            pictures={new Map(communities.filter((c) => c.picture_url).map((c) => [c.slug, c.picture_url!]))} />
+          <Feed items={activity} />
         </section>
 
         <div className="flex flex-col gap-12">
@@ -112,31 +99,6 @@ async function Overview() {
         </div>
       </div>
     </>
-  );
-}
-
-/** Five houses from the library, the newest news biggest, each tagged like a drawing label. */
-function Street({ items }: { items: Featured[] }) {
-  return (
-    <ul className="mt-10 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:grid-rows-2" aria-label="Plans in the news">
-      {items.map((f, i) => (
-        <li key={f.t.plan_code} className={i === 0 ? "col-span-2 lg:row-span-2" : ""}>
-          <Link href={`/plans/${f.t.plan_code}`} className="group relative block h-full overflow-hidden border border-ink bg-trace focus-visible:z-10">
-            <span className={`relative block ${i === 0 ? "aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[26rem]" : "aspect-[4/3]"}`}>
-              <Image src={f.src} alt={`${f.t.plan_name}, facade ${f.facade}`} fill priority={i === 0}
-                sizes={i === 0 ? "(min-width: 1024px) 40vw, 100vw" : "(min-width: 1024px) 20vw, 50vw"}
-                className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
-            </span>
-            <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] border border-ink bg-paper px-2 py-1 leading-tight sm:bottom-3 sm:left-3">
-              <span className={`condensed block font-semibold ${i === 0 ? "text-2xl" : "text-lg"}`}>
-                {f.t.plan_name} <span className="font-normal text-graphite">{f.t.plan_code}</span>
-              </span>
-              <span className="block truncate text-xs text-graphite">{f.note}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -212,20 +174,7 @@ function runs(acts: Activity[]): Activity[][] {
   return out.flatMap((r) => (r.length >= 3 ? [r] : r.map((a) => [a])));
 }
 
-function Thumb({ a, renderings, pictures }: { a: Activity; renderings: Record<string, Record<string, string>>; pictures: Map<string, string> }) {
-  // the plan's rendering (the facade the entry names, if any), else the community's picture
-  const mine = a.plan_code ? renderings[a.plan_code] : undefined;
-  const facade = a.title.match(/facade (\w+)/)?.[1];
-  const src = (mine ? (facade && mine[facade]) || mine[Object.keys(mine).sort()[0]] : undefined)
-    ?? (a.community_slug ? pictures.get(a.community_slug) : undefined);
-  return src ? (
-    <span className="relative hidden aspect-[4/3] w-20 overflow-hidden border border-poche bg-trace sm:block">
-      <Image src={src} alt="" fill sizes="5rem" className="object-cover" />
-    </span>
-  ) : <span className="hidden w-20 sm:block" aria-hidden />;
-}
-
-function Feed({ items, renderings, pictures }: { items: Activity[]; renderings: Record<string, Record<string, string>>; pictures: Map<string, string> }) {
+function Feed({ items }: { items: Activity[] }) {
   const days = new Map<string, Activity[]>();
   for (const a of items) days.set(shortDay(a.at), [...(days.get(shortDay(a.at)) ?? []), a]);
   return (
@@ -238,13 +187,12 @@ function Feed({ items, renderings, pictures }: { items: Activity[]; renderings: 
               const a = run[0];
               const folded = run.length > 1;
               return (
-                <li key={i} className="grid grid-cols-[4.5rem_1fr] items-start gap-3 border-b border-poche/60 py-3 sm:grid-cols-[4.5rem_7rem_5rem_1fr]">
+                <li key={i} className="grid grid-cols-[4.5rem_1fr] items-start gap-3 border-b border-poche/60 py-3 sm:grid-cols-[4.5rem_7rem_1fr]">
                   <span className="condensed pt-0.5 text-graphite">{folded ? `${time(run[run.length - 1].at)}–${time(a.at)}` : time(a.at)}</span>
                   <span className="hidden items-center gap-1.5 pt-1 text-sm text-graphite sm:flex">
                     <span className={`inline-block h-2.5 w-2.5 shrink-0 border border-ink ${MARK[a.kind] ?? "bg-paper"}`} aria-hidden />
                     {KIND[a.kind] ?? a.kind}
                   </span>
-                  {folded ? <span className="hidden w-20 sm:block" aria-hidden /> : <Thumb a={a} renderings={renderings} pictures={pictures} />}
                   {folded ? (
                     <details className="min-w-0">
                       <summary className="cursor-pointer">{FOLD[a.kind](run.length)}</summary>

@@ -51,7 +51,7 @@ async function Overview() {
   const byCode = new Map(templates.map((t) => [t.plan_code, t]));
   const featured: Featured[] = [];
   const add = (t: Template | undefined, note: string) => {
-    if (!t || t.status === "retired" || featured.some((f) => f.t.plan_code === t.plan_code)) return;
+    if (!t || t.status === "retired" || t.legacy || featured.some((f) => f.t.plan_code === t.plan_code)) return;
     const mine = renderings[t.plan_code] ?? {};
     const facade = Object.keys(mine).sort()[0];
     if (facade) featured.push({ t, src: mine[facade], facade, note });
@@ -82,7 +82,8 @@ async function Overview() {
       <div className="mt-14 grid gap-x-12 gap-y-14 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section aria-labelledby="feed">
           <h2 id="feed" className="condensed border-b border-ink pb-2 text-2xl font-semibold">What changed</h2>
-          <Feed items={activity} renderings={renderings} />
+          <Feed items={activity} renderings={renderings}
+            pictures={new Map(communities.filter((c) => c.picture_url).map((c) => [c.slug, c.picture_url!]))} />
         </section>
 
         <div className="flex flex-col gap-12">
@@ -211,10 +212,12 @@ function runs(acts: Activity[]): Activity[][] {
   return out.flatMap((r) => (r.length >= 3 ? [r] : r.map((a) => [a])));
 }
 
-function Thumb({ a, renderings }: { a: Activity; renderings: Record<string, Record<string, string>> }) {
+function Thumb({ a, renderings, pictures }: { a: Activity; renderings: Record<string, Record<string, string>>; pictures: Map<string, string> }) {
+  // the plan's rendering (the facade the entry names, if any), else the community's picture
   const mine = a.plan_code ? renderings[a.plan_code] : undefined;
   const facade = a.title.match(/facade (\w+)/)?.[1];
-  const src = mine ? (facade && mine[facade]) || mine[Object.keys(mine).sort()[0]] : undefined;
+  const src = (mine ? (facade && mine[facade]) || mine[Object.keys(mine).sort()[0]] : undefined)
+    ?? (a.community_slug ? pictures.get(a.community_slug) : undefined);
   return src ? (
     <span className="relative hidden aspect-[4/3] w-20 overflow-hidden border border-poche bg-trace sm:block">
       <Image src={src} alt="" fill sizes="5rem" className="object-cover" />
@@ -222,7 +225,7 @@ function Thumb({ a, renderings }: { a: Activity; renderings: Record<string, Reco
   ) : <span className="hidden w-20 sm:block" aria-hidden />;
 }
 
-function Feed({ items, renderings }: { items: Activity[]; renderings: Record<string, Record<string, string>> }) {
+function Feed({ items, renderings, pictures }: { items: Activity[]; renderings: Record<string, Record<string, string>>; pictures: Map<string, string> }) {
   const days = new Map<string, Activity[]>();
   for (const a of items) days.set(shortDay(a.at), [...(days.get(shortDay(a.at)) ?? []), a]);
   return (
@@ -241,7 +244,7 @@ function Feed({ items, renderings }: { items: Activity[]; renderings: Record<str
                     <span className={`inline-block h-2.5 w-2.5 shrink-0 border border-ink ${MARK[a.kind] ?? "bg-paper"}`} aria-hidden />
                     {KIND[a.kind] ?? a.kind}
                   </span>
-                  {folded ? <span className="hidden w-20 sm:block" aria-hidden /> : <Thumb a={a} renderings={renderings} />}
+                  {folded ? <span className="hidden w-20 sm:block" aria-hidden /> : <Thumb a={a} renderings={renderings} pictures={pictures} />}
                   {folded ? (
                     <details className="min-w-0">
                       <summary className="cursor-pointer">{FOLD[a.kind](run.length)}</summary>

@@ -2,7 +2,7 @@
 // (lib/aps/forma-sync.ts) with the stored sign-in. Signed with the app's webhook secret; each version is handled once.
 // A repriced takeoff workbook then republishes the workbooks of every plan the new price touched.
 /* eslint-disable @typescript-eslint/no-explicit-any -- the webhook payload is read loosely on purpose */
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { after, type NextRequest, NextResponse } from "next/server";
 import { Client } from "@/lib/aps/checks";
 import { serviceDb } from "@/lib/aps/db";
@@ -44,7 +44,10 @@ export async function POST(req: NextRequest) {
       await fetch(`${d.url}/rest/v1/webhook_events?event_id=eq.${encodeURIComponent(version)}`, {
         method: "PATCH", headers: d.headers, body: JSON.stringify({ processed_at: new Date().toISOString() }), cache: "no-store",
       }).catch(() => null);
-      if (out.state !== "skipped") revalidateTag(DATA_TAG, { expire: 0 });
+      if (out.state !== "skipped") {
+        revalidateTag(DATA_TAG, { expire: 0 });
+        revalidatePath("/", "layout"); // the prerendered pages too, so the next visit shows the change
+      }
       console.log(`[plat-hook] ${JSON.stringify({ file: out.file, version: out.version, state: out.state, note: out.note, ms: Date.now() - t0 })}`);
       // a price changed in a takeoff workbook: the repriced plans' workbooks get new versions in Forma
       if (out.republish) {

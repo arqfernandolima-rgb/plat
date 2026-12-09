@@ -3,6 +3,9 @@
 import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { type CheckResult, folders, s1, s2, s3 } from "@/lib/aps/checks";
+import { automationStatus } from "@/lib/aps/automation";
+import { convertDrawings } from "@/lib/aps/convert";
+import { checkForma, registerHooks } from "@/lib/aps/forma-sync";
 import { publishLibrary } from "@/lib/aps/library";
 import { populateCommunity } from "@/lib/aps/populate";
 import { provisionCommunity } from "@/lib/aps/provision";
@@ -64,5 +67,30 @@ export async function publishPlanLibrary(hub: string, project: string, dryRun: b
   const origin = await siteOrigin();
   const r = await withToken((t) => publishLibrary(t, hub, project, origin, dryRun));
   if (!dryRun && r.ok) updateTag(DATA_TAG); // plan pages pick up the new Forma links
+  return r;
+}
+
+export async function cloudAutocad() {
+  try {
+    return { ok: true, summary: await automationStatus(), calls: [] } as CheckResult;
+  } catch (e) {
+    return bad((e as Error).message);
+  }
+}
+
+export async function convertToDwg(dryRun: boolean) {
+  const r = await withToken((t) => convertDrawings(t, { dryRun }));
+  if (!dryRun && r.ok) updateTag(DATA_TAG); // plan pages and community pages name the DWGs
+  return r;
+}
+
+export async function turnOnUpdates() {
+  const origin = await siteOrigin();
+  return withToken((t) => registerHooks(t, `${origin}/api/forma/hook`));
+}
+
+export async function checkFormaNow() {
+  const r = await withToken((t) => checkForma(t));
+  if (r.ok) updateTag(DATA_TAG);
   return r;
 }

@@ -50,7 +50,8 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/communiti
   const byState = new Map<string, Community[]>();
   for (const c of shown) byState.set(c.state ?? "–", [...(byState.get(c.state ?? "–") ?? []), c]);
   const picture = (m: CommunityModel) => {
-    const r = Object.values(renderings[m.plan_code] ?? {})[0];
+    const mine = renderings[m.plan_code] ?? {};
+    const r = (m.featured_facade ? mine[m.featured_facade] : undefined) ?? Object.values(mine)[0];
     if (r) return { src: r, rendering: true };
     const e = Object.values(assetsFor(m.plan_code).elevations)[0];
     return e ? { src: e.src, rendering: false } : null;

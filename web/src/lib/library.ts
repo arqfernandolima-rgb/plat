@@ -100,6 +100,8 @@ export type CommunityModel = {
   template_status: string; lots: number; forma_url?: string | null; folder_url?: string | null;
   library_version?: number | null; from_file?: boolean;
   min_lot_width?: number | null; facades?: string[]; options?: { code: string; label: string }[];
+  /** the facade the community shows for this model, when it picked one */
+  featured_facade?: string | null;
 };
 export type Lot = {
   phase: string; block: string; lot: string; address: string | null; status: string; sold_at: string | null;

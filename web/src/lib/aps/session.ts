@@ -1,6 +1,7 @@
 // Autodesk (APS) 3-legged sign-in for the web app. Tokens live in an AES-GCM encrypted, HTTP-only cookie, so the
 // browser stores an opaque blob it can't read; only the server decrypts it. The key is derived from the APS client
-// secret, which never leaves the server. (POC choice: background jobs will need server-side token storage later.)
+// secret, which never leaves the server. The latest session is also kept on the server (service-session.ts) for
+// Forma webhooks; refresh tokens are single-use, so both share one chain.
 import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
@@ -87,7 +88,22 @@ export async function accessToken(): Promise<string> {
   const s = unseal(jar.get(SESSION_COOKIE)?.value);
   if (!s) throw new Error("Sign in with Autodesk first.");
   if (s.expires_at - Date.now() > 60_000) return s.access_token;
-  const fresh = { ...(await tokenRequest({ grant_type: "refresh_token", refresh_token: s.refresh_token, scope: SCOPES })), user: s.user };
+  const shared = await import("./service-session");
+  // the stored copy may already hold a newer pair (a webhook refreshed it): take it rather than spend ours
+  const stored = await shared.loadServiceSession();
+  const same = stored && stored.session.user === s.user ? stored.session : undefined;
+  if (same && same.expires_at - Date.now() > 60_000) {
+    jar.set(SESSION_COOKIE, seal(same), cookieOptions);
+    return same.access_token;
+  }
+  let fresh: Session;
+  try {
+    fresh = { ...(await tokenRequest({ grant_type: "refresh_token", refresh_token: s.refresh_token, scope: SCOPES })), user: s.user };
+  } catch (e) {
+    if (!same || same.refresh_token === s.refresh_token) throw e;
+    fresh = { ...(await tokenRequest({ grant_type: "refresh_token", refresh_token: same.refresh_token, scope: SCOPES })), user: s.user };
+  }
   jar.set(SESSION_COOKIE, seal(fresh), cookieOptions);
+  if (!stored || same) await shared.saveServiceSession(fresh);
   return fresh.access_token;
 }

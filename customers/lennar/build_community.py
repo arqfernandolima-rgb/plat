@@ -203,12 +203,17 @@ def write_sql(com, model_meta, lot_meta):
             "insert into community_models (community_id, template_id, source_version_urn, source_version_number, model_name,"
             " status, heated_sf, customizations, created_at, collection)\n"
             f"select {cid}, t.id, {q(f'plat:library/{p['code']}@rev{rev}')}, {rev}, {q(f'{p['code']} {p['name']}')},"
-            f" {q(m['status'])}, {meta['heated_sf']}, {q(json.dumps({'title_block_community': c['name']}))}::jsonb,"
+            f" {q(m['status'])}, {meta['heated_sf']}, {q(json.dumps({'title_block_community': c['name'], **({'featured_facade': m['featured']} if m.get('featured') else {})}))}::jsonb,"
             f" {q(m['adopted'] + 'T14:00:00-05:00')}, {q(p['collection'])}\nfrom templates t join divisions d on d.id = t.division_id"
             f" where d.code = {q(c['division'])} and t.plan_code = {q(p['code'])}\n"
             "on conflict (community_id, model_name) do update set template_id = excluded.template_id,"
-            " source_version_urn = excluded.source_version_urn, source_version_number = excluded.source_version_number,"
+            # a model tied to its Forma library file (db/015) keeps that tie
+            " source_version_urn = case when community_models.source_version_urn like 'urn:%'"
+            " then community_models.source_version_urn else excluded.source_version_urn end,"
+            " source_version_number = case when community_models.source_version_urn like 'urn:%'"
+            " then community_models.source_version_number else excluded.source_version_number end,"
             " status = excluded.status, heated_sf = excluded.heated_sf, created_at = excluded.created_at,"
+            " customizations = community_models.customizations || excluded.customizations,"
             " collection = excluded.collection;")
     for lot in com["lots"]:
         p = PLANS[lot["plan_code"]]

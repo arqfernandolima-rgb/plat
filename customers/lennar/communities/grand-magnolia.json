@@ -5,10 +5,10 @@
                 "acc_project_id": "b.d9b2d97e-e136-453b-aa8a-d88d7db3beac", "address_line": "21100 Cypress Rail Lane",
                 "postal_code": "77354", "timezone": "America/Chicago", "lots_planned": 48},
   "models": [
-    {"plan_code": "1474", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-05"},
-    {"plan_code": "1707", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-05"},
-    {"plan_code": "1736", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-05"},
-    {"plan_code": "1860", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-19"}
+    {"plan_code": "1474", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-05", "featured": "P"},
+    {"plan_code": "1707", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-05", "featured": "P"},
+    {"plan_code": "1736", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-05", "featured": "Q"},
+    {"plan_code": "1860", "facades": ["P", "Q", "S"], "status": "released", "adopted": "2026-10-19", "featured": "P"}
   ],
   "blocks": {
     "A": {"phase": "1", "street": "Cypress Rail Lane", "lot_width": 45, "lot_depth": 110, "lots": 6, "first_number": 21102, "step": 4},

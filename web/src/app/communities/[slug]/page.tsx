@@ -136,8 +136,9 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
         <ul className="mt-6 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {c.models.map((m) => {
             const t = plans.get(m.plan_code);
-            const rendering = t?.facades.map((f) => renderings[m.plan_code]?.[f.label]).find(Boolean);
-            const pic = t ? t.facades.map((f) => assetsFor(t).elevations[f.label]).find(Boolean) : undefined;
+            const order = featuredFirst(t?.facades ?? [], m.featured_facade);
+            const rendering = order.map((f) => renderings[m.plan_code]?.[f.label]).find(Boolean);
+            const pic = t ? order.map((f) => assetsFor(t).elevations[f.label]).find(Boolean) : undefined;
             const cost = t ? costRange(t) : null;
             // Models copied by the onboarding wizard record the plan library file version they came from; older ones the revision.
             const byFile = Boolean(m.from_file) && m.library_version != null;
@@ -279,4 +280,9 @@ function LotTable({ lots }: { lots: Lot[] }) {
       </table>
     </div>
   );
+}
+
+/** The model's facades with the one the community features first. */
+function featuredFirst<F extends { label: string }>(facades: F[], featured?: string | null): F[] {
+  return featured ? [...facades].sort((a, b) => Number(b.label === featured) - Number(a.label === featured)) : facades;
 }

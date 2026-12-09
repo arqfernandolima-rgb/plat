@@ -13,6 +13,7 @@ import structure from "@/data/acc_library_structure.json";
 import { assetsFor, getLibrary, getTemplateFresh, type Template } from "@/lib/library";
 import { takeoffName, takeoffWorkbook } from "@/lib/takeoff";
 import { bare, defsPath, enc, listDefs, run } from "./checks";
+import { asDwg } from "./dwg";
 import { type Item, type Listing, listFolder, uploadBytes, webUrl } from "./files";
 import { createFolder, retrying, transient } from "./provision";
 
@@ -22,6 +23,12 @@ export type LibraryRow = {
   note?: string;
 };
 type Role = "plan_dwg" | "sheets_pdf" | "rendering" | "takeoff" | "other";
+
+/** The Forma item a wanted file is, by name; a plan drawing may have become a DWG in Forma (same item, renamed). */
+function held(items: Map<string, Item>, w: { name: string; role: Role }) {
+  const dwg = w.role === "plan_dwg" ? items.get(asDwg(w.name)) : undefined;
+  return dwg ? { it: dwg, name: asDwg(w.name), inForma: true } : { it: items.get(w.name), name: w.name, inForma: false };
+}
 type Want = {
   path: string[]; name: string; role: Role; attrs: Record<string, string>; plan?: string;
   src?: string; bytes?: number; content?: Buffer; renderingId?: string; renderingItem?: string | null;
@@ -273,9 +280,11 @@ export function publishLibrary(token: string, hub: string, project: string, orig
       rows.push(row);
       const folder = ids.get(w.path.join(" / "));
       if (!folder) { row.note = dryRun ? "folder will be created, then the file uploaded" : "folder missing"; continue; }
-      const it = (await list(folder)).items.get(w.name);
-      // Changed content gets a new version: another approved rendering, or a drawing whose size no longer matches.
-      const changed = it && (w.role === "rendering" ? w.renderingItem !== it.item : w.bytes != null && it.size != null && it.size !== w.bytes);
+      const { it, inForma } = held((await list(folder)).items, w);
+      // Changed content gets a new version: another approved rendering, or a drawing whose size no longer matches. A
+      // drawing that is a DWG in Forma is Forma's: people save new versions there, so Plat never writes over it.
+      const changed = it && !inForma
+        && (w.role === "rendering" ? w.renderingItem !== it.item : w.bytes != null && it.size != null && it.size !== w.bytes);
       if (!it || changed) queue.push({ w, folder, it, row });
       else existing.push({ w, it, row });
     }
@@ -352,10 +361,10 @@ export function publishLibrary(token: string, hub: string, project: string, orig
       }
       for (const w of files) {
         const folder = ids.get(w.path.join(" / "));
-        const it = folder ? (await list(folder)).items.get(w.name) : undefined;
+        const { it, name } = folder ? held((await list(folder)).items, w) : { it: undefined, name: w.name };
         if (!folder || !it) continue;
         outFiles.push({ folder_urn: folder, item_urn: it.item, version_urn: it.version, version_number: it.versionNumber,
-          file_name: w.name, role: w.role, web_url: it.web, size: it.size, plan_code: w.plan ?? null, rendering_id: w.renderingId ?? null });
+          file_name: name, role: w.role, web_url: it.web, size: it.size, plan_code: w.plan ?? null, rendering_id: w.renderingId ?? null });
       }
       summary.seconds = Math.round((Date.now() - t0) / 1000);
       recorded = await record({

@@ -38,7 +38,12 @@ export async function makeCommunityPicture(slug: string): Promise<{ ok: boolean;
   const c = res.ok ? ((await res.json()) as { doc: Community }[])[0]?.doc : undefined;
   if (!c) return { ok: false, message: "No such community." };
   const approved = await getApprovedRenderings();
-  const urls = c.models.flatMap((m) => Object.values(approved[m.plan_code] ?? {}).slice(0, 1)).slice(0, 3);
+  // each model's featured facade when the community picked one, so the street mixes as many looks as the models show
+  const urls = c.models.flatMap((m) => {
+    const mine = approved[m.plan_code] ?? {};
+    const u = (m.featured_facade ? mine[m.featured_facade] : undefined) ?? Object.values(mine)[0];
+    return u ? [u] : [];
+  }).slice(0, 4);
   const references = (await Promise.all(urls.map((u) => fetchImage(u)))).filter(Boolean);
   const stories = new Set(c.models.map((m) => Number(m.stories)));
   const prompt = picturePrompt(c, references.length, stories);

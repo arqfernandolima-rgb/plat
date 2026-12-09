@@ -8,7 +8,10 @@ import type { CheckResult } from "@/lib/aps/checks";
 import type { LibraryRow } from "@/lib/aps/library";
 import type { FileRow } from "@/lib/aps/populate";
 import type { TreeRow } from "@/lib/aps/provision";
-import { fillSample, listFolders, provisionFolders, publishPlanLibrary, runS1, runS2, runS3 } from "./actions";
+import {
+  checkFormaNow, cloudAutocad, convertToDwg, fillSample, listFolders, provisionFolders, publishPlanLibrary, runS1, runS2, runS3,
+  turnOnUpdates,
+} from "./actions";
 
 type Project = { hub: string; hubName: string; id: string; name: string };
 type Folder = { id: string; name: string };
@@ -41,6 +44,8 @@ export function Checks({ sample }: { sample: Sample }) {
   const [r5, setR5] = useState<CheckResult>();
   const [r6, setR6] = useState<CheckResult>();
   const [r7, setR7] = useState<CheckResult>();
+  const [r8, setR8] = useState<CheckResult>();
+  const [r9, setR9] = useState<CheckResult>();
 
   useEffect(() => {
     // Restore the last selection after mount (browser storage doesn't exist during server rendering).
@@ -226,6 +231,54 @@ export function Checks({ sample }: { sample: Sample }) {
             <FileList rows={r7?.summary.rows as LibraryRow[] | undefined} />
           </>
         ) : <p className="text-graphite">Pick a project in step 1.</p>}
+      </Step>
+
+      <Step n={8} title="Make the drawings real DWGs" check="Automation API">
+        <p>
+          Cloud AutoCAD (the Automation API, on Plat&apos;s APS app) opens every plan drawing Plat keeps in Forma as a DXF and
+          saves it as a DWG: a new version of the same file, renamed .dwg, so links, history and custom attributes carry on.
+          Library templates, community models and lot plans; models and lots that were current stay current. From then on
+          Forma holds the drawing: publishing never writes over it, and new versions saved in AutoCAD come back through
+          step 9. Each drawing takes AutoCAD about half a minute; a run stops after about four minutes, so run it again
+          until nothing is left.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <button type="button" className={small} disabled={pending}
+            onClick={() => go("acad", async () => setR8(await cloudAutocad()))}>
+            {running === "acad" ? "Asking the Automation API" : "Check cloud AutoCAD"}
+          </button>
+          <button type="button" className={small} disabled={pending}
+            onClick={() => go("dwg-plan", async () => setR8(await convertToDwg(true)))}>
+            {running === "dwg-plan" ? "Counting" : "What's still DXF"}
+          </button>
+          <button type="button" className={button} disabled={pending}
+            onClick={() => go("dwg-run", async () => setR8(await convertToDwg(false)))}>
+            {running === "dwg-run" ? "Converting, up to four minutes" : "Convert to DWG"}
+          </button>
+        </div>
+        {r8 && <Outcome r={r8} />}
+        <FileList rows={r8?.summary.rows as LibraryRow[] | undefined} />
+      </Step>
+
+      <Step n={9} title="Take new versions from Forma" check="Webhooks">
+        <p>
+          When someone saves a new version of a plan drawing in Forma (from AutoCAD or an upload), Forma calls Plat, which
+          reads the drawing (a DWG through cloud AutoCAD), updates the plan&apos;s area, rooms and program, posts it to the
+          feed and flags the community models and lot plans made from the earlier version. Turning it on signs Plat up for
+          new versions in the plan library and every community project, with the Autodesk sign-in Plat keeps (encrypted)
+          from your last sign-in. Checking now looks for versions Plat hasn&apos;t seen, the same way, without waiting.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <button type="button" className={button} disabled={pending}
+            onClick={() => go("hooks", async () => setR9(await turnOnUpdates()))}>
+            {running === "hooks" ? "Signing up" : "Turn on automatic updates"}
+          </button>
+          <button type="button" className={small} disabled={pending}
+            onClick={() => go("check-forma", async () => setR9(await checkFormaNow()))}>
+            {running === "check-forma" ? "Checking Forma, up to four minutes" : "Check Forma for new versions now"}
+          </button>
+        </div>
+        {r9 && <Outcome r={r9} />}
       </Step>
     </div>
   );

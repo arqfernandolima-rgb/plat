@@ -159,7 +159,10 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `src/app/icons.tsx`. The design canvas "Plat home and brand" holds the options. Pages: Home (`/`: "Every plan, from
   template to lot.", a short intro, the key numbers as links, "Needs you today" (overdue and soon-due field items from
   Forma Build, then the review queue), what Plat does, what changed with an icon per kind, active projects, library
-  health), Plan Library (`/plans`, search with state,
+  health), How it works (`/how-it-works`, linked beside Forma setup: an explainer for customers with the big picture, the
+  six steps from library to lot with the APIs each uses, every API with its calls (folded), the folder trees and the
+  attribute matrix read from `src/data/acc_*.json`, and the platform facts in plain words; keep it in step when an API
+  or a folder changes), Plan Library (`/plans`, search with state,
   price and health filters; plans carry only the states they are used in, no community or city), plan detail
   (`/plans/<code>`: cost to build per facade/option, takeoff in Forma, used in (states),
   library health with decisions), review queue (`/plans/review`), renderings (`/plans/renderings`: generate queue,
@@ -331,7 +334,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `samples_takeoff.sql` (generated quantities of the sample plans once added; `make_samples.py --sql-only`), then
   `db/snapshot.sh`. All of them are idempotent and can be re-run.
 - `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.
-- `web/` Next.js app: Home (`/`), Plan Library (`/plans`, `/plans/new`, `/plans/<code>`, `/plans/review`, `/plans/renderings`), Communities
+- `web/` Next.js app: Home (`/`), How it works (`/how-it-works`), Plan Library (`/plans`, `/plans/new`, `/plans/<code>`, `/plans/review`, `/plans/renderings`), Communities
   (`/communities`, `/communities/<slug>`, `/communities/new`), Forma setup (`/admin`), the Forma Home card
   (`/cards/community/<slug>`, no site header). Shared UI bits in `src/app/ui.tsx`, data access
   and search in `src/lib/library.ts`.

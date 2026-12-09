@@ -33,10 +33,17 @@ export function Nav() {
           </Link>
         );
       })}
-      <Link href="/admin" aria-current={path.startsWith("/admin") ? "page" : undefined}
-        className={`ml-auto ${path.startsWith("/admin") ? "underline decoration-npblue decoration-[3px] underline-offset-[6px]" : "text-[#cfcfcf] hover:text-paper"}`}>
-        Forma setup
-      </Link>
+      <span className="ml-auto flex gap-x-4 sm:gap-x-6">
+        {[["/how-it-works", "How it works"], ["/admin", "Forma setup"]].map(([href, label]) => {
+          const on = path.startsWith(href);
+          return (
+            <Link key={href} href={href} aria-current={on ? "page" : undefined}
+              className={on ? "underline decoration-npblue decoration-[3px] underline-offset-[6px]" : "text-[#cfcfcf] hover:text-paper"}>
+              {label}
+            </Link>
+          );
+        })}
+      </span>
     </nav>
   );
 }

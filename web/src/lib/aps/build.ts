@@ -167,7 +167,9 @@ async function upsertHomes(c: Client, project: string, com: CommunityRecord, b: 
   return out;
 }
 
-const origin = () => process.env.PLAT_ORIGIN || "https://plat-wheat.vercel.app";
+// the site's address for links written into Forma Build: PLAT_ORIGIN, else the production address Vercel reports
+const origin = () => process.env.PLAT_ORIGIN
+  || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
 /** One-time setup (safe to run again): lot locations for every lot in the site plan, the Homes category with its
  * statuses and attributes, and a home asset for every sold lot. */

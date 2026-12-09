@@ -21,7 +21,13 @@ function env(name: string): string {
   return v;
 }
 
-export const callbackUrl = (origin: string) => process.env.APS_CALLBACK_URL || `${origin}/api/auth/callback`;
+/** Sign-in comes back to the address it started on, so the site works under more than one address (each callback
+ * must be registered on the APS app). APS_CALLBACK_URL still wins when it is for this same address, e.g. behind a proxy. */
+export const callbackUrl = (origin: string) => {
+  const set = process.env.APS_CALLBACK_URL;
+  const own = `${origin}/api/auth/callback`;
+  try { return set && new URL(set).host === new URL(origin).host ? set : own; } catch { return set || own; }
+};
 
 const key = () => createHash("sha256").update(`plat-session:${env("APS_CLIENT_SECRET")}`).digest();
 

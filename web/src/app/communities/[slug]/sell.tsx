@@ -35,6 +35,7 @@ export function SellLots({ slug, lots, models, signedIn, inForma }: {
     setLot(l); setStages(null); setPlot(null); setOptions([]);
     const first = models.find((x) => !x.min_lot_width || !l.lot_width || Number(l.lot_width) >= Number(x.min_lot_width));
     setPlan(first?.plan_code ?? ""); setFacade(first?.facades[0]?.label ?? "");
+    setTimeout(() => document.getElementById("sell-panel")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
   const running = stages?.some((s) => s.status === "running");
 
@@ -103,7 +104,7 @@ export function SellLots({ slug, lots, models, signedIn, inForma }: {
       </div>
 
       {lot && (
-        <div className="mt-6 border border-ink p-4 sm:p-6" aria-live="polite">
+        <div id="sell-panel" className="mt-6 scroll-mt-6 border border-ink p-4 sm:p-6" aria-live="polite">
           <h3 className="condensed text-2xl font-semibold">
             Sell lot {lot.block}-{lot.lot} <span className="font-normal text-graphite">{lot.address}, {Number(lot.lot_width)}&apos; wide</span>
           </h3>

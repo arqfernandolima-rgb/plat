@@ -25,6 +25,18 @@ sys.path.insert(0, str(HERE / "_gen"))
 
 from plat_gen import lotplan, render  # noqa: E402
 
+# A serverless box has no system fonts, and ezdxf finds none of its own: give it the fonts matplotlib ships
+# (DejaVu, its fallback), so text in the plot plan renders.
+import matplotlib  # noqa: E402
+from ezdxf.fonts import fonts as _fonts  # noqa: E402
+
+_mpl_fonts = pathlib.Path(matplotlib.get_data_path()) / "fonts" / "ttf"
+try:
+    _fonts.font_manager.clear()
+    _fonts.font_manager.build([str(_mpl_fonts)], support_dirs=False)
+except Exception:  # noqa: BLE001 - rendering then fails with ezdxf's own message
+    pass
+
 CAT = json.load(open(HERE / "_data" / "catalog.json"))
 MATS = json.load(open(HERE / "_data" / "materials.json"))
 PLANS = {p["code"]: p for p in CAT["plans"]}

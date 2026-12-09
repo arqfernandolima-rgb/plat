@@ -95,10 +95,11 @@ export async function ensureActivity(): Promise<{ id: string; engine?: string; c
 
 export type Target = "dwg" | "dxf";
 const SCRIPTS: Record<Target, string> = {
-  // a script line ends at a space or a newline; SAVEAS asks for the format, then the name
-  dwg: "_.FILEDIA 0\n_.SAVEAS\n2018\nresult.dwg\n",
+  // LISP, so the answers can't be misread as more input; the file goes next to the input (the work item's folder).
+  // SAVEAS asks for the format, then the name
+  dwg: '(command "_.SAVEAS" "2018" (strcat (getvar "DWGPREFIX") "result.dwg"))\n',
   // DXFOUT asks for the name, then the precision (16 = full), and writes the current version as ASCII
-  dxf: "_.FILEDIA 0\n_.DXFOUT\nresult.dxf\n16\n",
+  dxf: '(command "_.DXFOUT" (strcat (getvar "DWGPREFIX") "result.dxf") "16")\n',
 };
 
 export type WorkItem = { id: string; status: string; seconds: number; report?: string };

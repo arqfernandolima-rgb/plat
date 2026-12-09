@@ -65,7 +65,7 @@ export function HealthPanel({ h, compact = false, plat }: { h: CommunityHealth; 
   const planned = Math.max(h.lots_planned ?? 0, h.sold);
   const stale = h.models_behind + h.lot_plans_behind;
   return (
-    <div className={compact ? "grid h-full grid-rows-[auto_1fr_auto] gap-3 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:grid-rows-[1fr_auto] sm:gap-x-6"
+    <div className={compact ? "grid h-full grid-rows-[1fr_auto] gap-3 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:gap-x-6"
       : "grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}>
       <div className="flex flex-col gap-4">
         <div>
@@ -97,10 +97,11 @@ export function HealthPanel({ h, compact = false, plat }: { h: CommunityHealth; 
               .filter(Boolean).join(", ") || "None"} level={h.template_issues + stale > 0 ? "yellow" : "green"} />
         </div>
       </div>
-      <div className={compact ? "min-h-0 overflow-hidden" : ""}>
+      {/* the compact card leaves the list to Forma's own Issues and RFIs cards unless it is given the width */}
+      <div className={compact ? "hidden min-h-0 overflow-hidden sm:block" : ""}>
         <p className="flex items-baseline justify-between gap-3 text-sm text-graphite">
           {h.important.length ? "Needs attention" : "Nothing open in Forma Build"}
-          <OverallChip h={h} />
+          {!compact && <OverallChip h={h} />}
         </p>
         {h.important.length > 0 && (
           <ul className="mt-1">

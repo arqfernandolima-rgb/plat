@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCommunities, getCommunityHealth } from "@/lib/library";
-import { HealthPanel } from "../../../health";
+import { HealthPanel, OverallChip } from "../../../health";
 
 export const metadata: Metadata = { title: "Community health card", robots: { index: false } };
 
@@ -20,7 +20,10 @@ export default async function HealthCard({ params }: PageProps<"/cards/community
         <h1 className="condensed truncate text-xl font-semibold leading-tight">
           {h.name} <span className="font-normal text-graphite">{[h.city && `${h.city}, ${h.state ?? ""}`, h.code].filter(Boolean).join(", ")}</span>
         </h1>
-        <p className="condensed shrink-0 text-lg font-bold tracking-tight">Plat</p>
+        <p className="flex shrink-0 items-baseline gap-3">
+          <OverallChip h={h} />
+          <span className="condensed text-lg font-bold tracking-tight">Plat</span>
+        </p>
       </header>
       <div className="min-h-0 flex-1">
         <HealthPanel h={h} compact plat={`/communities/${h.slug}`} />

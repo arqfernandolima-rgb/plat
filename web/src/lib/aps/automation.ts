@@ -131,11 +131,17 @@ export async function convert(inputUrl: string, from: Target, to: Target, result
   return { id: w.id, status, seconds: Math.round((Date.now() - t0) / 1000), report };
 }
 
-/** The tail of a work item's report (AutoCAD's console output), to explain a failure. */
+/** AutoCAD's console output from a work item's report (without the timing summary at its end), to explain a failure;
+ * the full report is logged as [plat-automation]. */
 export async function reportTail(url: string | undefined, chars = 600): Promise<string> {
   if (!url) return "";
   const res = await fetch(url, { cache: "no-store" }).catch(() => null);
-  return res?.ok ? (await res.text()).slice(-chars) : "";
+  if (!res?.ok) return "";
+  const text = await res.text();
+  console.log(`[plat-automation] ${JSON.stringify({ report: text.slice(-6000) })}`);
+  const lines = text.split(/\r?\n/).filter((l) => l.trim() && !/^\s*[{}"]/.test(l) && !/"time[A-Z]/.test(l));
+  const console_ = lines.map((l) => l.replace(/^\[[^\]]+\]\s*/, "")).filter((l) => !/^(Download|Upload|Starting|End|Processing|Job|Phase)/i.test(l));
+  return console_.join(" | ").slice(-chars);
 }
 
 /** For the setup page: the app's nickname, the engine and whether the activity is ready. */

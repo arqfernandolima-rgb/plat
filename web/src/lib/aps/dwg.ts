@@ -41,7 +41,7 @@ export async function toDwg(c: Client, project: string, file: { folder_urn: stri
   const { bucket, key } = object(urn);
   const up = await c.must("GET", `/oss/v2/buckets/${bucket}/objects/${enc(key)}/signeds3upload?minutesExpiration=60`);
   const w = await convert(src.url, isDwg(src.name) ? "dwg" : "dxf", "dwg", up.urls[0], 150_000, edit);
-  if (w.status !== "success") throw new Error(`AutoCAD couldn't save ${file.file_name} as DWG (${w.status}). ${await reportTail(w.report, 300)}`);
+  if (w.status !== "success") throw new Error(`AutoCAD couldn't save ${file.file_name} as DWG (${w.status}). ${await reportTail(w.report, 700)}`);
   await c.must("POST", `/oss/v2/buckets/${bucket}/objects/${enc(key)}/signeds3upload`, { uploadKey: up.uploadKey });
   for (let i = 0; ; i++) {
     const r = await c.api("POST", `/data/v1/projects/${enc(project)}/versions`, {

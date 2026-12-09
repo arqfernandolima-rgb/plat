@@ -56,7 +56,7 @@ export function convertDrawings(token: string, opts: { dryRun: boolean; plan?: s
           row.note = `${r.name}, version ${r.number}, ${r.seconds} s in AutoCAD`;
         } catch (e) {
           row.state = "failed";
-          row.note = (e as Error).message.slice(0, 240);
+          row.note = (e as Error).message.slice(0, 900);
         }
       }
     };

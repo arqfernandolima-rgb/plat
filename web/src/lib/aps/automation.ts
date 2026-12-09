@@ -139,10 +139,15 @@ export async function reportTail(url: string | undefined, chars = 600): Promise<
   const res = await fetch(url, { cache: "no-store" }).catch(() => null);
   if (!res?.ok) return "";
   const text = await res.text();
-  console.log(`[plat-automation] ${JSON.stringify({ report: text.slice(-6000) })}`);
-  const lines = text.split(/\r?\n/).filter((l) => l.trim() && !/^\s*[{}"]/.test(l) && !/"time[A-Z]/.test(l));
-  const console_ = lines.map((l) => l.replace(/^\[[^\]]+\]\s*/, "")).filter((l) => !/^(Download|Upload|Starting|End|Processing|Job|Phase)/i.test(l));
-  return console_.join(" | ").slice(-chars);
+  // From the script phase on, without the font substitutions and the timing JSON at the end
+  const from = Math.max(0, text.indexOf("Start script phase"));
+  const lines = text.slice(from).split(/\r?\n/)
+    .filter((l) => l.trim() && !/^\s*[{}"\]]/.test(l) && !/"time[A-Z]/.test(l) && !/Substituting \[/.test(l))
+    .map((l) => l.replace(/^\[[^\]]+\]\s*/, "").replace(/https:\/\/\S+/g, "<url>"));
+  const tail = lines.join(" | ").slice(-3000);
+  // In pieces, so each log line stays readable in the log viewer
+  for (let i = 0; i < tail.length; i += 1200) console.log(`[plat-automation] ${tail.slice(i, i + 1200)}`);
+  return lines.filter((l) => !/^(Download|Starting|Processing|Phase)/i.test(l)).join(" | ").slice(-chars);
 }
 
 /** For the setup page: the app's nickname, the engine and whether the activity is ready. */

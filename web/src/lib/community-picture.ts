@@ -21,7 +21,7 @@ export function picturePrompt(c: Pick<Community, "name" | "city" | "state" | "lo
     "A gently curving street with sidewalks and young street trees, lawns, driveways and houses on both sides,",
     c.lots_planned ? `part of a community of about ${c.lots_planned} homesites, with more lots graded in the distance.` : "with more lots graded in the distance.",
     references
-      ? "The houses take their design from the reference images: the same materials, colors, roof forms and garage doors; mix them along the street so neighbors differ."
+      ? "The houses take their design from the reference images: the same materials, roof forms and garage doors. Alternate the designs along the street so no two neighbors look alike, and vary the colors of siding, brick, trim, front doors and roofs from house to house, as a real production neighborhood does."
       : "Simple, well-proportioned production homes with lap siding, brick or stucco and shingle roofs.",
     "Near the entrance a low landscaped stone monument wall with no letters or logo, and a small park with a playground and a pond with a fountain.",
     "A few people walking, a cyclist, a car or two in driveways. A clear sky with a few clouds.",

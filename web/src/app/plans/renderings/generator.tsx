@@ -103,7 +103,7 @@ export function Generator({ plans, pilot, photoPlans, done, missing }: {
         </button>
         {missing.length > 0 && (
           <button type="button" onClick={queueMissing} disabled={running} className="h-10 border border-ink px-4 font-medium hover:bg-trace disabled:text-poche">
-            Add all {missing.length} facades without a rendering
+            {missing.length === 1 ? "Add the 1 facade without a rendering" : `Add all ${missing.length} facades without a rendering`}
           </button>
         )}
         <button type="button" onClick={run} disabled={running || pending === 0}

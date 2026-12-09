@@ -36,7 +36,7 @@ export function convertDrawings(token: string, opts: { dryRun: boolean; plan?: s
     const t0 = Date.now();
     const budget = opts.budgetMs ?? 230_000;
     let files = await serviceRows<TrackedFile & { templates: { plan_code: string } | null }>(
-      `acc_files?select=${COLS},templates(plan_code)&role=eq.plan_dwg&file_name=ilike.*.dxf&order=lot_id.nullsfirst,community_model_id.nullsfirst,file_name`);
+      `acc_files?select=${COLS},templates!acc_files_template_id_fkey(plan_code)&role=eq.plan_dwg&file_name=ilike.*.dxf&order=lot_id.nullsfirst,community_model_id.nullsfirst,file_name`);
     if (opts.plan) files = files.filter((f) => f.templates?.plan_code === opts.plan && !f.community_model_id && !f.lot_id);
     const byKind: Record<string, number> = {};
     for (const f of files) byKind[kindOf(f)] = (byKind[kindOf(f)] ?? 0) + 1;

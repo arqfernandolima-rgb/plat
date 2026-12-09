@@ -73,7 +73,7 @@ export function checkForma(token: string, opts: { plan?: string; budgetMs?: numb
     const t0 = Date.now();
     const budget = opts.budgetMs ?? 200_000;
     let files = await serviceRows<TrackedFile & { templates: { plan_code: string } | null }>(
-      `acc_files?select=${FILE_COLS},templates(plan_code)&role=eq.plan_dwg&order=project_id,folder_urn`);
+      `acc_files?select=${FILE_COLS},templates!acc_files_template_id_fkey(plan_code)&role=eq.plan_dwg&order=project_id,folder_urn`);
     if (opts.plan) files = files.filter((f) => f.templates?.plan_code === opts.plan);
     const folders = new Map<string, TrackedFile[]>();
     for (const f of files) folders.set(`${f.project_id} ${f.folder_urn}`, [...(folders.get(`${f.project_id} ${f.folder_urn}`) ?? []), f]);

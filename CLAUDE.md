@@ -92,6 +92,29 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   Library (`publishLibrary(..., only)`). Sample drawings: `customers/lennar/make_samples.py` writes Bayberry (new,
   clean), Sandpiper (Oxford's plan with Tampa facades) and Linden (legacy layers, loose notes, blank title fields) to
   `web/public/samples/`. Server action bodies are capped at 4 MB (`experimental.serverActions.bodySizeLimit`).
+- **Showcases: lot sale, Forma Build, Forma Takeoff, Insights card.** A builder runs the business in other systems, so
+  these show how Plat would connect, not a full workflow. Sell a lot (`/communities/<slug>`, open lots from
+  `communities.site` blocks; `lib/aps/lots.ts`): pick plan, facade, swing and options -> the Python function
+  `web/api/lotplan.py` (vendored generator in `web/api/_gen`, copied by `generator/sync_web.py`; auth header
+  `x-plat-key` = sha256("plat-lotplan:" + APS_CLIENT_SECRET); ezdxf fonts come from matplotlib's on Vercel) draws the lot
+  plan and plot plan -> stored under `communities/<slug>/lots/<key>/`, `lot_sell()` -> filed in Forma under
+  `04 - Lots/Phase/Block/Lot` with attributes -> placed in Build. Forma Build (`lib/aps/build.ts`): "Connect to Forma
+  Build" creates a Phase > Block > Lot location per homesite, an asset category Homes (one subcategory per model), the
+  status set "Home stages" (Sold ... Closed) and six home attributes, and one asset per sold lot; "Refresh from Forma
+  Build" reads asset statuses, issues and RFIs back (`field_record()`): an issue of type "Plan template" (category Plan
+  Library, made in the Issues settings UI) raises a FIELD-ISSUE finding on the lot's plan. `v_community_health` feeds
+  the health panel and `/cards/community/<slug>`, a standalone card for a Forma Home partner card (Customize -> Card
+  library -> generic partner card -> URL; CSP `frame-ancestors 'self' https://*.autodesk.com`); Grand Magnolia's
+  project dashboard has it, widened to two columns. Forma Takeoff (`lib/aps/forma-takeoff.ts`, plan page section
+  "Forma Takeoff"): "Set up" publishes the cost items as the classification "Plat cost items" in the plan library
+  project and creates the package `<code> <Name>`; an estimator adds the sheets, makes types classified with cost items
+  (UI only) and measures; "Read the takeoff" maps each type to its cost item (classification node id -> node code), each
+  sheet to a facade (the facade whose `layout_name` starts with the sheet number) and an OPT- type name to an option,
+  then `takeoff_record()` (`db/014`): a floor plan measurement replaces the line, an elevation measurement replaces the
+  line's generated front part (`front_qty`, from the generator's `takeoff.front`) and keeps the sides and rear; the page
+  shows measured vs. drawing. Bayberry 2186 is the live example (slab 2,571 sf vs 2,625, Facade P front brick 231 sf vs
+  197). `/api/aps` is a Forma API console for the signed-in user (POST `{method, path, body}` with header
+  `x-plat-console: 1`, paths under construction/, data/v1/, project/v1/, bim360/docs/v1/; logged as `[plat-console]`).
 - **Web app:** Next.js 16 on Vercel (`web/`, Vercel root directory `web`). Pages: Home feed (`/`: key numbers,
   what changed, active projects, needs review, library health), Plan Library (`/plans`, search with state,
   price and health filters; plans carry only the states they are used in, no community or city), plan detail
@@ -183,6 +206,20 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - Admin API project-from-template: assign a project admin first or template members are not added;
   there is no job-status endpoint, so poll.
 - ACC Locations: max 10,000 nodes and 20 tiers; the API creates Area nodes. One node per lot (Phase > Block > Lot).
+  `POST /construction/locations/v2/projects/{id}/trees/default/nodes` with `{parentId, type: "Area", name}` works.
+- Assets: a status step set takes its values in the create POST (`values: [{label, color: "adsk-blue-500"}]`); categories
+  hang under root id "1"; a status set and custom attributes (`dataType: "text"`, names come back as ca1, ca2 ...) are
+  assigned to a category with PUT; assets go in with `POST /construction/assets/v2/projects/{id}/assets:batch-create`.
+- Issues: issue types and subtypes cannot be created by API (Issues settings UI). RFIs v3: `dueDate` must be a date-time;
+  submitted and open RFIs need `assignedTo`, so samples are drafts; search with `POST .../rfis/v3/projects/{id}/search:rfis`.
+- Classifications (CW-CS): `trees:import` takes `importData` as nested `{name, nodeCode, children}`; `:reimport` needs the
+  existing nodes' `id`s and the tree's current name (409 otherwise; PATCH renames). The legacy takeoff
+  `classification-systems` endpoint answers 409 on a project moved to CW-CS.
+- Takeoff: packages and settings (imperial) work by API; `POST takeoff-types` is 404 (types are made in the UI). A type's
+  classification is `{structureId, nodeId}` (node id, not code). A content view carries only the sheet number
+  (`view.sheetName` "A2.1"), not its title. Sheet scale is set per sheet in the UI.
+- Forma Home partner cards are iframes of any https URL (vercel.app works); the page must allow framing by
+  `*.autodesk.com`.
 
 ## Drawing standard (what the generator writes and the checker enforces)
 - Units inches (`INSUNITS=1`). One text style `PLAN-TEXT` (arial.ttf, width 0.9 set on every TEXT/ATTRIB,
@@ -208,9 +245,9 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
 - `db/` builder-neutral SQL, run in order: `001_schema.sql`, `002_vector_search.sql` (optional pgvector),
   `003_attribute_map.sql`, `004_library_view.sql` (web read model), `005_rls.sql` (row level security),
   `006_app.sql` (app areas, see Architecture), `007_renderings.sql`, `008_forma.sql` (Forma links: `acc_folders`,
-  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding), `010_community_files.sql` (community Forma links), `011_takeoff.sql` (takeoff file role, `v_forma` folder), `012_plan_intake.sql` (`plan_add()`, `v_library` assets).
+  `acc_files` columns, `forma_record()`, `v_forma`, new attributes), `009_onboarding.sql` (community onboarding), `010_community_files.sql` (community Forma links), `011_takeoff.sql` (takeoff file role, `v_forma` folder), `012_plan_intake.sql` (`plan_add()`, `v_library` assets), `013_build.sql` (community site plan, lot sale `lot_sell()`, Forma Build ids `build_record()`, `field_items` and `field_record()`, `v_community_health`), `014_forma_takeoff.sql` (measured quantities: `takeoff_record()`, `v_takeoff`).
   Then a customer seed. Supabase project `plat` (ref
-  `nunifwhnaadjiqrrjbxr`) has 001, 003-012 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
+  `nunifwhnaadjiqrrjbxr`) has 001, 003-014 and the full Lennar data (seed, legacy, Grand Magnolia, directory,
   costs, health, activity). `examples.sql` has
   search/staleness/duplicate queries and a self-test that rolls back (it uses the Lennar demo seed).
   `snapshot.sh` exports `v_library`, `v_communities` and `v_activity` to the web app's bundled snapshots.
@@ -228,7 +265,7 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `acc/attribute_definitions.json`) and `legacy.sql` (adds the three archive copies Hartwell, Wexford and Ashby to a
   database seeded before they existed; a fresh `seed.sql` already has them).
   `communities/grand-magnolia.json` is the sample community (4 models, 9 sold lots on two
-  fictional streets); `build_community.py` generates its models and lot plans into `communities/<slug>/`, PDFs,
+  fictional streets, plus open homesites in Phase 2 blocks C and D; `site` blocks drive the lot sale); `build_community.py` generates its models and lot plans into `communities/<slug>/`, PDFs,
   `web/public/communities/<slug>/`, `web/src/data/community_sample.json` and `communities/<slug>.sql` (upserts for
   community, community_models, lots, lot_plans and their generate_lot_plan jobs).
   `build_directory.py` turns `communities/listing_urls.txt` (public listing URLs) into `communities/directory.json`
@@ -236,12 +273,14 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   `costs.sql` (cost items, `unit_costs.json` simulated Houston prices with division factors, quantities),
   `health.sql` (audit run: checks, similarity, findings) and `activity.sql` (Home feed history).
   Rebuild order: `build_catalog.py`, `make_seed.py`, `build_community.py`, `build_directory.py`,
-  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `010`, `011`, `012`, `seed.sql`,
-  `communities/grand-magnolia.sql`, `communities/directory.sql`, `costs.sql`, `health.sql`, `activity.sql`, then
+  `build_app_data.py`. Fresh load order: `db/001`, `003`, `004`, `005`, `006`, `007`, `008`, `009`, `010`, `011`, `012`, `013`, `014`, `seed.sql`,
+  `communities/grand-magnolia.sql`, `communities/directory.sql`, `costs.sql`, `health.sql`, `activity.sql`,
+  `samples_takeoff.sql` (generated quantities of the sample plans once added; `make_samples.py --sql-only`), then
   `db/snapshot.sh`. All of them are idempotent and can be re-run.
 - `spikes/` Phase 0 work. Start with `SPIKES.md`; record outcomes in `SPIKE_RESULTS.md`.
 - `web/` Next.js app: Home (`/`), Plan Library (`/plans`, `/plans/new`, `/plans/<code>`, `/plans/review`, `/plans/renderings`), Communities
-  (`/communities`, `/communities/<slug>`, `/communities/new`), Forma setup (`/admin`). Shared UI bits in `src/app/ui.tsx`, data access
+  (`/communities`, `/communities/<slug>`, `/communities/new`), Forma setup (`/admin`), the Forma Home card
+  (`/cards/community/<slug>`, no site header). Shared UI bits in `src/app/ui.tsx`, data access
   and search in `src/lib/library.ts`.
 
 ## Conventions

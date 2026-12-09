@@ -10,8 +10,12 @@
 | S5 | Which events fire, including for attribute edits in the ACC UI | | | |
 | S6 | Template -> community copy by stream; timing | | | |
 | S7 | Project from template: what carries over (folders, attributes, members) | | | |
-| S8 | Phase > Block > Lot location tree via API | | | |
+| S8 | Phase > Block > Lot location tree via API | Pass (2026-12-08) | Grand Magnolia: 21 Area nodes (2 phases, 4 blocks, one per homesite) through Locations v2 `trees/default/nodes`, `{parentId, type: "Area", name}`. | |
 | P1 | WebView2 in AutoCAD with Autodesk sign-in / SSO | | | |
 | P2 | Desktop Connector local path from item ID | | | |
 | R1 | Image model bake-off (3 providers x 3 facades) | | | |
 | R2 | Forma Board AI rendering API exists | | | |
+| B1 | Forma Build from Plat: homes as assets with a status per stage | Pass (2026-12-08) | Asset category Homes with one subcategory per model, status step set "Home stages" (6 values in the create POST), 6 text custom attributes linked to the category, 9 then 10 assets via `assets:batch-create` (clientAssetId `<code> <block>-<lot>`), each on its lot location. Statuses read back on refresh. | |
+| B2 | Field issues and RFIs back into Plat | Pass (2026-12-08) | 6 sample issues (Issues v1, subtype by id; types are UI only, so category "Plan Library" / type "Plan template" was made in settings) and 3 draft RFIs (v3; `dueDate` date-time; submitted/open need an assignee). `search:rfis` returns locations as id strings. Plan template issues became FIELD-ISSUE findings on plans 1707 and 1860. | Drafts and unassigned items so nobody is notified |
+| T1 | Forma Takeoff: package by API, measured quantities back | Pass (2026-12-09) | Classification "Plat cost items" (35 nodes) by `trees:import`, package "2186 Bayberry" and imperial settings by API. Takeoff types: UI only (`POST takeoff-types` 404); they carry `{structureId, nodeId}`. Content views carry only `view.sheetName` ("A2.1"), mapped to a facade by its layout name. Read back: slab 2,570.87 sf (drawing 2,625), Facade P front brick 231.03 sf (drawing front 197.1). A self-crossing area is kept as "Invalid shape" with no quantity. | Front-elevation scope: measured front + generated sides and rear |
+| C1 | Plat card on a Forma Home dashboard | Pass (2026-12-09) | Generic partner card with URL `https://plat-wheat.vercel.app/cards/community/grand-magnolia` renders in the iframe; widened to two columns and saved on the project dashboard. | |

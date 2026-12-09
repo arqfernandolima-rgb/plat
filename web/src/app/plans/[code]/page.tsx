@@ -81,6 +81,8 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
   );
   const files = [...assets.files];
   const takeoff = forma?.files.find((f) => f.role === "takeoff");
+  const measured = await getTakeoff(t.plan_code);
+  const measuredLines = measured?.measured.length ?? 0;
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">
@@ -117,11 +119,12 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
             <section className="mt-14 scroll-mt-6" id="cost" aria-labelledby="cost-title">
               <SectionTitle id="cost-title" aside={takeoff?.url
                 ? <a href={takeoff.url} target="_blank" rel="noreferrer" className={link}>Takeoff in Forma (Excel)</a>
-                : "Takeoff not in Forma yet"}>
+                : measuredLines ? <a href="#takeoff" className={link}>Measured in Forma Takeoff</a> : "Takeoff not in Forma yet"}>
                 Cost to build
               </SectionTitle>
               <p className="mt-3 max-w-2xl text-graphite">
-                Direct construction cost in {t.cost.basis}: quantities measured from the drawings, priced with{" "}
+                Direct construction cost in {t.cost.basis}: quantities measured from the drawings
+                {measuredLines ? `, ${measuredLines} of them checked in Forma Takeoff` : ""}, priced with{" "}
                 {t.cost.unit_costs} unit costs. Land, overhead and margin are not included.
               </p>
               <CostBreakdown cost={t.cost} sf={t.heated_sf} options={t.options.map((o) => ({ code: o.code, label: o.label }))}
@@ -129,7 +132,7 @@ export default async function TemplatePage({ params }: PageProps<"/plans/[code]"
             </section>
           )}
 
-          <TakeoffSection code={t.plan_code} info={await getTakeoff(t.plan_code)} />
+          <TakeoffSection code={t.plan_code} info={measured} />
 
           <HealthSection t={t} library={(await getLibrary()).templates} />
 

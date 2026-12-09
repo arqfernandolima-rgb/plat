@@ -135,7 +135,10 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   Build" creates a Phase > Block > Lot location per homesite, an asset category Homes (one subcategory per model), the
   status set "Home stages" (Sold ... Closed) and six home attributes, and one asset per sold lot; "Refresh from Forma
   Build" reads asset statuses, issues and RFIs back (`field_record()`): an issue of type "Plan template" (category Plan
-  Library, made in the Issues settings UI) raises a FIELD-ISSUE finding on the lot's plan. `v_community_health` feeds
+  Library, made in the Issues settings UI) raises a FIELD-ISSUE finding on the lot's plan. The same read runs on its own
+  when an issue is created, edited, deleted or restored in a community's project: `/admin` step 9 (and onboarding) signs
+  up for `autodesk.construction.issues` webhooks per community, and `/api/forma/hook` waits 4 s so only the last event
+  of a burst reads Forma (`syncField`), then refreshes the pages; Home says when issues were last read. `v_community_health` feeds
   the health panel and `/cards/community/<slug>`, a standalone card for a Forma Home partner card (Customize -> Card
   library -> generic partner card -> URL; CSP `frame-ancestors 'self' https://*.autodesk.com`); Grand Magnolia's
   project dashboard has it, widened to two columns. Forma Takeoff (`lib/aps/forma-takeoff.ts`, plan page section
@@ -265,6 +268,8 @@ Living plan (architecture, decisions, Lennar library data, schema): https://clau
   Answers go through LISP (`(command "_.SAVEAS" "2018" (strcat (getvar "DWGPREFIX") "result.dwg"))`); set OSMODE 0 and
   ZOOM E before crossing selections. A missing result shows as `failedInstructions` with "Non-optional output ... is
   missing" in the report. A new version may change the file extension (.dxf -> .dwg) on the same item.
+- Issue webhooks: system `autodesk.construction.issues`, events `issue.created|updated|deleted|restored-1.0`, scope
+  `{project: <bare GUID>}`, same signing secret as the Data Management hooks. Forma has no RFI webhook events.
 - Webhooks: a `dm.version.added` hook on Project Files covers every subfolder; events came in about 6 s after a version,
   signed with `x-adsk-signature: sha1hash=<HMAC-SHA1 of the body>`, payload with `lineageUrn`, `source` (version URN),
   `version` and the version's custom attributes.

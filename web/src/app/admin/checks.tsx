@@ -266,13 +266,15 @@ export function Checks({ sample }: { sample: Sample }) {
         <FileList rows={r8?.summary.rows as LibraryRow[] | undefined} />
       </Step>
 
-      <Step n={9} title="Take new versions from Forma" check="Webhooks">
+      <Step n={9} title="Take changes from Forma" check="Webhooks">
         <p>
           When someone saves a new version of a plan drawing in Forma (from AutoCAD or an upload), Forma calls Plat, which
           reads the drawing (a DWG through cloud AutoCAD), updates the plan&apos;s area, rooms and program, posts it to the
-          feed and flags the community models and lot plans made from the earlier version. Turning it on signs Plat up for
-          new versions in the plan library and every community project, with the Autodesk sign-in Plat keeps (encrypted)
-          from your last sign-in. Checking now looks for versions Plat hasn&apos;t seen, the same way, without waiting.
+          feed and flags the community models and lot plans made from the earlier version. When an issue is created,
+          edited or closed in a community&apos;s Forma project, Plat reads that community&apos;s issues and RFIs again, so
+          Home and the community page follow. Turning it on signs Plat up for both in the plan library and every community
+          project, with the Autodesk sign-in Plat keeps (encrypted) from your last sign-in. Checking now looks for versions
+          Plat hasn&apos;t seen, the same way, without waiting.
         </p>
         <div className="mt-3 flex flex-wrap gap-3">
           <button type="button" className={button} disabled={pending}

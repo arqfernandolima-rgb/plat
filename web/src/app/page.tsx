@@ -155,11 +155,15 @@ function Today({ health, review, templates }: { health: CommunityHealth[]; revie
     .sort((a, b) => (a.level === b.level ? 0 : a.level === "red" ? -1 : 1) || (a.days ?? 9999) - (b.days ?? 9999))
     .slice(0, 3);
   const dups = review.filter((t) => openIssues(t).some((f) => f.rule === "DUP-CANDIDATE")).length;
+  const synced = health.map((h) => h.synced_at).filter((x): x is string => !!x).sort().at(-1);
   const row = "grid grid-cols-[6px_minmax(0,1fr)] gap-3 border-t border-[#d4d4d4] py-3";
   return (
     <aside aria-labelledby="today" className="self-start bg-trace p-6">
       <h2 id="today" className="text-2xl font-semibold tracking-tight">Needs you today</h2>
-      <p className="mb-3.5 mt-1 text-sm text-graphite">Red is overdue, yellow is due within a week.</p>
+      <p className="mb-3.5 mt-1 text-sm text-graphite">
+        Red is overdue, yellow is due within a week.
+        {synced && <> Issues and RFIs read from Forma Build {shortDay(synced)} at {time(synced)}.</>}
+      </p>
       <ul>
         {items.map((x, i) => {
           const lvl = LEVEL[x.level ?? "yellow"];

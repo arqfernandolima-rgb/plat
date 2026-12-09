@@ -8,7 +8,7 @@ import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { readDrawing } from "@/lib/plan-intake";
 import { type WorkbookLine, readTakeoffWorkbook } from "@/lib/takeoff";
-import { type Client, enc, listDefs, run } from "./checks";
+import { type Client, bare, enc, listDefs, run } from "./checks";
 import { rpc, serviceRows } from "./db";
 import { drawingText, versionDownload } from "./dwg";
 import { downloadVersion, listFolder, writeAttributes } from "./files";
@@ -198,6 +198,41 @@ export function registerHooks(token: string, callbackUrl: string) {
       const r = await c.api("POST", HOOKS, { callbackUrl, scope: { folder: root.id }, autoReactivateHook: true, hookAttribute: { app: "plat" } });
       rows.push({ project: p.project_id, folder: root.id, state: r.ok ? "on" : `failed (${r.status}) ${JSON.stringify(r.json).slice(0, 120)}` });
     }
-    return { secret, hooks: rows, callbackUrl };
+    const issues = await registerIssueHooks(c, callbackUrl);
+    return { secret, hooks: rows, issues, callbackUrl };
   });
+}
+
+/** Issue events in each community's Forma project: an issue created, edited, deleted or restored in Forma Build makes
+ * Plat read the community's field items again (lib/aps/build.ts syncField), so Home's "Needs you today" follows. Forma
+ * has no RFI webhooks: RFIs come along whenever an issue event or a refresh reads the project. */
+export const ISSUE_EVENTS = ["issue.created-1.0", "issue.updated-1.0", "issue.deleted-1.0", "issue.restored-1.0"];
+const issueHooks = (event: string) => `/webhooks/v1/systems/autodesk.construction.issues/events/${event}/hooks`;
+
+async function registerIssueHooks(c: Client, callbackUrl: string) {
+  const communities = await serviceRows<{ slug: string; acc_project_id: string }>("communities?select=slug,acc_project_id&acc_project_id=not.is.null");
+  const rows: { community: string; event: string; state: string }[] = [];
+  for (const event of ISSUE_EVENTS) {
+    const existing: any[] = [];
+    for (let page: string | undefined = issueHooks(event); page;) {
+      const r = await c.api("GET", page);
+      if (!r.ok) break;
+      existing.push(...((r.json as any)?.data ?? []));
+      const next = (r.json as any)?.links?.next;
+      page = next ? String(next).replace("https://developer.api.autodesk.com", "") : undefined;
+    }
+    for (const com of communities) {
+      const project = bare(com.acc_project_id);
+      const mine = existing.find((h) => h.scope?.project === project && h.callbackUrl === callbackUrl);
+      if (mine && mine.status === "active") { rows.push({ community: com.slug, event, state: "already on" }); continue; }
+      if (mine) {
+        await c.api("PATCH", `${issueHooks(event)}/${mine.hookId}`, { status: "active" });
+        rows.push({ community: com.slug, event, state: "turned back on" });
+        continue;
+      }
+      const r = await c.api("POST", issueHooks(event), { callbackUrl, scope: { project }, autoReactivateHook: true, hookAttribute: { app: "plat" } });
+      rows.push({ community: com.slug, event, state: r.ok ? "on" : `failed (${r.status}) ${JSON.stringify(r.json).slice(0, 120)}` });
+    }
+  }
+  return rows;
 }

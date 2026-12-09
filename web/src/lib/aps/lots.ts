@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { getTemplateFresh, type Community, type OpenLot } from "@/lib/library";
 import { enc, listDefs, run } from "./checks";
 import { rpc, serviceRows, storeFile } from "./db";
+import { asDwg, toDwg } from "./dwg";
 import { listFolder, uploadBytes, writeAttributes } from "./files";
 import { childFolders, createFolder } from "./provision";
 
@@ -145,16 +146,31 @@ export function fileLot(token: string, slug: string, key: string) {
     const body = Object.entries(values).filter(([n, v]) => defIds[n] !== undefined && v !== "").map(([n, value]) => ({ id: defIds[n], value }));
 
     const placed: Record<string, unknown>[] = [];
+    let dwg: string | undefined;
     for (const f of files) {
-      const folder = f.name.endsWith(".dxf") ? lotFolder : f.name.includes("plot-plan") ? subs["Plot Plan"] : f.name.includes("permit-set") ? subs["Permit Set"] : lotFolder;
+      const drawing = f.name.endsWith(".dxf");
+      const folder = drawing ? lotFolder : f.name.includes("plot-plan") ? subs["Plot Plan"] : f.name.includes("permit-set") ? subs["Permit Set"] : lotFolder;
       const listing = await listFolder(c, project, folder);
-      let version = listing.items.get(f.name)?.version;
+      let version = (listing.items.get(f.name) ?? (drawing ? listing.items.get(asDwg(f.name)) : undefined))?.version;
       if (!version) {
         const res = await fetch(f.url, { cache: "no-store" });
         if (!res.ok) throw new Error(`Couldn't read ${f.name} from storage (${res.status}).`);
         version = await uploadBytes(c, project, folder, f.name, Buffer.from(await res.arrayBuffer()), { deadline });
-      }
-      if (body.length) await writeAttributes(c, project, version, body);
+        if (body.length) await writeAttributes(c, project, version, body);
+        // the generator writes DXF; cloud AutoCAD saves it as a real DWG (a new version of the same file, renamed)
+        if (drawing && Date.now() < deadline - 60_000) {
+          try {
+            const item = (await listFolder(c, project, folder)).items.get(f.name)?.item;
+            if (item) {
+              const r = await toDwg(c, project, { folder_urn: folder, item_urn: item, version_urn: version, file_name: f.name });
+              version = r.version;
+              dwg = r.name;
+            }
+          } catch (e) {
+            dwg = `still DXF: ${(e as Error).message.slice(0, 160)}`;
+          }
+        }
+      } else if (body.length) await writeAttributes(c, project, version, body);
       placed.push({ folder, name: f.name });
     }
 
@@ -173,12 +189,12 @@ export function fileLot(token: string, slug: string, key: string) {
     }
     for (const [folder, listing] of [[lotFolder, lotListing], [subs["Plot Plan"], await listFolder(c, project, subs["Plot Plan"])]] as const) {
       for (const [name, it] of listing.items) {
-        if (!files.some((f) => f.name === name)) continue;
+        if (!files.some((f) => f.name === name || asDwg(f.name) === name)) continue;
         filesOut.push({ folder_urn: folder, item_urn: it.item, version_urn: it.version, version_number: it.versionNumber,
-          file_name: name, role: name.endsWith(".dxf") ? "plan_dwg" : "sheets_pdf", web_url: it.web, size: it.size, lot: key });
+          file_name: name, role: /\.(dxf|dwg)$/i.test(name) ? "plan_dwg" : "sheets_pdf", web_url: it.web, size: it.size, lot: key });
       }
     }
     const recorded = await rpc("community_files_record", { community: slug, hub: com.acc_hub_id, project, folders, files: filesOut });
-    return { lot: key, folder: path.join(" / "), files: placed.length, attributes: body.length, recorded };
+    return { lot: key, folder: path.join(" / "), files: placed.length, attributes: body.length, ...(dwg ? { dwg } : {}), recorded };
   });
 }

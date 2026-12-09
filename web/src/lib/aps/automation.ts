@@ -5,6 +5,7 @@
 // The app's own (2-legged, code:all) token drives it; Forma files come and go through signed S3 URLs.
 /* eslint-disable @typescript-eslint/no-explicit-any -- APS payloads are read loosely on purpose */
 import "server-only";
+import { serviceDb, storeFile } from "./db";
 import { APS } from "./session";
 
 const DA = `${APS}/da/us-east/v3`;
@@ -113,23 +114,32 @@ export async function convert(inputUrl: string, from: Target, to: Target, result
   before = ""): Promise<WorkItem> {
   const { id: activity } = await ensureActivity();
   const t0 = Date.now();
-  const w = await must("POST", "/workitems", {
-    activityId: activity,
-    arguments: {
-      input: { url: inputUrl, localName: `input.${from}` },
-      script: { url: `data:text/plain,${encodeURIComponent(before + SCRIPTS[to])}` },
-      result: { verb: "put", url: resultUrl, localName: `result.${to}` },
-    },
-  });
-  let status: string = w.status;
-  let report: string | undefined;
-  while (["pending", "inprogress"].includes(status) && Date.now() - t0 < timeoutMs) {
-    await sleep(3000);
-    const s = await must("GET", `/workitems/${w.id}`);
-    status = s.status;
-    report = s.reportUrl;
+  // The script goes in as a file AutoCAD downloads like the drawing (a data: URL reached the console garbled), from
+  // Plat's storage bucket for the length of the work item. Windows line ends, as accoreconsole expects.
+  const path = `da-scripts/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.scr`;
+  const script = await storeFile(path, Buffer.from((before + SCRIPTS[to]).replace(/\r?\n/g, "\r\n")), "text/plain");
+  try {
+    const w = await must("POST", "/workitems", {
+      activityId: activity,
+      arguments: {
+        input: { url: inputUrl, localName: `input.${from}` },
+        script: { url: script, localName: "convert.scr" },
+        result: { verb: "put", url: resultUrl, localName: `result.${to}` },
+      },
+    });
+    let status: string = w.status;
+    let report: string | undefined;
+    while (["pending", "inprogress"].includes(status) && Date.now() - t0 < timeoutMs) {
+      await sleep(3000);
+      const s = await must("GET", `/workitems/${w.id}`);
+      status = s.status;
+      report = s.reportUrl;
+    }
+    return { id: w.id, status, seconds: Math.round((Date.now() - t0) / 1000), report };
+  } finally {
+    const d = serviceDb();
+    await fetch(`${d.url}/storage/v1/object/renderings/${path}`, { method: "DELETE", headers: d.auth, cache: "no-store" }).catch(() => null);
   }
-  return { id: w.id, status, seconds: Math.round((Date.now() - t0) / 1000), report };
 }
 
 /** AutoCAD's console output from a work item's report (without the timing summary at its end), to explain a failure;

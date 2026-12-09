@@ -229,7 +229,7 @@ export function copyModels(token: string, id: string, origin: string) {
       const body = Object.entries(attrs).filter(([n]) => defs.has(n)).map(([n, value]) => ({ id: defs.get(n)!, value }));
       let have = await listFolder(c, project, folder);
       for (const src of lib.filter((f) => f.template_id === t.id)) {
-        const name = `${prefix}_${t.plan_code}_${t.plan_name.replace(/\s+/g, "")}${src.role === "sheets_pdf" ? "_sheets.pdf" : ".dxf"}`;
+        const name = `${prefix}_${t.plan_code}_${t.plan_name.replace(/\s+/g, "")}${src.role === "sheets_pdf" ? "_sheets.pdf" : /\.dwg$/i.test(src.file_name) ? ".dwg" : ".dxf"}`;
         const row: (typeof rows)[number] = { path: `${MODELS_FOLDER} / ${folderName} / ${name}`, state: "pending" };
         rows.push(row);
         if (have.items.has(name)) { row.state = "exists"; continue; }
@@ -247,7 +247,7 @@ export function copyModels(token: string, id: string, origin: string) {
       have = await listFolder(c, project, folder);
       const files = [...have.items.entries()].map(([name, it]) => ({
         folder_urn: folder, item_urn: it.item, version_urn: it.version, version_number: it.versionNumber, file_name: name,
-        role: name.endsWith(".dxf") ? "plan_dwg" : name.endsWith(".pdf") ? "sheets_pdf" : "other", web_url: it.web, size: it.size,
+        role: /\.(dxf|dwg)$/i.test(name) ? "plan_dwg" : name.endsWith(".pdf") ? "sheets_pdf" : "other", web_url: it.web, size: it.size,
       }));
       const check = await readAttributes(c, project, files.filter((f) => f.role === "plan_dwg").map((f) => f.version_urn));
       const mismatched = files.filter((f) => f.role === "plan_dwg")

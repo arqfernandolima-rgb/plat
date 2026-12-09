@@ -7,6 +7,7 @@ import "server-only";
 import sample from "@/data/community_sample.json";
 import structure from "@/data/acc_folder_structure.json";
 import { bare, type Client, enc, listDefs, run } from "./checks";
+import { asDwg } from "./dwg";
 import { type Listing, listFolder } from "./files";
 import { serviceRpc } from "./onboard";
 import { childFolders, createFolder, retrying, transient } from "./provision";
@@ -145,7 +146,9 @@ export function populateCommunity(token: string, hub: string, project: string, o
       rows.push(row);
       const folder = ids.get(f.folder.join(" / "));
       if (!folder) { row.note = dryRun ? "folder will be created" : "folder missing"; continue; }
-      const version = (await items(folder)).get(f.name);
+      // a drawing cloud AutoCAD has saved as DWG (step 8) is the same file under its .dwg name
+      const listed = await items(folder);
+      const version = listed.get(f.name) ?? listed.get(asDwg(f.name));
       if (version) existing.push({ f, version, row });
       else queue.push({ f, folder, row });
     }
@@ -213,7 +216,7 @@ export function populateCommunity(token: string, hub: string, project: string, o
 const owner = (href: string) => ({
   lot: href.match(/\/lots\/([^/]+)\//)?.[1], plan_code: href.match(/\/models\/([^/]+)\//)?.[1] ?? href.match(/_(\d{4})_/)?.[1],
 });
-const role = (name: string) => (name.endsWith(".dxf") ? "plan_dwg" : name.endsWith(".pdf") ? "sheets_pdf" : "other");
+const role = (name: string) => (/\.(dxf|dwg)$/i.test(name) ? "plan_dwg" : name.endsWith(".pdf") ? "sheets_pdf" : "other");
 
 async function recordLinks(c: Client, hub: string, project: string, ids: Map<string, string | null>) {
   const listings = new Map<string, Listing>();
@@ -241,10 +244,12 @@ async function recordLinks(c: Client, hub: string, project: string, ids: Map<str
   for (const f of files) {
     const folder = ids.get(f.folder.join(" / "));
     if (!folder) continue;
-    const it = (await list(folder)).items.get(f.name);
+    const listed = (await list(folder)).items;
+    const name = listed.has(f.name) ? f.name : asDwg(f.name);
+    const it = listed.get(name);
     if (!it) continue;
     out.push({ folder_urn: folder, item_urn: it.item, version_urn: it.version, version_number: it.versionNumber,
-      file_name: f.name, role: role(f.name), web_url: it.web, size: it.size, ...owner(f.href) });
+      file_name: name, role: role(f.name), web_url: it.web, size: it.size, ...owner(f.href) });
   }
   const r = await serviceRpc<{ folders: number; files: number }>("community_files_record",
     { community: sample.slug, hub, project, folders, files: out });

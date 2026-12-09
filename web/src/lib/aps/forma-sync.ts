@@ -7,10 +7,10 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { readDrawing } from "@/lib/plan-intake";
-import { type Client, enc, run } from "./checks";
+import { type Client, enc, listDefs, run } from "./checks";
 import { rpc, serviceRows } from "./db";
 import { drawingText } from "./dwg";
-import { listFolder } from "./files";
+import { listFolder, writeAttributes } from "./files";
 
 export type TrackedFile = {
   id: string; hub_id: string; project_id: string; folder_urn: string; item_urn: string; version_urn: string; version_number: number;
@@ -62,9 +62,29 @@ export async function processVersion(c: Client, v: VersionSeen): Promise<Outcome
     ...base, file_name: read.name, size: read.size, by: read.by, at: read.at, ...(facts ? { facts } : {}),
     ...(readError ? { read_error: readError } : {}),
   });
+  // the version's Forma attributes follow what the drawing now says, so a search in Forma finds the same numbers
+  let attrs: string | undefined;
+  if (facts && (r.kind === "template" || r.kind === "model") && (r.changes ?? []).length) {
+    attrs = await syncAttributes(c, f, v.version, facts).catch((e) => `attributes not updated: ${(e as Error).message.slice(0, 120)}`);
+  }
   return { file: read.name, version: v.number, state: readError ? "failed" : "recorded",
-    note: [r.kind, read.via === "automation" ? `read through cloud AutoCAD in ${read.seconds} s` : "read as DXF", readError]
+    note: [r.kind, read.via === "automation" ? `read through cloud AutoCAD in ${read.seconds} s` : "read as DXF", readError, attrs]
       .filter(Boolean).join(", "), changes: r.changes };
+}
+
+/** Heated SF, Beds, Baths, Garage and Revision on the version, from the facts just read (definitions on its folder). */
+async function syncAttributes(c: Client, f: TrackedFile, version: string, facts: Record<string, any>): Promise<string> {
+  const values: Record<string, string> = {
+    "Heated SF": String(facts.heated_sf), Beds: String(facts.beds),
+    Baths: String(Number(facts.baths_full ?? 0) + 0.5 * Number(facts.baths_half ?? 0)),
+    ...(facts.garage_bays ? { Garage: `${facts.garage_bays}-car` } : {}),
+    ...(facts.revision ? { Revision: `Rev ${facts.revision}` } : {}),
+  };
+  const defs = new Map((await listDefs(c, f.project_id, f.folder_urn)).map((d: any) => [d.name as string, Number(d.id)]));
+  const body = Object.entries(values).filter(([n]) => defs.has(n)).map(([n, value]) => ({ id: defs.get(n)!, value }));
+  if (!body.length) return "no attributes to update";
+  await writeAttributes(c, f.project_id, version, body);
+  return `Forma attributes updated (${body.map((b) => [...defs].find(([, id]) => id === b.id)?.[0]).join(", ")})`;
 }
 
 /** Looks for versions newer than Plat has, folder by folder, for every drawing Plat tracks (or one plan's). */

@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { headers } from "next/headers";
+import { convertDrawings } from "@/lib/aps/convert";
 import { publishLibrary } from "@/lib/aps/library";
 import { serviceRpc } from "@/lib/aps/onboard";
 import { accessToken, readSession } from "@/lib/aps/session";
@@ -156,13 +157,18 @@ export async function publishAdded(code: string): Promise<{ ok: boolean; message
     if (!where[0]) return fail("The plan library isn't published to Forma yet (Forma setup, step 7).");
     const h = await headers();
     const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
-    const r = await publishLibrary(await accessToken(), where[0].hub_id, where[0].project_id, origin, false, code);
+    const token = await accessToken();
+    const r = await publishLibrary(token, where[0].hub_id, where[0].project_id, origin, false, code);
     if (!r.ok) return fail(r.error ?? "Forma said no.");
+    // then cloud AutoCAD saves the drawing as a real DWG (a new version of the same file)
+    const conv = await convertDrawings(token, { dryRun: false, plan: code, budgetMs: 100_000 }).catch(() => null);
+    const cs = conv?.summary as { converted?: number; failed?: number } | undefined;
+    const dwg = cs?.converted ? " The drawing is saved as DWG." : cs?.failed ? " The drawing stays DXF for now (Forma setup, step 8 converts it)." : "";
     updateTag(DATA_TAG);
     const s = r.summary as { files?: { uploaded?: number; failed?: number } } | undefined;
     const folder = await fetch(`${d.url}/rest/v1/v_forma?select=folder&plan_code=eq.${encodeURIComponent(code)}`, { headers: d.auth, cache: "no-store" })
       .then((x) => x.json()).catch(() => []) as { folder: { url: string } | null }[];
-    return { ok: !s?.files?.failed, message: `${s?.files?.uploaded ?? 0} files published with their attributes${s?.files?.failed ? `, ${s.files.failed} failed` : ""}.`,
+    return { ok: !s?.files?.failed, message: `${s?.files?.uploaded ?? 0} files published with their attributes${s?.files?.failed ? `, ${s.files.failed} failed` : ""}.${dwg}`,
       url: folder[0]?.folder?.url ?? null };
   } catch (e) {
     return fail((e as Error).message);

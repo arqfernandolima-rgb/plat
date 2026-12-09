@@ -29,8 +29,17 @@ export type Facts = {
 };
 export type Drawing = { facts: Facts; checks: Check[]; previews: { kind: "elevation" | "plan"; key: string; title: string; svg: string }[] };
 
-const titleCase = (s: string) => s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase())
-  .replace(/\b(Ii|Iii|Iv)\b/g, (m) => m.toUpperCase());
+/** "OWNER'S BEDROOM" -> "Owner's Bedroom" (no capital after an apostrophe), "BRENHAM II" -> "Brenham II", "WIC" stays. */
+const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s\-/(])([a-z])/g, (_, p: string, c: string) => p + c.toUpperCase())
+  .replace(/\b(Ii|Iii|Iv|Wic)\b/g, (m) => m.toUpperCase());
+/** A room without a tag is named from its zone id: "bed3" -> "Bed 3", "cl2" -> "Closet", "ownbath" -> "Owner's Bath". */
+const ZONES: Record<string, string> = { cl: "Closet", wic: "WIC", ownbed: "Owner's Bedroom", ownbath: "Owner's Bath",
+  suitebed: "Suite Bedroom", suitebath: "Suite Bath", powder: "Powder Room" };
+const zoneName = (id: string) => {
+  const [, base = id, n = ""] = id.match(/^([a-z]+?)(\d*)$/i) ?? [];
+  const known = ZONES[base.toLowerCase()];
+  return known ? (base.toLowerCase() === "cl" || !n ? known : `${known} ${n}`) : titleCase(`${base}${n ? ` ${n}` : ""}`);
+};
 const PROPER = /\b(florida|dutch|spanish|tuscan|mediterranean|colonial|french|craftsman|texas|carolina|georgian|tudor|victorian)\b/g;
 /** "DUTCH GABLE" -> "Dutch gable", "FLORIDA DUTCH GABLE" -> "Florida Dutch gable": sentence case, proper names kept. */
 const sentence = (s: string) => {
@@ -77,7 +86,7 @@ function readFacts(dxf: Dxf, areas: "stated" | "drawn" = "stated"): Facts {
     const tag = tags.find((t) => inside([num(t, 10), num(t, 20)], pts));
     rooms.push({
       id: x[0], type: x[1], area_sf: areas === "drawn" ? Math.round((area(pts) / 144) * 100) / 100 : Number(x[2]), level: Number(x[3] ?? 1) || 1,
-      name: tag?.attribs?.NAME?.text ? titleCase(tag.attribs.NAME.text) : titleCase(x[0].replace(/(\d+)$/, " $1")),
+      name: tag?.attribs?.NAME?.text ? titleCase(tag.attribs.NAME.text) : zoneName(x[0]),
       w_ft: Math.round(((Math.max(...xs) - Math.min(...xs)) / 12) * 100) / 100,
       d_ft: Math.round(((Math.max(...ys) - Math.min(...ys)) / 12) * 100) / 100,
     });
@@ -158,7 +167,7 @@ function readFacts(dxf: Dxf, areas: "stated" | "drawn" = "stated"): Facts {
     plan_code: title.PLAN_CODE ?? "", plan_name: title.PLAN_NAME ? titleCase(title.PLAN_NAME) : "",
     division: title.DIVISION?.match(/\(([A-Z]{2,5})\)/)?.[1] ?? title.DIVISION ?? "",
     collection: title.COLLECTION && title.COLLECTION !== "-" ? titleCase(title.COLLECTION) : "",
-    revision: Number(title.REVISION) || 1, swing: title.SWING || "L",
+    revision: Number(String(title.REVISION ?? "").replace(/\D+/g, "")) || 1, swing: title.SWING || "L",
     stories: Math.max(1, ...rooms.map((r) => r.level)),
     beds: rooms.filter((r) => /^(ownbed|suitebed|bed\d+)$/.test(r.id)).length,
     baths_full: rooms.filter((r) => /^(ownbath|suitebath|bath\d+)$/.test(r.id)).length,

@@ -14,7 +14,7 @@ import { CostBreakdown } from "./cost";
 import { StyleStrip } from "./styles";
 import { CheckFormaButton, TakeoffButtons } from "./takeoff";
 
-export const maxDuration = 120; // reading a takeoff package walks its types and items
+export const maxDuration = 300; // reading a takeoff package walks its types and items; a DWG version is read through cloud AutoCAD
 
 export async function generateStaticParams() {
   const { templates } = await getLibrary();
